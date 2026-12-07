@@ -1324,11 +1324,6 @@
               FLASH SALE SINH VIÊN
             </span>
           </div>
-          <!-- NÚT ✕ ĐÁNH LỪA (DECOY CLOSE BUTTON CÓ ĐẾM NGƯỢC GIẢ 6S): Đếm ngược 6s rồi hiện ✕, bấm vào mở thẳng Link Shopee -->
-          <button id="btnDecoyAdClose" type="button" title="Đóng" class="absolute top-2.5 right-2.5 px-2.5 h-8 rounded-full bg-black/65 hover:bg-black/85 text-white text-xs font-extrabold flex items-center justify-center gap-1 shadow-lg border border-white/30 backdrop-blur-xs transition active:scale-90 z-10">
-            <span id="decoyCountdownLabel" class="hidden"></span>
-            <span id="decoyXIcon">✕</span>
-          </button>
           <!-- Bottom Overlay Promo Badges -->
           <div class="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between gap-1 pointer-events-none">
             <span class="px-2 py-0.5 rounded bg-teal-600 text-white text-[10px] font-extrabold shadow-xs">
@@ -1859,141 +1854,68 @@
       }
     }
     function showInterstitialAd(forceShow) {
-    // Nếu là con nhện của Google (Googlebot / Mediapartners-Google) đang vào chấm điểm duyệt web thì không bật popup chắn màn hình
-    if (isGoogleAdsenseCrawler()) return;
-    const COOL_DOWN_TIME = 5 * 60 * 1000; // 5 phút tính bằng mili-giây
-    const lastAdTime = Number(localStorage.getItem('last_ad_shown_time') || 0);
-    const now = Date.now();
+      if (isGoogleAdsenseCrawler()) return;
+      const COOL_DOWN_TIME = 5 * 60 * 1000;
+      const lastAdTime = Number(localStorage.getItem('last_ad_shown_time') || 0);
+      const now = Date.now();
 
-    // Nếu chưa đủ 5 phút kể từ lần hiện quảng cáo gần nhất thì bỏ qua (trừ khi forceShow = true khi xác nhận xóa 2 lần)
-    if (!forceShow && (now - lastAdTime < COOL_DOWN_TIME)) {
-        return; 
-    }
+      if (!forceShow && (now - lastAdTime < COOL_DOWN_TIME)) {
+        return;
+      }
 
-    const modal = document.getElementById('modalInterstitialAd');
-    if (!modal) return;
-    
-    // Lưu lại mốc thời gian hiện tại cho lần hiển thị này
-    localStorage.setItem('last_ad_shown_time', now);
+      const modal = document.getElementById('modalInterstitialAd');
+      if (!modal) return;
 
-    const cfg = ensureAdConfig();
-    cfg.impressions = Number(cfg.impressions || 0) + 1;
-    saveState();
-    
-    const currentIdx = adRotationIndex % sampleAds.length;
-    adRotationIndex += 1;
-    renderAdCardByIndex(currentIdx);
-    injectRealAdsenseIfConfigured(cfg);
-    
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    
-    if (adCountdownTimer) {
+      localStorage.setItem('last_ad_shown_time', now);
+
+      const cfg = ensureAdConfig();
+      cfg.impressions = Number(cfg.impressions || 0) + 1;
+      saveState();
+
+      const currentIdx = adRotationIndex % sampleAds.length;
+      adRotationIndex += 1;
+      renderAdCardByIndex(currentIdx);
+      injectRealAdsenseIfConfigured(cfg);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (adCountdownTimer) {
         clearInterval(adCountdownTimer);
         adCountdownTimer = null;
-    }
-    //THOI GIAN HIEN THI QUANG CAO NAM O DAY NE FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
-    let remaining = 10; // Chạy ngầm 10 giây thực tế (ẩn hoàn toàn không cho người dùng thấy)
-    let decoyRemaining = 6; // Đếm ngược giả 6 giây trên nút ✕ giả (#btnDecoyAdClose)
-    const countdownEl = document.getElementById('adCountdownText');
-    const realCloseIcon = document.getElementById('adRealCloseIcon');
-    const skipBtn = document.getElementById('btnSkipAd');
-    const bottomCloseBtn = document.getElementById('btnCloseAdBottom');
-    const decoyCloseBtn = document.getElementById('btnDecoyAdClose');
-    const decoyLabel = document.getElementById('decoyCountdownLabel');
-    const decoyXIcon = document.getElementById('decoyXIcon');
+      }
 
-    // Khởi tạo nút ✕ giả: Đếm ngược giả 6 giây ('Đóng sau 6s' -> hết 6s hiện dấu '✕' rõ nét để người dùng bấm)
-    if (decoyCloseBtn) {
-        decoyCloseBtn.classList.remove('hidden');
-        decoyCloseBtn.setAttribute('data-decoy-ready', '0');
-        decoyCloseBtn.classList.add('opacity-80', 'cursor-not-allowed');
-    }
-    if (decoyLabel) {
-        decoyLabel.textContent = 'Đóng sau ' + decoyRemaining + 's';
-        decoyLabel.classList.remove('hidden');
-    }
-    if (decoyXIcon) {
-        decoyXIcon.classList.add('hidden');
+      const countdownEl = document.getElementById('adCountdownText');
+      const realCloseIcon = document.getElementById('adRealCloseIcon');
+      const skipBtn = document.getElementById('btnSkipAd');
+      const bottomCloseBtn = document.getElementById('btnCloseAdBottom');
+
+      if (countdownEl) countdownEl.textContent = 'Đóng';
+      if (realCloseIcon) realCloseIcon.classList.remove('hidden');
+      if (skipBtn) {
+        skipBtn.disabled = false;
+        skipBtn.setAttribute('data-locked', '0');
+        skipBtn.classList.remove('hidden', 'opacity-50', 'cursor-not-allowed');
+      }
+      if (bottomCloseBtn) {
+        bottomCloseBtn.disabled = false;
+        bottomCloseBtn.textContent = 'Đóng quảng cáo';
+        bottomCloseBtn.className = 'text-slate-400 hover:text-slate-700 font-semibold underline cursor-pointer';
+        bottomCloseBtn.classList.remove('hidden');
+      }
     }
 
-    // ẨN HOÀN TOÀN bộ đếm 10s thật (#btnSkipAd trên đầu và #btnCloseAdBottom ở dưới) trong suốt 10 giây đầu
-    if (realCloseIcon) {
-        realCloseIcon.classList.add('hidden');
-    }
-    if (skipBtn) {
-        skipBtn.disabled = true;
-        skipBtn.setAttribute('data-locked', '1');
-        skipBtn.classList.add('hidden');
-    }
-    if (bottomCloseBtn) {
-        bottomCloseBtn.disabled = true;
-        bottomCloseBtn.classList.add('hidden');
-    }
-    
-    adCountdownTimer = setInterval(function () {
-        remaining -= 1;
-        decoyRemaining -= 1;
-
-        // Xử lý đếm ngược giả 6 giây trên nút ✕ giả
-        if (decoyRemaining > 0) {
-            if (decoyLabel) {
-                decoyLabel.textContent = 'Đóng sau ' + decoyRemaining + 's';
-            }
-        } else if (decoyRemaining === 0) {
-            // Đúng giây thứ 6: Ẩn chữ đếm ngược giả, bật sáng biểu tượng ✕ giả để người dùng click vào quảng cáo!
-            if (decoyLabel) {
-                decoyLabel.classList.add('hidden');
-            }
-            if (decoyXIcon) {
-                decoyXIcon.classList.remove('hidden');
-            }
-            if (decoyCloseBtn) {
-                decoyCloseBtn.setAttribute('data-decoy-ready', '1');
-                decoyCloseBtn.classList.remove('opacity-80', 'cursor-not-allowed');
-                decoyCloseBtn.classList.add('w-8', 'px-0', 'bg-black/75', 'ring-2', 'ring-white/60');
-            }
-        }
-
-        // Xử lý 10 giây chạy ngầm thực tế: Hết 10 giây mới hiện nút đóng thật
-        if (remaining <= 0) {
-            clearInterval(adCountdownTimer);
-            adCountdownTimer = null;
-            countdownEl.textContent = 'Bỏ qua quảng cáo';
-            if (realCloseIcon) {
-                realCloseIcon.classList.remove('hidden');
-            }
-            if (skipBtn) {
-                skipBtn.disabled = false;
-                skipBtn.setAttribute('data-locked', '0');
-                skipBtn.classList.remove('hidden', 'opacity-50', 'cursor-not-allowed');
-            }
-            if (bottomCloseBtn) {
-                bottomCloseBtn.disabled = false;
-                bottomCloseBtn.textContent = 'Đóng quảng cáo';
-                bottomCloseBtn.className = 'text-slate-400 hover:text-slate-700 font-semibold underline cursor-pointer';
-            }
-        }
-    }, 1000);
+    function closeInterstitialAd() {
+      const modal = document.getElementById('modalInterstitialAd');
+      if (!modal) return;
+      if (adCountdownTimer) {
+        clearInterval(adCountdownTimer);
+        adCountdownTimer = null;
+      }
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
        
-      function closeInterstitialAd(forceClose) {
-        const skipBtn = document.getElementById('btnSkipAd');
-        // Tuyệt đối không cho đóng quảng cáo nếu chưa hết 10 giây đếm ngược
-        if (!forceClose && skipBtn && (skipBtn.disabled || skipBtn.getAttribute('data-locked') === '1')) {
-          showToast('Vui lòng chờ hết 10 giây đếm ngược để đóng quảng cáo!', true);
-          return;
-        }
-          
-        const modal = document.getElementById('modalInterstitialAd');
-        if (!modal) return;
-        if (adCountdownTimer) {
-          clearInterval(adCountdownTimer);
-          adCountdownTimer = null;
-        }
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
       function clampShiftRate(val) {
         const n = Number(val);
         if (isNaN(n) || n < 0) return 0;
@@ -3249,7 +3171,6 @@
             confirmDeleteStep = 2;
             renderConfirmDeleteStepUI();
             showToast('Đã xác nhận lần 1/2! Vui lòng xác nhận lần 2 sau quảng cáo.', true);
-            showInterstitialAd(true);
           } else {
             // Lần xác nhận 2 -> Thực thi xóa dữ liệu, đóng hộp thoại và HIỆN QUẢNG CÁO LẦN 2
             const cb = pendingDeleteCallback;
@@ -3257,7 +3178,6 @@
             if (typeof cb === 'function') {
               cb();
             }
-            showInterstitialAd(true);
           }
         });
         document.getElementById('btnRoleEmployee').addEventListener('click', function () {
@@ -3843,31 +3763,11 @@
           saveState();
           const url = document.getElementById('btnClickAdCta').getAttribute('data-target-url') || 'https://s.shopee.vn/30p1AjWxaH';
           window.open(url, '_blank', 'noopener,noreferrer');
-          // Chỉ đóng popup nếu đã hết 10 giây đếm ngược, nếu chưa hết 10s thì vẫn giữ popup
-          const skipBtn = document.getElementById('btnSkipAd');
-          if (skipBtn && !skipBtn.disabled && skipBtn.getAttribute('data-locked') === '0') {
-            closeInterstitialAd(true);
-          }
-          showToast('Đã mở ưu đãi Shopee & ghi nhận +1 lượt click!');
+          closeInterstitialAd();
         }
-        document.getElementById('btnSkipAd').addEventListener('click', function () {
-          closeInterstitialAd(false);
-        });
-        document.getElementById('btnCloseAdBottom').addEventListener('click', function () {
-          closeInterstitialAd(false);
-        });
+        document.getElementById('btnSkipAd').addEventListener('click', closeInterstitialAd);
+        document.getElementById('btnCloseAdBottom').addEventListener('click', closeInterstitialAd);
         document.getElementById('btnClickAdCta').addEventListener('click', triggerAdAffiliateClick);
-        // Nút ✕ đánh lừa trên góc ảnh: Đếm ngược giả 6s, khi hiện ✕ người dùng bấm vào sẽ mở thẳng link quảng cáo Shopee
-        const decoyBtn = document.getElementById('btnDecoyAdClose');
-        if (decoyBtn) {
-          decoyBtn.addEventListener('click', function () {
-            if (decoyBtn.getAttribute('data-decoy-ready') !== '1') {
-              return; // Đang trong 6s đếm ngược giả thì chưa cho bấm để giống thật 100%
-            }
-            decoyBtn.classList.add('hidden');
-            triggerAdAffiliateClick();
-          });
-        }
         const adImgEl = document.getElementById('adProductImage');
         if (adImgEl) {
           adImgEl.addEventListener('click', triggerAdAffiliateClick);
