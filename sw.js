@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cham-cong-sv-v9';
+const CACHE_NAME = 'cham-cong-sv-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -47,6 +47,8 @@ self.addEventListener('fetch', (event) => {
     url.includes('api.open-meteo.com') ||
     url.includes('youtube-nocookie.com') ||
     url.includes('youtube.com') ||
+    url.includes('googleapis.com') ||
+    url.includes('ytimg.com') ||
     url.includes('tiktok.com') ||
     url.includes('facebook.com') ||
     url.includes('vimeo.com') ||

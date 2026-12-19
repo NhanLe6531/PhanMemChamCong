@@ -15,6 +15,12 @@
     }
   };
 
+  window.CHAMCONG_YOUTUBE_CONFIG = {
+    apiKey: 'AIzaSyCstAEENsoir2XKUox78sElu4mB923Yyno',
+    regionCode: 'VN',
+    maxResults: 12
+  };
+
   const productImages = [
     './assets/img/deal-1.jpg',
     './assets/img/deal-2.jpg',
