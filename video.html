@@ -66,7 +66,7 @@
   </script>
 
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./assets/styles.css?v=11" />
+  <link rel="stylesheet" href="./assets/styles.css?v=14" />
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col pb-20 md:pb-0">
   <!-- Header -->
@@ -219,10 +219,15 @@
       <aside id="videoSidebarCol" class="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-3.5 space-y-3">
         <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
           <h2 class="text-sm font-bold text-slate-900">Tiếp theo</h2>
-          <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
-            <span>Tự động phát</span>
-            <input id="toggleAutoplayNext" type="checkbox" checked class="w-4 h-4 rounded accent-slate-900 cursor-pointer" />
-          </label>
+          <div class="flex items-center gap-2.5">
+            <button id="btnRefreshUpNext" type="button" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">
+              ↻ Làm mới
+            </button>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
+              <span>Tự động phát</span>
+              <input id="toggleAutoplayNext" type="checkbox" checked class="w-4 h-4 rounded accent-slate-900 cursor-pointer" />
+            </label>
+          </div>
         </div>
 
         <div id="upNextList" class="space-y-1.5 max-h-[540px] overflow-y-auto pr-0.5">
@@ -235,15 +240,20 @@
     <section id="videoDiscoverySection" class="space-y-3" aria-label="Danh sách video đề xuất và tìm kiếm">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 id="videoGridHeading" class="text-base sm:text-lg font-bold text-slate-900">✨ Đề xuất dành riêng cho bạn</h2>
-        <a
-          id="btnSearchOnYoutubeExt"
-          href="https://www.youtube.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition"
-        >
-          Mở kết quả trên YouTube ↗
-        </a>
+        <div class="flex items-center gap-2">
+          <button id="btnRefreshDiscovery" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 transition">
+            ↻ Làm mới danh sách
+          </button>
+          <a
+            id="btnSearchOnYoutubeExt"
+            href="https://www.youtube.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition"
+          >
+            Mở kết quả trên YouTube ↗
+          </a>
+        </div>
       </div>
 
       <div id="habitBanner" class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/70 border border-indigo-100 rounded-2xl px-3.5 py-2.5 text-xs text-slate-700">
@@ -349,9 +359,9 @@
   <!-- Toast -->
   <div id="videoToast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg"></div>
 
-  <script src="./assets/ads-data.js?v=11" defer></script>
-  <script src="./assets/ads-loader.js?v=11" defer></script>
-  <script src="./assets/video.js?v=11" defer></script>
+  <script src="./assets/ads-data.js?v=14" defer></script>
+  <script src="./assets/ads-loader.js?v=14" defer></script>
+  <script src="./assets/video.js?v=14" defer></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {

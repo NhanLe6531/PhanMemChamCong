@@ -129,6 +129,13 @@
     }
   ];
 
+  var TRENDING_SHORTS_QUERIES = [
+    '#shorts việt nam',
+    'shorts hot hôm nay',
+    'viral shorts vn',
+    'shorts giải trí việt nam'
+  ];
+
   // State
   var queue = CURATED_SHORTS.slice();
   var currentIndex = 0;
@@ -139,6 +146,9 @@
   var shuffleSeed = 0;
   var userHasInteracted = false;
   var consecutiveErrorCount = 0;
+  var currentNextPageToken = '';
+  var trendingVariantIndex = 0;
+  var isRefreshingQueue = false;
 
   // YouTube IFrame API state
   var ytPlayer = null;
@@ -514,19 +524,78 @@
     } catch (_) {}
   }
 
-  function fetchYouTubeShorts(query, order) {
+  function getRecentPublishedAfterIso(days) {
+    var ms = (Number(days) || 30) * 24 * 60 * 60 * 1000;
+    return new Date(Date.now() - ms).toISOString();
+  }
+
+  function shuffleArray(arr) {
+    var copy = arr.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function fetchWithTimeout(url, timeoutMs) {
+    var ms = timeoutMs || 10000;
+    return Promise.race([
+      fetch(url),
+      new Promise(function (_, reject) {
+        setTimeout(function () {
+          reject(new Error('Hết thời gian kết nối (timeout)'));
+        }, ms);
+      })
+    ]);
+  }
+
+  function setQueueLoading(isLoading, message) {
+    isRefreshingQueue = Boolean(isLoading);
+    var btn = el('btnRefreshShortsQueue');
+    if (btn) {
+      btn.disabled = isRefreshingQueue;
+      btn.textContent = isRefreshingQueue ? 'Đang tải...' : '↻ Làm mới';
+      if (isRefreshingQueue) {
+        btn.classList.add('opacity-60', 'cursor-not-allowed');
+      } else {
+        btn.classList.remove('opacity-60', 'cursor-not-allowed');
+      }
+    }
+    if (isRefreshingQueue && message) {
+      var listEl = el('shortsQueueList');
+      if (listEl) {
+        listEl.innerHTML = '<p class="text-xs text-indigo-600 font-medium py-6 text-center animate-pulse">' + escapeHtml(message) + '</p>';
+      }
+    }
+  }
+
+  function fetchYouTubeShorts(query, order, opts) {
     var apiKey = getConfiguredApiKey();
     if (!apiKey) return Promise.reject(new Error('NO_API_KEY'));
 
+    var options = opts || {};
     var sortOrder = order || 'relevance';
     var finalQuery = (query || '#shorts').trim();
     if (finalQuery.toLowerCase().indexOf('short') === -1) {
       finalQuery += ' #shorts';
     }
 
-    var cacheKey = 'shorts:' + getRegionCode() + ':' + sortOrder + ':' + finalQuery.toLowerCase();
-    var cached = readApiCache(cacheKey);
-    if (cached) return Promise.resolve(cached);
+    var pageToken = options.pageToken || '';
+    var publishedAfter = options.publishedAfter || '';
+    var cacheKey = 'shorts2:' + getRegionCode() + ':' + sortOrder + ':' + pageToken + ':' + finalQuery.toLowerCase();
+
+    if (!options.forceRefresh) {
+      var cached = readApiCache(cacheKey);
+      if (cached) {
+        if (Array.isArray(cached)) {
+          return Promise.resolve({ items: cached, nextPageToken: '' });
+        }
+        return Promise.resolve(cached);
+      }
+    }
 
     var endpoint =
       'https://www.googleapis.com/youtube/v3/search' +
@@ -539,9 +608,11 @@
       '&regionCode=' + encodeURIComponent(getRegionCode()) +
       '&maxResults=12' +
       '&q=' + encodeURIComponent(finalQuery) +
+      (pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : '') +
+      (publishedAfter ? '&publishedAfter=' + encodeURIComponent(publishedAfter) : '') +
       '&key=' + encodeURIComponent(apiKey);
 
-    return fetch(endpoint)
+    return fetchWithTimeout(endpoint, 10000)
       .then(function (res) {
         if (!res.ok) {
           return res.json().catch(function () { return {}; }).then(function (errBody) {
@@ -570,8 +641,9 @@
               url: 'https://www.youtube.com/shorts/' + encodeURIComponent(vid)
             };
           });
-        writeApiCache(cacheKey, mapped);
-        return mapped;
+        var payload = { items: mapped, nextPageToken: json.nextPageToken || '' };
+        writeApiCache(cacheKey, payload);
+        return payload;
       });
   }
 
@@ -963,6 +1035,7 @@
   function applyCategoryFilter(cat, options) {
     setActiveChip(cat);
     currentQuery = '';
+    currentNextPageToken = '';
     var clearBtn = el('btnClearShortsSearch');
     if (clearBtn) clearBtn.classList.add('hidden');
 
@@ -973,7 +1046,9 @@
       var q = buildPersonalizedShortsQuery(getHabitProfile());
       if (apiKey && q) {
         fetchYouTubeShorts(q, 'relevance')
-          .then(function (apiItems) {
+          .then(function (result) {
+            var apiItems = (result && result.items) || [];
+            currentNextPageToken = (result && result.nextPageToken) || '';
             if (currentCategory === 'for-you' && !currentQuery && apiItems.length) {
               if (!userHasInteracted) {
                 queue = rankShortsForYou(apiItems);
@@ -1010,17 +1085,24 @@
     if (cat === 'trending') {
       var apiKeyTrend = getConfiguredApiKey();
       if (apiKeyTrend) {
-        fetchYouTubeShorts('thịnh hành việt nam #shorts', 'viewCount')
-          .then(function (items) {
-            queue = items.length ? items : CURATED_SHORTS.filter(function (v) { return v.trending; });
+        setQueueLoading(true, 'Đang tải Shorts Thịnh hành...');
+        var trendQuery = TRENDING_SHORTS_QUERIES[trendingVariantIndex % TRENDING_SHORTS_QUERIES.length];
+        fetchYouTubeShorts(trendQuery, 'viewCount', { publishedAfter: getRecentPublishedAfterIso(30) })
+          .then(function (result) {
+            setQueueLoading(false);
+            var items = (result && result.items) || [];
+            currentNextPageToken = (result && result.nextPageToken) || '';
+            queue = items.length ? items : shuffleArray(CURATED_SHORTS.filter(function (v) { return v.trending; }));
             playShortAt(0, options);
           })
-          .catch(function () {
-            queue = CURATED_SHORTS.filter(function (v) { return v.trending; });
+          .catch(function (err) {
+            setQueueLoading(false);
+            queue = shuffleArray(CURATED_SHORTS.filter(function (v) { return v.trending; }));
             playShortAt(0, options);
+            showToast('Không tải được Thịnh hành (' + err.message + '), đang dùng danh sách dự phòng.');
           });
       } else {
-        queue = CURATED_SHORTS.filter(function (v) { return v.trending; });
+        queue = shuffleArray(CURATED_SHORTS.filter(function (v) { return v.trending; }));
         playShortAt(0, options);
       }
       return;
@@ -1029,6 +1111,163 @@
     queue = CURATED_SHORTS.filter(function (v) { return v.category === cat; });
     if (!queue.length) queue = CURATED_SHORTS.slice();
     playShortAt(0, options);
+  }
+
+  function refreshCurrentQueue() {
+    if (isRefreshingQueue) return;
+    userHasInteracted = true;
+    var apiKey = getConfiguredApiKey();
+
+    if (currentCategory === 'liked') {
+      queue = shuffleArray(getLikedShorts());
+      if (queue.length) {
+        playShortAt(0);
+        showToast('Đã làm mới danh sách đã thích');
+      } else {
+        renderQueueList();
+        showToast('Bạn chưa thích Short nào.');
+      }
+      return;
+    }
+
+    if (currentCategory === 'trending') {
+      if (!apiKey) {
+        queue = shuffleArray(CURATED_SHORTS.filter(function (v) { return v.trending; }));
+        playShortAt(0);
+        showToast('Đã làm mới hàng chờ Thịnh hành');
+        return;
+      }
+      var useToken = currentNextPageToken;
+      if (!useToken) {
+        trendingVariantIndex = (trendingVariantIndex + 1) % TRENDING_SHORTS_QUERIES.length;
+      }
+      var trendQuery = TRENDING_SHORTS_QUERIES[trendingVariantIndex % TRENDING_SHORTS_QUERIES.length];
+      setQueueLoading(true, 'Đang làm mới hàng chờ Thịnh hành...');
+      fetchYouTubeShorts(trendQuery, 'viewCount', {
+        forceRefresh: true,
+        pageToken: useToken,
+        publishedAfter: getRecentPublishedAfterIso(30)
+      })
+        .then(function (result) {
+          setQueueLoading(false);
+          var items = (result && result.items) || [];
+          currentNextPageToken = (result && result.nextPageToken) || '';
+          if (items.length) {
+            queue = items;
+            playShortAt(0);
+            showToast('Đã nạp hàng chờ Thịnh hành mới!');
+          } else {
+            queue = shuffleArray(CURATED_SHORTS.filter(function (v) { return v.trending; }));
+            playShortAt(0);
+            showToast('Đã xáo trộn lại hàng chờ Thịnh hành');
+          }
+        })
+        .catch(function (err) {
+          setQueueLoading(false);
+          queue = shuffleArray(CURATED_SHORTS.filter(function (v) { return v.trending; }));
+          playShortAt(0);
+          showToast('Lỗi tải mới (' + err.message + '), đã đổi sang danh sách dự phòng.');
+        });
+      return;
+    }
+
+    if (currentQuery) {
+      if (!apiKey) {
+        queue = shuffleArray(queue.length ? queue : CURATED_SHORTS);
+        playShortAt(0);
+        showToast('Đã làm mới kết quả');
+        return;
+      }
+      setQueueLoading(true, 'Đang tải thêm kết quả cho "' + currentQuery + '"...');
+      fetchYouTubeShorts(currentQuery, 'relevance', {
+        forceRefresh: true,
+        pageToken: currentNextPageToken
+      })
+        .then(function (result) {
+          setQueueLoading(false);
+          var items = (result && result.items) || [];
+          currentNextPageToken = (result && result.nextPageToken) || '';
+          if (items.length) {
+            queue = items;
+            playShortAt(0);
+            showToast('Đã cập nhật hàng chờ tìm kiếm!');
+          } else {
+            runLocalShortsSearch(currentQuery);
+          }
+        })
+        .catch(function (err) {
+          setQueueLoading(false);
+          queue = shuffleArray(queue.length ? queue : CURATED_SHORTS);
+          playShortAt(0);
+          showToast('Không thể làm mới (' + err.message + ')');
+        });
+      return;
+    }
+
+    if (currentCategory === 'for-you') {
+      shuffleSeed += 1;
+      if (!apiKey) {
+        queue = rankShortsForYou();
+        playShortAt(0);
+        showToast('Đã làm mới đề xuất cho bạn');
+        return;
+      }
+      var q = buildPersonalizedShortsQuery(getHabitProfile());
+      setQueueLoading(true, 'Đang làm mới Shorts dành cho bạn...');
+      fetchYouTubeShorts(q, 'relevance', {
+        forceRefresh: true,
+        pageToken: currentNextPageToken
+      })
+        .then(function (result) {
+          setQueueLoading(false);
+          var items = (result && result.items) || [];
+          currentNextPageToken = (result && result.nextPageToken) || '';
+          queue = rankShortsForYou(items);
+          playShortAt(0);
+          showToast('Đã làm mới hàng chờ Dành cho bạn!');
+        })
+        .catch(function () {
+          setQueueLoading(false);
+          queue = rankShortsForYou();
+          playShortAt(0);
+          showToast('Đã làm mới đề xuất cục bộ');
+        });
+      return;
+    }
+
+    // Topic category
+    if (apiKey) {
+      setQueueLoading(true, 'Đang tải thêm Shorts "' + currentCategory + '"...');
+      fetchYouTubeShorts(currentCategory + ' #shorts', 'relevance', {
+        forceRefresh: true,
+        pageToken: currentNextPageToken
+      })
+        .then(function (result) {
+          setQueueLoading(false);
+          var items = (result && result.items) || [];
+          currentNextPageToken = (result && result.nextPageToken) || '';
+          if (items.length) {
+            queue = items;
+            playShortAt(0);
+            showToast('Đã làm mới chủ đề ' + currentCategory);
+          } else {
+            queue = shuffleArray(CURATED_SHORTS.filter(function (v) { return v.category === currentCategory; }));
+            playShortAt(0);
+          }
+        })
+        .catch(function () {
+          setQueueLoading(false);
+          var matched = CURATED_SHORTS.filter(function (v) { return v.category === currentCategory; });
+          queue = shuffleArray(matched.length ? matched : CURATED_SHORTS);
+          playShortAt(0);
+          showToast('Đã xáo trộn lại danh sách ' + currentCategory);
+        });
+    } else {
+      var localMatched = CURATED_SHORTS.filter(function (v) { return v.category === currentCategory; });
+      queue = shuffleArray(localMatched.length ? localMatched : CURATED_SHORTS);
+      playShortAt(0);
+      showToast('Đã làm mới danh sách ' + currentCategory);
+    }
   }
 
   function handleSearchSubmit(rawVal) {
@@ -1042,6 +1281,7 @@
     var parsed = parseShortUrl(val);
     if (parsed) {
       currentQuery = '';
+      currentNextPageToken = '';
       queue = dedupeShorts([parsed].concat(queue));
       playShortAt(0);
       showToast('Đã nạp ' + getPlatformLabel(parsed.platform));
@@ -1049,6 +1289,7 @@
     }
 
     currentQuery = val;
+    currentNextPageToken = '';
     setActiveChip('');
     recordSearchHabit(val);
     var clearBtn = el('btnClearShortsSearch');
@@ -1056,8 +1297,12 @@
 
     var apiKey = getConfiguredApiKey();
     if (apiKey) {
+      setQueueLoading(true, 'Đang tìm "' + val + '"...');
       fetchYouTubeShorts(val, 'relevance')
-        .then(function (items) {
+        .then(function (result) {
+          setQueueLoading(false);
+          var items = (result && result.items) || [];
+          currentNextPageToken = (result && result.nextPageToken) || '';
           if (items.length) {
             queue = items;
             playShortAt(0);
@@ -1066,6 +1311,7 @@
           }
         })
         .catch(function (err) {
+          setQueueLoading(false);
           runLocalShortsSearch(val);
           showToast('Lỗi YouTube API: ' + err.message);
         });
@@ -1195,6 +1441,11 @@
 
     var btnFs = el('btnShortFullscreen');
     if (btnFs) btnFs.addEventListener('click', toggleFullscreen);
+
+    var btnRefresh = el('btnRefreshShortsQueue');
+    if (btnRefresh) {
+      btnRefresh.addEventListener('click', refreshCurrentQueue);
+    }
 
     var btnShuffle = el('btnShortsShuffle');
     if (btnShuffle) {
