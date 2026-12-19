@@ -9,3 +9,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://nhanle6531.github.io/PhanMemChamCong/sitemap.xml
