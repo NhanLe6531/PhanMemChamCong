@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cham-cong-sv-v10';
+const CACHE_NAME = 'cham-cong-sv-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -20,7 +20,15 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        ASSETS.map((asset) =>
+          fetch(new Request(asset, { cache: 'reload' }))
+            .then((res) => (res && res.ok ? cache.put(asset, res) : null))
+            .catch(() => null)
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -62,7 +70,7 @@ self.addEventListener('fetch', (event) => {
 
   const isSameOrigin = url.startsWith(self.location.origin);
   event.respondWith(
-    fetch(event.request)
+    fetch(isSameOrigin ? new Request(event.request, { cache: 'no-cache' }) : event.request)
       .then((response) => {
         if (isSameOrigin && response && response.status === 200) {
           const clone = response.clone();
@@ -70,6 +78,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(event.request, { ignoreSearch: true }))
   );
 });

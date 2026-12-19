@@ -326,6 +326,86 @@ details.faq-item[open] .faq-chevron {
   overflow: hidden;
 }
 
+/* Safe-area inset padding for notched phones (portrait & landscape) */
+@supports (padding: max(0px)) {
+  header > div {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+  main {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+  nav.fixed.bottom-0 {
+    padding-left: max(0.5rem, env(safe-area-inset-left));
+    padding-right: max(0.5rem, env(safe-area-inset-right));
+    padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* Fullscreen video stage */
+#videoPlayerStage:fullscreen,
+#videoPlayerStage:-webkit-full-screen {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  border: 0;
+}
+
+/* Mobile landscape optimization */
+@media (orientation: landscape) and (max-height: 540px) {
+  body {
+    padding-bottom: 3.25rem;
+  }
+
+  header > div {
+    height: 2.85rem;
+  }
+
+  nav.fixed.bottom-0 {
+    padding-top: 0.25rem;
+    padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+  }
+
+  .modal-box-scroll {
+    max-height: 92dvh;
+  }
+
+  #videoPlayerStage.video-frame-16x9 {
+    max-height: calc(100dvh - 88px);
+    margin: 0 auto;
+  }
+
+  #videoPlayerStage.video-frame-9x16 {
+    max-height: calc(100dvh - 88px);
+    width: auto;
+    max-width: 100%;
+  }
+
+  #upNextList {
+    max-height: calc(100dvh - 110px);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 560px) {
+  #videoWatchGrid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+  }
+
+  #videoPrimaryCol,
+  #videoSidebarCol {
+    grid-column: span 1 / span 1;
+  }
+
+  #videoDiscoveryGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
