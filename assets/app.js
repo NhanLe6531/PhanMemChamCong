@@ -42,7 +42,7 @@
   }
 
   const defaultState = {
-    role: 'manager',
+    role: 'employee',
     activeTab: 'checkin',
     activeMonth: getCurrentYearMonth(),
     defaultShiftHours: 6,
@@ -65,7 +65,8 @@
   let adRotationIndex = 0;
   let modalSelectedShifts = [];
   let isShiftConfigOpen = false;
-  let inlineAdsenseMountedKey = '';
+  let isSetupDrawerOpen = false;
+  const mountedAdZones = {};
 
   const sampleAds = Array.isArray(window.CHAMCONG_SAMPLE_ADS) ? window.CHAMCONG_SAMPLE_ADS : [];
 
@@ -103,6 +104,11 @@
       state.adConfig = {
         adsensePubId: 'ca-pub-8127108819992526',
         adsenseSlotId: '',
+        slots: {
+          midCalendar: '',
+          preEditorial: '',
+          bottomPage: ''
+        },
         affiliateUrl: '',
         affiliateSponsor: '',
         affiliateTitle: '',
@@ -113,50 +119,83 @@
     if (!state.adConfig.adsensePubId) {
       state.adConfig.adsensePubId = 'ca-pub-8127108819992526';
     }
+    if (!state.adConfig.slots) {
+      state.adConfig.slots = {
+        midCalendar: state.adConfig.adsenseSlotId || '',
+        preEditorial: '',
+        bottomPage: ''
+      };
+    }
     if (state.adConfig.affiliateUrl === 'https://affiliate.shopee.vn/') {
       state.adConfig.affiliateUrl = '';
     }
     return state.adConfig;
   }
 
-  // Policy-compliant inline AdSense unit: only mounts when a real numeric Ad Slot ID is configured
-  function mountInlineAdsenseIfConfigured(cfg) {
-    const container = document.getElementById('inlineAdsenseSlot');
-    const mount = document.getElementById('inlineAdsenseMount');
-    if (!container || !mount) return;
-
-    const pubId = (cfg.adsensePubId || '').trim();
-    const slotId = (cfg.adsenseSlotId || '').trim();
+  // Policy-compliant Multi-Zone AdSense mounting + Owner Preview Mode
+  function mountAllAdsenseZones(cfg) {
+    const globalCfg = window.CHAMCONG_ADSENSE_CONFIG || { client: 'ca-pub-8127108819992526', slots: {} };
+    const pubId = ((cfg && cfg.adsensePubId) || globalCfg.client || '').trim();
     const isValidPub = /^ca-pub-\d{10,}$/.test(pubId);
-    const isValidSlot = /^\d{6,}$/.test(slotId);
-
-    if (!isValidPub || !isValidSlot) {
-      container.classList.add('hidden');
-      return;
-    }
-
-    container.classList.remove('hidden');
-    const unitKey = pubId + ':' + slotId;
-    if (inlineAdsenseMountedKey === unitKey) return;
-    inlineAdsenseMountedKey = unitKey;
-
-    if (!document.getElementById('adsenseScriptTag')) {
-      const sc = document.createElement('script');
-      sc.id = 'adsenseScriptTag';
-      sc.async = true;
-      sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(pubId);
-      sc.crossOrigin = 'anonymous';
-      document.head.appendChild(sc);
-    }
-
-    mount.innerHTML =
-      '<ins class="adsbygoogle" style="display:block" ' +
-      'data-ad-client="' + escapeHtml(pubId) + '" ' +
-      'data-ad-slot="' + escapeHtml(slotId) + '" ' +
-      'data-ad-format="auto" data-full-width-responsive="true"></ins>';
+    let isPreview = false;
     try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
+      isPreview = localStorage.getItem('chamcong_ad_preview') === '1';
     } catch (e) {}
+
+    const zoneLabels = {
+      midCalendar: 'Khung QC #1 — Dưới Lịch Chấm Công',
+      preEditorial: 'Khung QC #2 — Trên Cẩm Nang & FAQ',
+      bottomPage: 'Khung QC #3 — Cuối Trang (Trên Footer)'
+    };
+
+    const zones = document.querySelectorAll('.ad-slot-zone[data-ad-zone]');
+    zones.forEach(function (container) {
+      const zoneName = container.getAttribute('data-ad-zone');
+      const rawSlot = (cfg.slots && cfg.slots[zoneName]) ||
+        (zoneName === 'midCalendar' ? cfg.adsenseSlotId : '') ||
+        (globalCfg.slots && globalCfg.slots[zoneName]) || '';
+      const slotId = String(rawSlot).trim();
+      const isValidSlot = /^\d{6,}$/.test(slotId);
+
+      if (isValidPub && isValidSlot) {
+        const unitKey = pubId + ':' + slotId;
+        container.classList.remove('hidden', 'ad-zone-preview');
+        container.classList.add('ad-zone-container');
+        if (mountedAdZones[zoneName] === unitKey) return;
+        mountedAdZones[zoneName] = unitKey;
+
+        if (!document.getElementById('adsenseScriptTag')) {
+          const sc = document.createElement('script');
+          sc.id = 'adsenseScriptTag';
+          sc.async = true;
+          sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(pubId);
+          sc.crossOrigin = 'anonymous';
+          document.head.appendChild(sc);
+        }
+
+        container.innerHTML =
+          '<p class="ad-zone-label">Quảng cáo</p>' +
+          '<ins class="adsbygoogle" style="display:block" ' +
+          'data-ad-client="' + escapeHtml(pubId) + '" ' +
+          'data-ad-slot="' + escapeHtml(slotId) + '" ' +
+          'data-ad-format="auto" data-full-width-responsive="true"></ins>';
+        try {
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        } catch (e) {}
+      } else if (isPreview) {
+        delete mountedAdZones[zoneName];
+        container.classList.remove('hidden');
+        container.classList.add('ad-zone-container', 'ad-zone-preview');
+        container.innerHTML =
+          '<p class="ad-zone-preview-title">' + escapeHtml(zoneLabels[zoneName] || ('Khung QC: ' + zoneName)) + '</p>' +
+          '<p class="ad-zone-preview-sub">Sẵn sàng cho Google Auto Ads hoặc hiển thị đơn vị QC khi bạn điền Slot ID trong Cài đặt QC.</p>';
+      } else {
+        delete mountedAdZones[zoneName];
+        container.classList.add('hidden');
+        container.classList.remove('ad-zone-preview');
+        container.innerHTML = '';
+      }
+    });
   }
 
   function renderAdCardByIndex(idx) {
@@ -511,6 +550,12 @@
     if (defHrsEl) {
       defHrsEl.value = String(state.defaultShiftHours || 6);
     }
+    const activeEmp = getEmployeeById(state.activeEmployeeId);
+    const setupSummaryEl = document.getElementById('setupSummaryLabel');
+    if (setupSummaryEl) {
+      const rateTxt = activeEmp ? formatCurrency(clampShiftRate(activeEmp.dailyRate)) + '/h' : '0 ₫/h';
+      setupSummaryEl.textContent = rateTxt + ' · Ca ' + (state.defaultShiftHours || 6) + 'h';
+    }
   }
 
   function highlightActiveRatePreset(rate) {
@@ -635,13 +680,13 @@
           .replace(/Ca /g, '')
           .replace(/\s*\+\s*/g, '+');
         if (info.status === 'ot' || dCalc.shifts >= 2) {
-          bgClass = 'bg-amber-500 text-white border-amber-600 shadow-xs';
+          bgClass = 'bg-amber-50 text-amber-900 border-amber-300 shadow-2xs';
           badgeText = shortName + ' (' + dCalc.hours + 'h)';
         } else if (info.status === 'half') {
-          bgClass = 'bg-cyan-500 text-white border-cyan-600 shadow-xs';
+          bgClass = 'bg-sky-50 text-sky-800 border-sky-200 shadow-2xs';
           badgeText = '1/2 (' + dCalc.hours + 'h)';
         } else {
-          bgClass = 'bg-emerald-500 text-white border-emerald-600 shadow-xs';
+          bgClass = 'bg-emerald-50 text-emerald-800 border-emerald-200 shadow-2xs';
           badgeText = shortName + ' (' + dCalc.hours + 'h)';
         }
         if (dCalc.pay > 0) {
@@ -1412,11 +1457,11 @@
 
     if (btnEmp && btnMgr) {
       if (isMgr) {
-        btnMgr.className = 'px-2.5 py-1 rounded-lg font-extrabold bg-white text-blue-800 shadow-xs transition flex items-center gap-1';
-        btnEmp.className = 'px-2.5 py-1 rounded-lg font-semibold text-blue-200 hover:text-white transition flex items-center gap-1';
+        btnMgr.className = 'px-2.5 py-1 rounded-lg font-bold bg-white text-slate-900 shadow-xs transition flex items-center gap-1';
+        btnEmp.className = 'px-2.5 py-1 rounded-lg font-semibold text-slate-500 hover:text-slate-800 transition flex items-center gap-1';
       } else {
-        btnEmp.className = 'px-2.5 py-1 rounded-lg font-extrabold bg-white text-blue-800 shadow-xs transition flex items-center gap-1';
-        btnMgr.className = 'px-2.5 py-1 rounded-lg font-semibold text-blue-200 hover:text-white transition flex items-center gap-1';
+        btnEmp.className = 'px-2.5 py-1 rounded-lg font-bold bg-white text-slate-900 shadow-xs transition flex items-center gap-1';
+        btnMgr.className = 'px-2.5 py-1 rounded-lg font-semibold text-slate-500 hover:text-slate-800 transition flex items-center gap-1';
       }
     }
     if (badge) badge.textContent = isMgr ? 'Quản lý Ca' : 'Cá nhân SV';
@@ -1469,7 +1514,7 @@
     if (state.activeTab === 'payroll') {
       renderPayrollTab();
     }
-    mountInlineAdsenseIfConfigured(ensureAdConfig());
+    mountAllAdsenseZones(ensureAdConfig());
   }
 
   function openAddStudentModal() {
@@ -1615,6 +1660,20 @@
     if (leaveDateEl) leaveDateEl.value = todayStr;
     const manualDateEl = document.getElementById('manualDateInput');
     if (manualDateEl) manualDateEl.value = todayStr;
+
+    // Collapsible Setup & Rate Drawer
+    const btnToggleSetup = document.getElementById('btnToggleSetupDrawer');
+    const setupDrawer = document.getElementById('setupConfigDrawer');
+    const setupChevron = document.getElementById('setupDrawerChevron');
+    if (btnToggleSetup && setupDrawer) {
+      btnToggleSetup.addEventListener('click', function () {
+        isSetupDrawerOpen = !isSetupDrawerOpen;
+        setupDrawer.classList.toggle('hidden', !isSetupDrawerOpen);
+        if (setupChevron) {
+          setupChevron.style.transform = isSetupDrawerOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+      });
+    }
 
     // Collapsible Shift Template Config drawer
     const btnToggleShift = document.getElementById('btnToggleShiftConfig');
@@ -2338,14 +2397,24 @@
       closeInterstitialAd();
       const cfg = ensureAdConfig();
       document.getElementById('inputAdsensePubId').value = cfg.adsensePubId || '';
-      document.getElementById('inputAdsenseSlotId').value = cfg.adsenseSlotId || '';
+      document.getElementById('inputAdsenseSlotId').value = (cfg.slots && cfg.slots.midCalendar) || cfg.adsenseSlotId || '';
+      const slotEdEl = document.getElementById('inputAdsenseSlotEditorial');
+      if (slotEdEl) slotEdEl.value = (cfg.slots && cfg.slots.preEditorial) || '';
+      const slotBotEl = document.getElementById('inputAdsenseSlotBottom');
+      if (slotBotEl) slotBotEl.value = (cfg.slots && cfg.slots.bottomPage) || '';
+      const previewEl = document.getElementById('toggleAdPreviewMode');
+      if (previewEl) {
+        try {
+          previewEl.checked = localStorage.getItem('chamcong_ad_preview') === '1';
+        } catch (e) { previewEl.checked = false; }
+      }
       document.getElementById('inputAffiliateUrl').value = cfg.affiliateUrl || '';
       document.getElementById('inputAffiliateSponsor').value = cfg.affiliateSponsor || '';
       document.getElementById('inputAffiliateTitle').value = cfg.affiliateTitle || '';
       document.getElementById('statAdImpressions').textContent = cfg.impressions || 0;
       document.getElementById('statAdClicks').textContent = cfg.clicks || 0;
       document.getElementById('statAdModeBadge').textContent =
-        (cfg.adsensePubId && cfg.adsensePubId.startsWith('ca-pub-')) ? 'AdSense + Affiliate' : 'Affiliate Direct';
+        (cfg.adsensePubId && cfg.adsensePubId.startsWith('ca-pub-')) ? 'AdSense Ready' : 'Affiliate Direct';
       modalAdMonetize.classList.remove('hidden');
       modalAdMonetize.classList.add('flex');
     }
@@ -2361,15 +2430,29 @@
       e.preventDefault();
       const cfg = ensureAdConfig();
       cfg.adsensePubId = document.getElementById('inputAdsensePubId').value.trim();
-      cfg.adsenseSlotId = document.getElementById('inputAdsenseSlotId').value.trim();
+      const s1 = document.getElementById('inputAdsenseSlotId').value.trim();
+      const slotEdEl = document.getElementById('inputAdsenseSlotEditorial');
+      const slotBotEl = document.getElementById('inputAdsenseSlotBottom');
+      cfg.adsenseSlotId = s1;
+      cfg.slots = {
+        midCalendar: s1,
+        preEditorial: slotEdEl ? slotEdEl.value.trim() : '',
+        bottomPage: slotBotEl ? slotBotEl.value.trim() : ''
+      };
+      const previewEl = document.getElementById('toggleAdPreviewMode');
+      if (previewEl) {
+        try {
+          localStorage.setItem('chamcong_ad_preview', previewEl.checked ? '1' : '0');
+        } catch (err) {}
+      }
       cfg.affiliateUrl = document.getElementById('inputAffiliateUrl').value.trim();
       cfg.affiliateSponsor = document.getElementById('inputAffiliateSponsor').value.trim();
       cfg.affiliateTitle = document.getElementById('inputAffiliateTitle').value.trim();
       saveState();
-      inlineAdsenseMountedKey = '';
-      mountInlineAdsenseIfConfigured(cfg);
+      Object.keys(mountedAdZones).forEach(function (k) { delete mountedAdZones[k]; });
+      mountAllAdsenseZones(cfg);
       closeAdMonetizeModal();
-      showToast('Đã lưu cấu hình kiếm tiền quảng cáo thật!');
+      showToast('Đã lưu cấu hình khung quảng cáo!');
     });
 
     // Action Grid Buttons

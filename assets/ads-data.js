@@ -1,4 +1,15 @@
 (function () {
+  window.CHAMCONG_ADSENSE_CONFIG = {
+    client: 'ca-pub-8127108819992526',
+    slots: {
+      midCalendar: '',
+      preEditorial: '',
+      bottomPage: '',
+      articleTop: '',
+      articleBottom: ''
+    }
+  };
+
   const productImages = [
     './assets/img/deal-1.jpg',
     './assets/img/deal-2.jpg',

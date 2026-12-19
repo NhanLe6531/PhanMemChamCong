@@ -1,7 +1,7 @@
 :root {
-  --bg-canvas: #f4f6fb;
+  --bg-canvas: #f8fafc;
   --surface: #ffffff;
-  --surface-subtle: #f8fafc;
+  --surface-subtle: #f1f5f9;
   --border-subtle: #e2e8f0;
   --text-primary: #0f172a;
   --text-secondary: #475569;
@@ -30,9 +30,6 @@ html {
 body {
   min-height: 100vh;
   background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.05) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(79, 70, 229, 0.05) 0px, transparent 50%);
   color: var(--text-primary);
   overflow-x: hidden;
   overflow-y: visible;
@@ -211,6 +208,48 @@ details.faq-item[open] .faq-chevron {
 .salary-bar-seg {
   height: 100%;
   transition: width 0.35s ease;
+}
+
+/* Google AdSense Policy-Compliant Ad Zones */
+.ad-zone-container {
+  margin: 1.25rem 0;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  min-height: 100px;
+  text-align: center;
+}
+
+.ad-zone-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  margin-bottom: 0.5rem;
+}
+
+.ad-zone-preview {
+  background-color: #eff6ff;
+  border: 1.5px dashed #60a5fa;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.ad-zone-preview-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1e40af;
+}
+
+.ad-zone-preview-sub {
+  font-size: 11px;
+  color: #475569;
+  margin-top: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

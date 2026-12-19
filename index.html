@@ -24,10 +24,10 @@
   <meta name="twitter:title" content="Chấm Công Làm Thêm Sinh Viên - Quản Lý Ca & Lương" />
   <meta name="twitter:description" content="Quản lý ca làm thêm, gộp ca linh hoạt và tự động tính lương theo giờ cho sinh viên và cửa hàng F&B, bán lẻ." />
   <meta name="twitter:image" content="https://nhanle6531.github.io/PhanMemChamCong/assets/og-cover.png" />
-  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="theme-color" content="#f8fafc" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Chấm Công SV" />
   <meta name="application-name" content="Chấm Công SV" />
   <link rel="apple-touch-icon" href="./assets/icon.svg" />
@@ -159,152 +159,153 @@
   <script defer src="./assets/ads-data.js"></script>
   <script defer src="./assets/app.js"></script>
 </head>
-<body class="min-h-screen pb-24 antialiased">
-  <!-- Top Sticky Header -->
-  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md text-white shadow-lg border-b border-white/10">
+<body class="min-h-screen pb-24 antialiased text-slate-900">
+  <!-- Clean Light Frosted Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-3xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div id="appLogoSecretTrigger" title="Chấm Công Sinh Viên" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 p-0.5 shadow-md shrink-0 cursor-pointer active:scale-95 transition">
-          <div class="w-full h-full rounded-[14px] bg-white flex items-center justify-center">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="17" rx="4" fill="#2563eb"/>
-              <path d="M8 2v3M16 2v3" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M3 9h18" stroke="#93c5fd" stroke-width="1.5"/>
-              <path d="M8.5 14.5l2.3 2.3 4.7-4.8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
+        <div id="appLogoSecretTrigger" title="Chấm Công Sinh Viên" class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0 cursor-pointer active:scale-95 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="17" rx="4" fill="#ffffff"/>
+            <path d="M8 2v3M16 2v3" stroke="#bfdbfe" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M8.5 14.5l2.3 2.3 4.7-4.8" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <h1 class="font-extrabold text-sm sm:text-base leading-tight tracking-tight truncate">Chấm Công Sinh Viên</h1>
-            <span id="roleBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/35">Quản lý Ca</span>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-sm sm:text-base leading-tight tracking-tight text-slate-900 truncate">Chấm Công SV</h1>
+            <span id="roleBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Cá nhân SV</span>
           </div>
-          <p class="text-[11px] text-slate-300 truncate" id="headerSubtitle">Đa ca linh hoạt (4h / 5h / 6h / 8h) • Tính lương tự động</p>
+          <p class="text-[11px] text-slate-500 truncate hidden sm:block" id="headerSubtitle">Quản lý ca linh hoạt • Tự động tính lương</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <div class="flex bg-slate-950/60 p-1 rounded-xl items-center text-[11px] border border-white/10 shadow-inner">
-          <button id="btnRoleEmployee" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-blue-200 hover:text-white transition flex items-center gap-1">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg><span>Cá nhân</span>
+        <div class="flex bg-slate-100 p-0.5 rounded-xl items-center text-[11px] border border-slate-200/80">
+          <button id="btnRoleEmployee" type="button" class="px-2.5 py-1 rounded-lg font-bold bg-white text-slate-900 shadow-xs transition flex items-center gap-1">
+            <span>Cá nhân</span>
           </button>
-          <button id="btnRoleManager" type="button" class="px-2.5 py-1 rounded-lg font-extrabold bg-white text-blue-800 shadow-xs transition flex items-center gap-1">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg><span>Quản lý</span>
+          <button id="btnRoleManager" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-slate-500 hover:text-slate-800 transition flex items-center gap-1">
+            <span>Quản lý</span>
           </button>
         </div>
-        <button id="btnOpenAdMonetize" type="button" title="Cài đặt kiếm tiền Quảng cáo thật (AdSense / Affiliate)" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold items-center gap-1 shadow-xs transition">
-          <span>💰 Kiếm tiền QC</span>
+        <button id="btnOpenAdMonetize" type="button" title="Cài đặt Quảng cáo AdSense / Affiliate" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold items-center gap-1 transition">
+          <span>QC</span>
         </button>
-        <button id="btnResetDemo" type="button" title="Xóa sạch toàn bộ dữ liệu" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/30 text-rose-100 text-xs font-semibold flex items-center gap-1 transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="btnResetDemo" type="button" title="Xóa sạch toàn bộ dữ liệu" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" aria-label="Xóa dữ liệu">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
           </svg>
-          <span class="hidden sm:inline">Xóa dữ liệu</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Container -->
-  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
-    <!-- MANAGER CONTROL PANEL -->
-    <section id="managerControlPanel" class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-3xl p-4 sm:p-5 shadow-lg border border-slate-700/80 space-y-3.5">
-      <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-xl bg-blue-500/25 border border-blue-400/40 flex items-center justify-center text-sm shrink-0">🛡️</span>
-          <div>
-            <h2 class="text-xs sm:text-sm font-extrabold tracking-tight text-white flex items-center gap-1.5">
-              <span>Trung Tâm Quản Lý Ca &amp; Nhân Sự</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold">PRO</span>
-            </h2>
-            <p class="text-[11px] text-slate-300">Theo dõi quỹ lương, duyệt đơn nghỉ phép và chấm công nhanh toàn bộ nhân viên</p>
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-3.5 space-y-3.5">
+    <!-- COMPACT LIGHT MANAGER STRIP (Only shown in Manager mode) -->
+    <section id="managerControlPanel" class="hidden bg-white rounded-2xl p-3.5 shadow-xs border border-indigo-200/80 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-200 flex items-center justify-center text-xs font-extrabold shrink-0">QL</span>
+          <div class="min-w-0">
+            <h2 class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">Trung Tâm Quản Lý Ca &amp; Nhân Sự</h2>
           </div>
         </div>
-        <button id="btnMgrGoEmployees" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-blue-200 shrink-0 transition">
-          Quản lý DS →
+        <button id="btnMgrGoEmployees" type="button" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 shrink-0">
+          Danh sách SV →
         </button>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5">
-          <p class="text-[10px] text-slate-300 uppercase font-semibold tracking-wide">Tổng nhân sự</p>
-          <p id="mgrKpiStaffCount" class="text-sm sm:text-base font-extrabold text-white mt-0.5 tabular-nums">0 sinh viên</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+          <p class="text-[10px] text-slate-500 font-semibold">Nhân sự</p>
+          <p id="mgrKpiStaffCount" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums">0 sinh viên</p>
         </div>
-        <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5">
-          <p class="text-[10px] text-slate-300 uppercase font-semibold tracking-wide">Tổng ca tháng</p>
-          <p id="mgrKpiTotalShifts" class="text-sm sm:text-base font-extrabold text-emerald-400 mt-0.5 tabular-nums">0 ca (0h)</p>
+        <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+          <p class="text-[10px] text-slate-500 font-semibold">Tổng ca tháng</p>
+          <p id="mgrKpiTotalShifts" class="text-xs sm:text-sm font-extrabold text-emerald-700 mt-0.5 tabular-nums">0 ca (0h)</p>
         </div>
-        <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5">
-          <p class="text-[10px] text-slate-300 uppercase font-semibold tracking-wide">Quỹ lương tháng</p>
-          <p id="mgrKpiTotalPayroll" class="text-sm sm:text-base font-extrabold text-amber-300 mt-0.5 tabular-nums">0 ₫</p>
+        <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+          <p class="text-[10px] text-slate-500 font-semibold">Quỹ lương tháng</p>
+          <p id="mgrKpiTotalPayroll" class="text-xs sm:text-sm font-extrabold text-blue-700 mt-0.5 tabular-nums">0 ₫</p>
         </div>
-        <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5">
-          <p class="text-[10px] text-slate-300 uppercase font-semibold tracking-wide">Đơn chờ duyệt</p>
-          <p id="mgrKpiPendingLeaves" class="text-sm sm:text-base font-extrabold text-rose-300 mt-0.5 tabular-nums">0 đơn</p>
+        <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-2">
+          <p class="text-[10px] text-slate-500 font-semibold">Đơn chờ duyệt</p>
+          <p id="mgrKpiPendingLeaves" class="text-xs sm:text-sm font-extrabold text-amber-700 mt-0.5 tabular-nums">0 đơn</p>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
-        <button id="btnMgrBatchPunch" type="button" class="fn-card px-3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
-          <span>⚡</span><span>Chấm tất cả hôm nay</span>
-        </button>
-        <button id="btnMgrAddEmp" type="button" class="fn-card px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
-          <span>➕</span><span>Thêm nhân viên</span>
-        </button>
-        <button id="btnMgrApproveLeave" type="button" class="fn-card px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
-          <span>📋</span><span>Duyệt đơn nghỉ/OT</span>
-        </button>
-        <button id="btnMgrExportPayroll" type="button" class="fn-card px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-200 text-xs font-semibold flex items-center justify-center gap-1.5">
-          <span>📊</span><span>Xuất lương CSV</span>
-        </button>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button id="btnMgrBatchPunch" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Chấm tất cả hôm nay</button>
+        <button id="btnMgrAddEmp" type="button" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">+ Thêm nhân viên</button>
+        <button id="btnMgrApproveLeave" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Duyệt đơn nghỉ/OT</button>
+        <button id="btnMgrExportPayroll" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Xuất lương CSV</button>
       </div>
     </section>
 
-    <!-- QUICK SETUP BAR -->
-    <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/75 space-y-3">
-      <div id="emptyStudentBanner" class="hidden p-3.5 rounded-2xl bg-blue-50 border border-blue-200 flex-col sm:flex-row items-center justify-between gap-2.5">
+    <!-- STREAMLINED PROFILE & COLLAPSIBLE SETUP CARD -->
+    <section class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 space-y-3">
+      <div id="emptyStudentBanner" class="hidden p-3 rounded-xl bg-blue-50 border border-blue-200 flex-col sm:flex-row items-center justify-between gap-2.5">
         <div class="text-xs text-blue-900">
-          <p class="font-bold text-sm">Chưa có sinh viên nào trong danh sách!</p>
-          <p class="text-blue-700 mt-0.5">Hãy bấm <strong>"+ Thêm SV"</strong> để tạo tên sinh viên (hoặc tên công việc làm thêm) trước khi chấm công.</p>
+          <p class="font-bold text-sm">Bắt đầu nhanh trong 5 giây</p>
+          <p class="text-blue-700 mt-0.5">Bấm <strong>"+ Thêm SV"</strong> để tạo tên của bạn (hoặc tên chỗ làm thêm) trước khi chấm công.</p>
         </div>
-        <button id="btnBannerAddStudent" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0 shadow-xs">
+        <button id="btnBannerAddStudent" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0">
           + Tạo sinh viên ngay
         </button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-2xl p-2.5 border border-slate-200/80">
-          <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <div id="activeEmpAvatar" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-extrabold flex items-center justify-center text-xs shrink-0 shadow-xs">
-              SV
-            </div>
-            <div class="min-w-0 flex-1">
-              <label for="selectActiveEmployee" class="text-[10px] font-bold text-slate-400 uppercase block">Sinh viên đang chọn</label>
-              <select id="selectActiveEmployee" class="w-full text-xs sm:text-sm font-extrabold text-slate-800 bg-transparent focus:outline-none truncate"></select>
-            </div>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <div id="activeEmpAvatar" class="w-9 h-9 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-xs shrink-0">SV</div>
+          <div class="min-w-0 flex-1">
+            <label for="selectActiveEmployee" class="text-[10px] font-bold text-slate-400 uppercase block">Hồ sơ đang chấm</label>
+            <select id="selectActiveEmployee" class="w-full text-sm font-extrabold text-slate-900 bg-transparent focus:outline-none truncate"></select>
           </div>
-          <button id="btnQuickAddStudent" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold shrink-0 shadow-xs transition">
+          <button id="btnQuickAddStudent" type="button" class="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold shrink-0 transition">
             + Thêm SV
           </button>
         </div>
 
-        <div class="bg-emerald-50/70 rounded-2xl p-2.5 border border-emerald-200/80 flex items-center justify-between gap-2">
-          <div class="flex-1">
-            <label for="quickShiftRateInput" class="text-[10px] font-bold text-emerald-700 uppercase block">Mức lương/giờ (0 – 100.000 ₫)</label>
-            <div class="flex items-center gap-1.5 mt-0.5">
-              <input id="quickShiftRateInput" type="number" min="0" max="100000" step="1000" value="0" placeholder="Nhập 0 - 100000" class="w-full px-2.5 py-1 text-sm font-extrabold text-emerald-900 bg-white rounded-xl border border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 tabular-nums" />
-              <span class="text-xs font-bold text-emerald-700 shrink-0">₫/giờ</span>
-            </div>
-          </div>
-          <button id="btnSaveQuickRate" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 shadow-xs transition">
-            Áp dụng
-          </button>
-        </div>
+        <button id="btnToggleSetupDrawer" type="button" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/90 flex items-center justify-between sm:justify-end gap-2 text-xs font-semibold text-slate-700 shrink-0 transition">
+          <span id="setupSummaryLabel" class="tabular-nums">0 ₫/h · Ca 6h</span>
+          <span class="text-blue-600 font-bold">Cài đặt</span>
+          <svg id="setupDrawerChevron" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+        </button>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100 text-[11px]">
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="text-slate-400 font-semibold">Lương/giờ:</span>
+      <!-- Collapsible Rate & Shift Template Drawer -->
+      <div id="setupConfigDrawer" class="hidden pt-3 border-t border-slate-100 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80 flex items-center justify-between gap-2">
+            <div class="flex-1">
+              <label for="quickShiftRateInput" class="text-[10px] font-bold text-slate-500 uppercase block">Mức lương/giờ (0 – 100.000 ₫)</label>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <input id="quickShiftRateInput" type="number" min="0" max="100000" step="1000" value="0" placeholder="Nhập 0 - 100000" class="w-full px-2.5 py-1 text-sm font-extrabold text-slate-900 bg-white rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 tabular-nums" />
+                <span class="text-xs font-bold text-slate-500 shrink-0">₫/h</span>
+              </div>
+            </div>
+            <button id="btnSaveQuickRate" type="button" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 transition">Áp dụng</button>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/80 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold text-slate-500 uppercase block">Giờ chuẩn mặc định</span>
+              <span class="text-[11px] text-slate-500">Dùng khi chấm nhanh 1 chạm</span>
+            </div>
+            <select id="selectDefaultShiftHours" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-800 text-xs font-bold border border-slate-300 focus:outline-none">
+              <option value="4">Ca 4 tiếng</option>
+              <option value="5">Ca 5 tiếng</option>
+              <option value="6" selected>Ca 6 tiếng</option>
+              <option value="8">Ca 8 tiếng</option>
+              <option value="12">Ca 12 tiếng</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+          <span class="text-slate-400 font-semibold">Chọn nhanh:</span>
           <button type="button" data-rate-preset="0" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-600 font-semibold">0₫</button>
           <button type="button" data-rate-preset="20000" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 font-semibold">20k</button>
           <button type="button" data-rate-preset="22000" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 font-semibold">22k</button>
@@ -314,47 +315,30 @@
           <button type="button" data-rate-preset="80000" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 font-semibold">80k</button>
           <button type="button" data-rate-preset="100000" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 font-semibold">100k</button>
         </div>
-        <div class="flex items-center gap-1.5">
-          <span class="text-slate-400 font-semibold">Giờ chuẩn:</span>
-          <select id="selectDefaultShiftHours" class="px-2.5 py-1 rounded-xl bg-blue-50 text-blue-700 font-bold border border-blue-200 focus:outline-none">
-            <option value="4">Ca 4 tiếng</option>
-            <option value="5">Ca 5 tiếng</option>
-            <option value="6" selected>Ca 6 tiếng</option>
-            <option value="8">Ca 8 tiếng</option>
-            <option value="12">Ca 12 tiếng</option>
-          </select>
-        </div>
-      </div>
 
-      <!-- COMPACT COLLAPSIBLE SHIFT TEMPLATE DRAWER -->
-      <div class="rounded-2xl bg-gradient-to-r from-indigo-50/80 via-blue-50/60 to-slate-50 border border-indigo-200/80 overflow-hidden">
-        <button id="btnToggleShiftConfig" type="button" class="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-indigo-50/80 transition">
-          <div class="flex items-center gap-2 min-w-0 flex-wrap">
-            <span class="text-xs font-extrabold text-indigo-950 shrink-0">🎛️ Khung giờ ca:</span>
-            <div id="shiftConfigSummaryPills" class="flex items-center gap-1 flex-wrap"></div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 overflow-hidden">
+          <button id="btnToggleShiftConfig" type="button" class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-slate-100/80 transition">
+            <div class="flex items-center gap-2 min-w-0 flex-wrap">
+              <span class="text-xs font-bold text-slate-700 shrink-0">Khung giờ ca mẫu:</span>
+              <div id="shiftConfigSummaryPills" class="flex items-center gap-1 flex-wrap"></div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0 text-[11px] font-bold text-blue-600">
+              <span>Sửa ca</span>
+              <svg id="shiftConfigChevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+            </div>
+          </button>
+          <div id="shiftConfigBody" class="hidden px-3 pb-3 pt-2 border-t border-slate-200/70 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[11px] text-slate-500">Sửa tên hoặc số giờ chuẩn từng ca (VD: Ca A 6h, Ca C 5h).</p>
+              <button id="btnAddShiftTemplateMain" type="button" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold shrink-0">+ Thêm ca</button>
+            </div>
+            <div id="mainShiftTemplateBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0 text-[11px] font-bold text-indigo-700">
-            <span>Tùy chỉnh</span>
-            <svg id="shiftConfigChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-            </svg>
-          </div>
-        </button>
-        <div id="shiftConfigBody" class="hidden px-3 pb-3 pt-1 border-t border-indigo-200/60 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <p class="text-[11px] text-slate-600 leading-snug">
-              Sửa trực tiếp số giờ chuẩn từng ca (VD: <strong>Ca A = 6h</strong>, <strong>Ca C = 5h</strong>). Khi chấm công có thể gộp nhiều ca cùng lúc!
-            </p>
-            <button id="btnAddShiftTemplateMain" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-xs shrink-0 transition">
-              + Thêm ca mẫu
-            </button>
-          </div>
-          <div id="mainShiftTemplateBar" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
       </div>
     </section>
 
-    <!-- Hidden Workplace Compatibility Container -->
+    <!-- Hidden Compatibility Container -->
     <section class="hidden" aria-hidden="true">
       <span id="activeWorkplaceTitle">Làm thêm</span>
       <button id="btnOpenWorkplaceModal" type="button">+ Thêm công việc</button>
@@ -365,37 +349,30 @@
       <span id="kpiPendingRequests">0</span>
     </section>
 
-    <!-- TAB 1: BẢNG CHẤM CÔNG LỊCH THÁNG & LƯU THÁNG -->
-    <section id="viewCheckin" class="space-y-4">
-      <!-- Monthly Salary Hero Card -->
-      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/75 space-y-3.5 relative overflow-hidden">
-        <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-emerald-500"></div>
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+    <!-- TAB 1: CHẤM CÔNG & LƯƠNG -->
+    <section id="viewCheckin" class="space-y-3.5">
+      <!-- Clean Fintech Salary Hero Card -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
           <div>
-            <p class="text-xs text-slate-500 font-semibold">Lương làm thêm (<span id="summaryMonthLabel">Tháng hiện tại</span>)</p>
+            <p class="text-xs text-slate-500 font-semibold">Thực lĩnh dự kiến (<span id="summaryMonthLabel">Tháng hiện tại</span>)</p>
             <p id="atworkCurrentEmpSalary" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 tracking-tight mt-0.5 tabular-nums">0 ₫</p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button id="btnArchiveCurrentMonth" type="button" class="text-xs font-bold text-emerald-700 hover:bg-emerald-100 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl transition">
-              💾 Lưu bảng công tháng
-            </button>
-            <button id="btnViewCurrentPayslip" type="button" class="text-xs font-bold text-blue-600 hover:bg-blue-100 flex items-center gap-1 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl transition">
-              <span>Xem phiếu lương</span><span>→</span>
-            </button>
+            <button id="btnArchiveCurrentMonth" type="button" class="text-xs font-bold text-slate-700 hover:bg-slate-100 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl transition">Lưu tháng</button>
+            <button id="btnViewCurrentPayslip" type="button" class="text-xs font-bold text-blue-600 hover:bg-blue-100 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl transition">Phiếu lương →</button>
           </div>
         </div>
 
-        <!-- Salary Proportion Bar -->
         <div class="salary-bar-track" aria-hidden="true">
           <div id="salaryBarBase" class="salary-bar-seg bg-emerald-500" style="width: 0%"></div>
           <div id="salaryBarAllowance" class="salary-bar-seg bg-blue-500" style="width: 0%"></div>
           <div id="salaryBarAdvance" class="salary-bar-seg bg-rose-400" style="width: 0%"></div>
         </div>
 
-        <!-- 3 Summary Breakdown Pills -->
-        <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-2xl p-2.5 border border-slate-200/70 text-xs">
+        <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2.5 border border-slate-200/60 text-xs">
           <div>
-            <p class="text-[11px] text-slate-400 font-medium">Tổng số ca &amp; giờ</p>
+            <p class="text-[11px] text-slate-400 font-medium">Công ca &amp; giờ</p>
             <p class="font-extrabold text-slate-800 text-sm mt-0.5 tabular-nums"><span id="atworkBreakdownDays">0</span> ca (<span id="atworkBreakdownTotalHours">0</span>h)</p>
             <p id="atworkBreakdownBase" class="text-[11px] text-emerald-600 font-bold tabular-nums">0 ₫</p>
           </div>
@@ -410,58 +387,42 @@
           </div>
         </div>
 
-        <!-- 4 Primary Action Cards -->
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Chức năng thao tác nhanh</span>
-            <span class="text-[11px] text-blue-600 font-semibold">Chạm để mở bảng nhập</span>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <button id="btnGridDayPunch" type="button" class="fn-card p-3 rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-teal-50/70 hover:from-emerald-100/80 border border-emerald-200/90 shadow-xs flex items-center sm:flex-col sm:text-center gap-2.5 sm:gap-1.5">
-              <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-              </span>
-              <span data-sub="Chọn ca 4h / 6h / 8h" class="fn-sub text-left sm:text-center text-xs font-extrabold text-slate-800 leading-tight">Chấm công</span>
-            </button>
-            <button id="btnGridAdvance" type="button" class="fn-card p-3 rounded-2xl bg-gradient-to-br from-rose-50 via-white to-pink-50/70 hover:from-rose-100/80 border border-rose-200/90 shadow-xs flex items-center sm:flex-col sm:text-center gap-2.5 sm:gap-1.5">
-              <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-md shadow-rose-500/20 shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-              </span>
-              <span data-sub="Ghi tạm ứng tiền" class="fn-sub text-left sm:text-center text-xs font-extrabold text-slate-800 leading-tight">Ứng lương</span>
-            </button>
-            <button id="btnGridAllowance" type="button" class="fn-card p-3 rounded-2xl bg-gradient-to-br from-blue-50 via-white to-indigo-50/70 hover:from-blue-100/80 border border-blue-200/90 shadow-xs flex items-center sm:flex-col sm:text-center gap-2.5 sm:gap-1.5">
-              <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-              </span>
-              <span data-sub="Thưởng & hỗ trợ" class="fn-sub text-left sm:text-center text-xs font-extrabold text-slate-800 leading-tight">Phụ cấp</span>
-            </button>
-            <button id="btnQuickLeave" type="button" class="fn-card p-3 rounded-2xl bg-gradient-to-br from-violet-50 via-white to-purple-50/70 hover:from-violet-100/80 border border-violet-200/90 shadow-xs flex items-center sm:flex-col sm:text-center gap-2.5 sm:gap-1.5">
-              <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-violet-500/20 shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-              </span>
-              <span data-sub="Báo bận / Đổi ca" class="fn-sub text-left sm:text-center text-xs font-extrabold text-slate-800 leading-tight">Xin nghỉ phép</span>
-            </button>
-          </div>
+        <!-- Unified Calm 4-Button Action Row -->
+        <div class="grid grid-cols-4 gap-2">
+          <button id="btnGridDayPunch" type="button" class="fn-card p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200/90 hover:border-emerald-300 flex flex-col items-center text-center gap-1.5 transition">
+            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </span>
+            <span class="text-[11px] font-bold text-slate-800 leading-tight">Chấm công</span>
+          </button>
+          <button id="btnGridAdvance" type="button" class="fn-card p-2.5 rounded-xl bg-slate-50 hover:bg-rose-50 border border-slate-200/90 hover:border-rose-300 flex flex-col items-center text-center gap-1.5 transition">
+            <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </span>
+            <span class="text-[11px] font-bold text-slate-800 leading-tight">Ứng lương</span>
+          </button>
+          <button id="btnGridAllowance" type="button" class="fn-card p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200/90 hover:border-blue-300 flex flex-col items-center text-center gap-1.5 transition">
+            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+            </span>
+            <span class="text-[11px] font-bold text-slate-800 leading-tight">Phụ cấp</span>
+          </button>
+          <button id="btnQuickLeave" type="button" class="fn-card p-2.5 rounded-xl bg-slate-50 hover:bg-violet-50 border border-slate-200/90 hover:border-violet-300 flex flex-col items-center text-center gap-1.5 transition">
+            <span class="w-8 h-8 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            </span>
+            <span class="text-[11px] font-bold text-slate-800 leading-tight">Xin nghỉ</span>
+          </button>
+        </div>
 
-          <!-- 4 Extended Utility Pills -->
-          <div class="grid grid-cols-4 gap-2 mt-2.5 pt-2.5 border-t border-slate-100">
-            <button id="btnExtManualLog" type="button" class="fn-card py-2 px-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 flex flex-col items-center gap-1 text-center">
-              <span class="text-sm">🕒</span>
-              <span class="text-[10px] font-bold text-slate-700 leading-tight">Chấm bù giờ</span>
-            </button>
-            <button id="btnExtOvertime" type="button" class="fn-card py-2 px-1.5 rounded-xl bg-amber-50/70 hover:bg-amber-100/80 border border-amber-200/80 flex flex-col items-center gap-1 text-center">
-              <span class="text-sm">🔥</span>
-              <span class="text-[10px] font-bold text-amber-800 leading-tight">Báo Tăng ca</span>
-            </button>
-            <button id="btnExtShiftTasks" type="button" class="fn-card py-2 px-1.5 rounded-xl bg-cyan-50/70 hover:bg-cyan-100/80 border border-cyan-200/80 flex flex-col items-center gap-1 text-center">
-              <span class="text-sm">📝</span>
-              <span class="text-[10px] font-bold text-cyan-800 leading-tight">Việc trong ca</span>
-            </button>
-            <button id="btnExtPayrollView" type="button" class="fn-card py-2 px-1.5 rounded-xl bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-200/80 flex flex-col items-center gap-1 text-center">
-              <span class="text-sm">📊</span>
-              <span class="text-[10px] font-bold text-emerald-800 leading-tight">Bảng lương</span>
-            </button>
-          </div>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 text-[11px] text-slate-500 flex-wrap">
+          <button id="btnExtManualLog" type="button" class="hover:text-blue-600 font-semibold transition">Chấm bù giờ</button>
+          <span class="text-slate-300">•</span>
+          <button id="btnExtOvertime" type="button" class="hover:text-blue-600 font-semibold transition">Báo tăng ca</button>
+          <span class="text-slate-300">•</span>
+          <button id="btnExtShiftTasks" type="button" class="hover:text-blue-600 font-semibold transition">Việc trong ca</button>
+          <span class="text-slate-300">•</span>
+          <button id="btnExtPayrollView" type="button" class="hover:text-blue-600 font-semibold transition">Xem bảng lương</button>
         </div>
 
         <div class="hidden" aria-hidden="true">
@@ -473,66 +434,50 @@
       </div>
 
       <!-- MONTHLY CALENDAR GRID -->
-      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/75">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3 pb-3 border-b border-slate-100">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3 pb-2.5 border-b border-slate-100">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button id="btnPrevMonth" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">◀ Trước</button>
+            <button id="btnPrevMonth" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">◀</button>
             <input id="inputActiveMonth" type="month" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <button id="btnNextMonth" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Sau ▶</button>
+            <button id="btnNextMonth" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">▶</button>
             <button id="btnJumpCurrentMonth" type="button" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition">Hôm nay</button>
           </div>
-          <div class="flex items-center gap-2.5 text-[10px] font-semibold text-slate-600 flex-wrap">
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span>1 ca</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-500 inline-block"></span>2+ ca</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-cyan-500 inline-block"></span>1/2 ca</span>
-            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-rose-400 inline-block"></span>Nghỉ</span>
+          <div class="flex items-center gap-2.5 text-[10px] font-semibold text-slate-500 flex-wrap">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-400 inline-block"></span>1 ca</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span>2+ ca</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-sky-400 inline-block"></span>1/2 ca</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-rose-300 inline-block"></span>Nghỉ</span>
           </div>
         </div>
-        <p class="text-[11px] text-slate-500 mb-3">
-          Chạm vào ngày bất kỳ để chọn hoặc gộp nhiều ca (<strong>Ca A + Ca C</strong>) và mức lương/giờ. Dữ liệu từng tháng được tách biệt tự động.
-        </p>
         <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-slate-400 mb-1.5">
           <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div class="text-rose-500">CN</div>
         </div>
         <div id="atworkCalendarGrid" class="grid grid-cols-7 gap-1.5"></div>
       </div>
 
-      <!-- SAVED MONTHLY TIMESHEETS & BACKUP/RESTORE -->
-      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/75 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-extrabold text-slate-800">📂 Bảng chấm công các tháng đã lưu</h3>
-            <p class="text-[11px] text-slate-500">Lưu trữ lịch sử từng tháng hoặc sao lưu toàn bộ dữ liệu sang file JSON</p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button id="btnExportJsonBackup" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">⬇️ Sao lưu JSON</button>
-            <button id="btnImportJsonBackup" type="button" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold transition">⬆️ Khôi phục</button>
-            <input id="inputImportJsonFile" type="file" accept="application/json,.json" class="hidden" />
-          </div>
-        </div>
-        <div id="savedMonthsList" class="space-y-2"></div>
-      </div>
+      <!-- ADSENSE ZONE 1: MID-CALENDAR (High viewability, separated from interactive controls) -->
+      <aside class="ad-slot-zone ad-zone-container hidden" data-ad-zone="midCalendar" aria-label="Quảng cáo"></aside>
 
-      <!-- Quick Today Check-in Card -->
-      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/75">
+      <!-- QUICK TODAY CHECK-IN BAR -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
           <div class="flex items-center gap-3 w-full sm:w-auto">
-            <button id="btnMainPunch" type="button" class="w-16 h-16 rounded-2xl bg-gradient-to-b from-blue-500 to-blue-700 text-white shadow-md flex flex-col items-center justify-center shrink-0 active:scale-95 transition">
-              <span id="punchTitle" class="text-xs font-extrabold">VÀO CA</span>
+            <button id="btnMainPunch" type="button" class="w-14 h-14 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white shadow-xs flex flex-col items-center justify-center shrink-0 active:scale-95 transition">
+              <span id="punchTitle" class="text-[11px] font-extrabold">VÀO CA</span>
               <span id="punchSubtitle" class="text-[9px] text-blue-100">Hôm nay</span>
             </button>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2">
-                <span id="liveClockText" class="text-lg font-extrabold text-slate-800 tabular-nums">08:00:00</span>
+                <span id="liveClockText" class="text-base font-extrabold text-slate-900 tabular-nums">08:00:00</span>
                 <span id="liveDateText" class="text-xs text-slate-400 tabular-nums">--/--/----</span>
               </div>
-              <div class="flex items-center gap-2 mt-1">
+              <div class="flex items-center gap-1.5 mt-1">
                 <label for="selectShift" class="text-xs text-slate-500 shrink-0">Ca:</label>
-                <select id="selectShift" class="text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 rounded-lg px-2.5 py-1 focus:outline-none max-w-full"></select>
+                <select id="selectShift" class="text-xs font-bold bg-slate-50 text-slate-800 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none max-w-full"></select>
               </div>
             </div>
           </div>
-          <div class="w-full sm:w-auto grid grid-cols-3 gap-2 text-center bg-slate-50 p-2.5 rounded-2xl border border-slate-100">
+          <div class="w-full sm:w-auto grid grid-cols-3 gap-2 text-center bg-slate-50 p-2 rounded-xl border border-slate-100">
             <div class="px-2">
               <p class="text-[10px] text-slate-400">Giờ vào</p>
               <p id="todayInTime" class="text-xs font-bold text-slate-800 tabular-nums">--:--</p>
@@ -557,17 +502,33 @@
           <div id="todayActivityList"></div>
         </div>
       </div>
+
+      <!-- SAVED MONTHLY TIMESHEETS & BACKUP/RESTORE -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-800">Bảng công các tháng đã lưu</h3>
+            <p class="text-[11px] text-slate-500">Lưu lịch sử từng tháng hoặc sao lưu toàn bộ dữ liệu</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btnExportJsonBackup" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">Sao lưu JSON</button>
+            <button id="btnImportJsonBackup" type="button" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold transition">Khôi phục</button>
+            <input id="inputImportJsonFile" type="file" accept="application/json,.json" class="hidden" />
+          </div>
+        </div>
+        <div id="savedMonthsList" class="space-y-2"></div>
+      </div>
     </section>
 
     <!-- TAB 2: DANH SÁCH SINH VIÊN -->
     <section id="viewEmployees" class="space-y-3.5 hidden">
-      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/75 space-y-3">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold text-slate-800">Danh sách Sinh viên làm thêm</h2>
             <p class="text-xs text-slate-500">Quản lý nhân sự, mức lương/giờ (0 – 100.000₫) và ca làm mặc định</p>
           </div>
-          <button id="btnOpenAddEmployee" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+          <button id="btnOpenAddEmployee" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
             <span>+ Thêm nhân viên</span>
           </button>
         </div>
@@ -592,7 +553,7 @@
 
     <!-- TAB 3: NHẬT KÝ BẢNG CÔNG & XIN NGHỈ CA -->
     <section id="viewTimesheet" class="space-y-3.5 hidden">
-      <div class="bg-white rounded-2xl p-2.5 shadow-sm border border-slate-200/75 flex flex-wrap items-center justify-between gap-2">
+      <div class="bg-white rounded-2xl p-2.5 shadow-xs border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 flex-wrap">
           <button id="btnSubTabLogs" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white transition">Nhật ký chấm công</button>
           <button id="btnSubTabLeaves" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1">
@@ -607,7 +568,7 @@
         </div>
       </div>
 
-      <div id="subViewLogs" class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/75 space-y-3">
+      <div id="subViewLogs" class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h3 class="text-sm font-extrabold text-slate-800">Lịch sử vào/ra ca</h3>
           <select id="filterLogStatus" class="text-xs border border-slate-200 rounded-xl px-2.5 py-1 bg-white">
@@ -636,7 +597,7 @@
       </div>
 
       <div id="subViewLeaves" class="space-y-3 hidden">
-        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/75 flex items-center justify-between gap-2">
+        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 flex items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-extrabold text-slate-800">Đơn xin nghỉ ca / Đổi ca</h3>
             <p class="text-xs text-slate-500">Lưu lại các ngày sinh viên báo bận học hoặc xin nghỉ</p>
@@ -646,7 +607,7 @@
         <div id="leaveRequestsContainer" class="space-y-2"></div>
       </div>
 
-      <div id="subViewTasks" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/75 space-y-3 hidden">
+      <div id="subViewTasks" class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3 hidden">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h3 class="text-sm font-extrabold text-slate-800">Công việc cần làm trong ca</h3>
           <div class="flex items-center gap-2">
@@ -659,22 +620,22 @@
     </section>
 
     <!-- TAB 4: TỔNG KẾT LƯƠNG SINH VIÊN -->
-    <section id="viewPayroll" class="space-y-4 hidden">
-      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/75 space-y-3.5">
+    <section id="viewPayroll" class="space-y-3.5 hidden">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3.5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 class="text-sm sm:text-base font-extrabold text-slate-800">Bảng Tính Lương Làm Thêm (<span id="payrollMonthTitle">Tháng hiện tại</span>)</h3>
             <p class="text-xs text-slate-500">Lương thực nhận = Tổng tiền các ca đã làm + Phụ cấp/Thưởng - Ứng trước</p>
           </div>
-          <button id="btnExportPayrollCsv" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs">Xuất Bảng Lương (CSV)</button>
+          <button id="btnExportPayrollCsv" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Xuất Bảng Lương (CSV)</button>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
-          <div class="p-3 rounded-2xl bg-blue-50/80 border border-blue-100">
+          <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-100">
             <p class="text-xs text-blue-600 font-semibold">Tổng tiền lương tháng</p>
             <p id="summaryTotalPayroll" class="text-base sm:text-lg font-extrabold text-blue-900 mt-0.5 tabular-nums">0 ₫</p>
           </div>
-          <div class="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-100">
+          <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-100">
             <p class="text-xs text-emerald-600 font-semibold">Tổng số giờ làm trong tháng</p>
             <p id="summaryTotalOtHours" class="text-base sm:text-lg font-extrabold text-emerald-900 mt-0.5 tabular-nums">0 giờ</p>
           </div>
@@ -698,7 +659,7 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/75">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
         <h3 class="text-xs font-extrabold text-slate-700 mb-2">Biểu đồ số giờ làm trong 7 ngày gần nhất</h3>
         <div class="relative h-48">
           <canvas id="attendanceChart"></canvas>
@@ -713,188 +674,125 @@
       </div>
     </section>
 
-    <!-- DEDICATED POLICY-COMPLIANT INLINE ADSENSE UNIT (Hidden unless owner configures a real Ad Slot ID) -->
-    <aside id="inlineAdsenseSlot" class="hidden bg-white rounded-2xl p-3 shadow-xs border border-slate-200/75 text-center" aria-label="Quảng cáo">
-      <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1.5">Quảng cáo được tài trợ</p>
-      <div id="inlineAdsenseMount" class="min-h-[90px] flex items-center justify-center"></div>
-    </aside>
+    <!-- ADSENSE ZONE 2: PRE-EDITORIAL (Natural break between app tools and guide hub) -->
+    <aside class="ad-slot-zone ad-zone-container hidden" data-ad-zone="preEditorial" aria-label="Quảng cáo"></aside>
 
-    <!-- EDITORIAL GUIDE, FAQ ACCORDION & LEGAL FOOTER (GOOGLE ADSENSE E-E-A-T) -->
-    <section id="adsenseEditorialSection" class="space-y-4 pt-1">
-      <article class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200/75 space-y-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-        <div class="border-b border-slate-100 pb-3">
-          <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-extrabold uppercase tracking-wide">Cẩm nang Sinh viên &amp; Quản lý nhân sự</span>
-          <h2 class="text-sm sm:text-base font-extrabold text-slate-900 mt-1.5">
-            Hướng Dẫn Cách Tính Lương Làm Thêm Theo Giờ &amp; Quản Lý Ca Làm Việc Part-Time Chuẩn Nhất 2026
-          </h2>
+    <!-- EDITORIAL HUB & COLLAPSIBLE GUIDE + FAQ + CLEAN FOOTER -->
+    <section id="adsenseEditorialSection" class="space-y-3.5 pt-1">
+      <!-- 3-Card Guide Hub -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Cẩm Nang Chấm Công &amp; Tính Lương</h2>
+          <span class="text-[11px] font-semibold text-slate-400">Kiến thức hữu ích</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <a href="./huong-dan-tinh-luong-part-time.html" class="fn-card block p-3 rounded-xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200/80 transition">
+            <span class="text-[10px] font-extrabold text-blue-600 uppercase">Tính lương 2026</span>
+            <p class="font-bold text-slate-900 mt-1 leading-snug">Cách Tính Lương Part-Time Theo Giờ &amp; OT</p>
+            <p class="text-[11px] text-slate-500 mt-1">Công thức gộp Ca A + Ca C, hệ số 150%–300%.</p>
+          </a>
+          <a href="./mau-bang-cham-cong-sinh-vien.html" class="fn-card block p-3 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-200/80 transition">
+            <span class="text-[10px] font-extrabold text-emerald-600 uppercase">Mẫu bảng công</span>
+            <p class="font-bold text-slate-900 mt-1 leading-snug">Mẫu Bảng Chấm Công &amp; Quản Lý Ca F&amp;B</p>
+            <p class="text-[11px] text-slate-500 mt-1">Khung ca A/B/C chuẩn quán cafe, so sánh Excel.</p>
+          </a>
+          <a href="./quyen-loi-lao-dong-sinh-vien.html" class="fn-card block p-3 rounded-xl bg-slate-50 hover:bg-amber-50/70 border border-slate-200/80 transition">
+            <span class="text-[10px] font-extrabold text-amber-600 uppercase">Pháp lý SV</span>
+            <p class="font-bold text-slate-900 mt-1 leading-snug">Quyền Lợi Lao Động &amp; Hợp Đồng Part-Time</p>
+            <p class="text-[11px] text-slate-500 mt-1">Checklist bảo vệ quyền lợi &amp; tránh giữ lương.</p>
+          </a>
         </div>
 
-        <p>
-          Đối với sinh viên đại học, cao đẳng đi làm thêm bán thời gian (part-time) cũng như các chủ quán cà phê, trà sữa, nhà hàng F&amp;B và cửa hàng tiện lợi, việc ghi chép chính xác số giờ làm việc của từng ca là yếu tố quan trọng nhất để đảm bảo minh bạch thu nhập cuối tháng. Trong thực tế vận hành, nhiều cửa hàng chia khung giờ linh hoạt như <strong>Ca A (6 tiếng buổi sáng)</strong>, <strong>Ca B (6 tiếng buổi chiều)</strong> và <strong>Ca C (5 tiếng buổi tối)</strong> thay vì cố định một khung giờ duy nhất.
-        </p>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-            <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">1. Công thức tính lương làm thêm theo giờ</h3>
-            <p class="text-xs text-slate-600">
-              Khi sinh viên đăng ký làm đơn ca hoặc gộp nhiều ca trong cùng một ngày (ví dụ làm cả <strong>Ca A 6 tiếng + Ca C 5 tiếng = 11 tiếng/ngày</strong>), công thức tính lương thực lĩnh chuẩn được áp dụng như sau:
+        <!-- Collapsible Inline Reference Article (Crawlable, zero scroll bloat) -->
+        <details class="faq-item rounded-xl bg-slate-50 border border-slate-200/70 p-3 text-xs text-slate-700">
+          <summary class="flex items-center justify-between gap-2 font-bold text-slate-800 cursor-pointer">
+            <span>Xem tóm tắt công thức tính lương &amp; bảng mức lương tham khảo 2026</span>
+            <svg class="faq-chevron w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-200/70 space-y-3 leading-relaxed">
+            <p>
+              Khi sinh viên làm đơn ca hoặc gộp nhiều ca có số giờ khác nhau (ví dụ <strong>Ca A 6 tiếng + Ca C 5 tiếng = 11 tiếng/ngày</strong>), công thức chuẩn áp dụng là:
+              <strong>Lương Thực Lĩnh = (Tổng Số Giờ Làm × Mức Lương/Giờ) + Phụ Cấp / Thưởng OT − Tiền Đã Ứng Trước</strong>.
             </p>
-            <div class="p-2.5 rounded-xl bg-white border border-blue-200 text-[11px] font-bold text-blue-900">
-              Lương Thực Lĩnh = (Tổng Số Giờ Làm × Mức Lương/Giờ) + Phụ Cấp / Thưởng OT − Tiền Đã Ứng Trước
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                    <th class="py-2 px-3">Vị trí công việc</th>
+                    <th class="py-2 px-3">Khung ca phổ biến</th>
+                    <th class="py-2 px-3">Mức lương/giờ tham khảo</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr><td class="py-2 px-3 font-semibold">Phục vụ Cafe / Trà sữa</td><td class="py-2 px-3">Ca 4h – 6h</td><td class="py-2 px-3 text-emerald-700 font-bold">22.000 – 28.000 ₫/h</td></tr>
+                  <tr><td class="py-2 px-3 font-semibold">Pha chế / Thu ngân</td><td class="py-2 px-3">Ca 5h – 8h</td><td class="py-2 px-3 text-emerald-700 font-bold">25.000 – 35.000 ₫/h</td></tr>
+                  <tr><td class="py-2 px-3 font-semibold">Cửa hàng tiện lợi / Bán lẻ</td><td class="py-2 px-3">Ca 4h – 8h</td><td class="py-2 px-3 text-emerald-700 font-bold">24.000 – 32.000 ₫/h</td></tr>
+                  <tr><td class="py-2 px-3 font-semibold">Trợ giảng / Gia sư</td><td class="py-2 px-3">Ca 2h – 4h</td><td class="py-2 px-3 text-emerald-700 font-bold">40.000 – 100.000 ₫/h</td></tr>
+                </tbody>
+              </table>
             </div>
-            <p class="text-[11px] text-slate-500">
-              Ví dụ: Với mức lương 25.000 ₫/giờ, một ngày làm gộp Ca A (6h) và Ca C (5h) đạt 11 giờ sẽ nhận được <strong>275.000 ₫</strong>, cộng thêm phụ cấp ăn ca (nếu có).
-            </p>
           </div>
-
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-            <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">2. Quy định về làm thêm giờ (OT) &amp; Ca đêm</h3>
-            <p class="text-xs text-slate-600">
-              Theo quy định của Bộ luật Lao động Việt Nam dành cho người lao động làm việc bán thời gian, tiền lương làm thêm giờ và làm việc vào các dịp Lễ, Tết được khuyến nghị tính theo tỷ lệ:
-            </p>
-            <ul class="list-disc pl-4 text-xs text-slate-600 space-y-1">
-              <li><strong>Làm thêm giờ ngày thường:</strong> Ít nhất bằng 150% đơn giá tiền lương theo giờ của ngày làm việc bình thường.</li>
-              <li><strong>Làm việc vào ngày nghỉ hàng tuần:</strong> Ít nhất bằng 200% đơn giá tiền lương theo giờ.</li>
-              <li><strong>Làm việc vào ngày Lễ, Tết:</strong> Ít nhất bằng 300% đơn giá tiền lương theo giờ.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="pt-1 space-y-2">
-          <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">3. Bảng tham khảo mức lương Part-Time Sinh viên phổ biến</h3>
-          <div class="overflow-x-auto rounded-2xl border border-slate-200">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
-                  <th class="py-2 px-3">Vị trí công việc</th>
-                  <th class="py-2 px-3">Khung ca phổ biến</th>
-                  <th class="py-2 px-3">Mức lương/giờ tham khảo</th>
-                  <th class="py-2 px-3">Phụ cấp &amp; Thưởng</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                <tr>
-                  <td class="py-2 px-3 font-semibold text-slate-800">Phục vụ Cafe / Trà sữa / Nhà hàng</td>
-                  <td class="py-2 px-3">Ca 4h – 6h (Sáng/Chiều/Tối)</td>
-                  <td class="py-2 px-3 text-emerald-700 font-bold">22.000 ₫ – 28.000 ₫/giờ</td>
-                  <td class="py-2 px-3">Hỗ trợ giữ xe, thưởng doanh thu, tip</td>
-                </tr>
-                <tr>
-                  <td class="py-2 px-3 font-semibold text-slate-800">Pha chế (Barista) / Thu ngân</td>
-                  <td class="py-2 px-3">Ca 5h – 8h linh hoạt</td>
-                  <td class="py-2 px-3 text-emerald-700 font-bold">25.000 ₫ – 35.000 ₫/giờ</td>
-                  <td class="py-2 px-3">Phụ cấp trách nhiệm, thưởng chuyên cần</td>
-                </tr>
-                <tr>
-                  <td class="py-2 px-3 font-semibold text-slate-800">Nhân viên Cửa hàng tiện lợi / Bán lẻ</td>
-                  <td class="py-2 px-3">Ca 4h – 8h (Có ca đêm)</td>
-                  <td class="py-2 px-3 text-emerald-700 font-bold">24.000 ₫ – 32.000 ₫/giờ</td>
-                  <td class="py-2 px-3">Phụ cấp ca đêm (+30%), đóng BHXH</td>
-                </tr>
-                <tr>
-                  <td class="py-2 px-3 font-semibold text-slate-800">Trợ giảng Tiếng Anh / Gia sư</td>
-                  <td class="py-2 px-3">Ca 2h – 4h theo buổi học</td>
-                  <td class="py-2 px-3 text-emerald-700 font-bold">40.000 ₫ – 100.000 ₫/giờ</td>
-                  <td class="py-2 px-3">Thưởng theo đánh giá lớp học cuối khóa</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="pt-1 space-y-1.5">
-          <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">4. Kinh nghiệm tự theo dõi bảng chấm công để tránh sai sót cuối tháng</h3>
-          <ul class="list-disc pl-4 text-xs text-slate-600 space-y-1">
-            <li><strong>Chấm công ngay sau khi kết thúc ca:</strong> Ghi nhận ngay số giờ thực tế đã làm (ví dụ làm 1 ca 6 tiếng hoặc gộp 2 ca 11 tiếng) kèm ghi chú người đổi ca.</li>
-            <li><strong>Ghi rõ các khoản ứng lương và phụ cấp theo ngày:</strong> Nhập trực tiếp vào ngày phát sinh để phần mềm tự động khấu trừ minh bạch.</li>
-            <li><strong>Lưu chốt bảng công từng tháng và xuất CSV/JSON:</strong> Bấm <em>"Lưu bảng công tháng"</em> hoặc sao lưu JSON định kỳ để lưu trữ đối chiếu lâu dài.</li>
-          </ul>
-        </div>
-      </article>
+        </details>
+      </div>
 
       <!-- FAQ Accordion -->
-      <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/75 space-y-2.5">
-        <h2 class="text-sm sm:text-base font-extrabold text-slate-900">❓ Câu Hỏi Thường Gặp (FAQ)</h2>
+      <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-2">
+        <h2 class="text-sm font-extrabold text-slate-900">Câu hỏi thường gặp (FAQ)</h2>
         <div class="space-y-2 text-xs">
-          <details class="faq-item rounded-2xl bg-slate-50 border border-slate-200/80 p-3" open>
+          <details class="faq-item rounded-xl bg-slate-50 border border-slate-200/70 p-3">
             <summary class="flex items-center justify-between gap-2 font-bold text-slate-800 cursor-pointer">
               <span>1. Làm sao để chấm 2 ca có số tiếng khác nhau trong cùng 1 ngày?</span>
               <svg class="faq-chevron w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
             </summary>
             <p class="text-slate-600 leading-relaxed mt-2 pt-2 border-t border-slate-200/70">
-              Bạn chỉ cần chạm vào ngày cần chấm trên lịch, sau đó tích chọn đồng thời các ca đã làm (ví dụ tích chọn <strong>Ca A 6h</strong> và <strong>Ca C 5h</strong>). Hệ thống sẽ tự động cộng gộp thành 11 tiếng và nhân với mức lương/giờ của bạn.
+              Chạm vào ngày trên lịch, sau đó tích chọn đồng thời các ca đã làm (ví dụ <strong>Ca A 6h</strong> và <strong>Ca C 5h</strong>). Hệ thống tự cộng gộp thành 11 tiếng và nhân với mức lương/giờ.
             </p>
           </details>
-          <details class="faq-item rounded-2xl bg-slate-50 border border-slate-200/80 p-3">
+          <details class="faq-item rounded-xl bg-slate-50 border border-slate-200/70 p-3">
             <summary class="flex items-center justify-between gap-2 font-bold text-slate-800 cursor-pointer">
               <span>2. Chuyển sang tháng mới thì bảng chấm công tháng cũ có bị mất không?</span>
               <svg class="faq-chevron w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
             </summary>
             <p class="text-slate-600 leading-relaxed mt-2 pt-2 border-t border-slate-200/70">
-              Hoàn toàn không. Dữ liệu của từng tháng được tách biệt độc lập theo mã tháng. Bạn cũng có thể bấm nút <strong>"💾 Lưu bảng công tháng"</strong> để ghim bản tóm tắt vào kho lưu trữ lịch sử hoặc sao lưu ra file JSON.
+              Không. Dữ liệu từng tháng tách biệt độc lập. Bạn cũng có thể bấm <strong>"Lưu tháng"</strong> hoặc sao lưu file JSON để lưu trữ lâu dài.
             </p>
           </details>
-          <details class="faq-item rounded-2xl bg-slate-50 border border-slate-200/80 p-3">
+          <details class="faq-item rounded-xl bg-slate-50 border border-slate-200/70 p-3">
             <summary class="flex items-center justify-between gap-2 font-bold text-slate-800 cursor-pointer">
-              <span>3. Chủ quán hoặc Quản lý ca có thể chấm công cho nhiều nhân viên cùng lúc không?</span>
+              <span>3. Quản lý ca có thể chấm công cho nhiều nhân viên cùng lúc không?</span>
               <svg class="faq-chevron w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
             </summary>
             <p class="text-slate-600 leading-relaxed mt-2 pt-2 border-t border-slate-200/70">
-              Có. Ở chế độ <strong>Quản lý</strong>, bạn có thể thêm không giới hạn số lượng nhân viên part-time, theo dõi tổng quỹ lương toàn cửa hàng, duyệt đơn xin nghỉ phép và bấm <em>"Chấm tất cả hôm nay"</em> chỉ với 1 chạm.
+              Có. Chuyển sang chế độ <strong>Quản lý</strong> ở góc trên bên phải để theo dõi tổng quỹ lương, duyệt đơn nghỉ phép và chấm công hàng loạt.
             </p>
           </details>
-          <details class="faq-item rounded-2xl bg-slate-50 border border-slate-200/80 p-3">
+          <details class="faq-item rounded-xl bg-slate-50 border border-slate-200/70 p-3">
             <summary class="flex items-center justify-between gap-2 font-bold text-slate-800 cursor-pointer">
-              <span>4. Dữ liệu cá nhân của tôi có được bảo mật riêng tư không?</span>
+              <span>4. Dữ liệu cá nhân có được bảo mật riêng tư không?</span>
               <svg class="faq-chevron w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
             </summary>
             <p class="text-slate-600 leading-relaxed mt-2 pt-2 border-t border-slate-200/70">
-              Ứng dụng hoạt động theo cơ chế Local-First (lưu trữ trực tiếp trên trình duyệt thiết bị của bạn thông qua LocalStorage), không tự động thu thập hay bán thông tin danh bạ, số điện thoại hay mức lương của người dùng cho bất kỳ bên thứ ba nào.
+              Ứng dụng lưu trữ trực tiếp trên trình duyệt thiết bị (LocalStorage), không tự động thu thập hay chia sẻ dữ liệu bảng lương của bạn cho bên thứ ba.
             </p>
           </details>
         </div>
       </section>
 
-      <!-- Thư viện Cẩm nang SEO liên kết nội bộ -->
-      <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/75 space-y-3" aria-label="Thư viện hướng dẫn chuyên sâu">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">📚 Thư Viện Cẩm Nang Chấm Công &amp; Tính Lương</h2>
-          <span class="text-[11px] font-bold text-blue-600">Kiến thức chuyên sâu</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <a href="./huong-dan-tinh-luong-part-time.html" class="fn-card block p-3.5 rounded-2xl bg-blue-50/60 hover:bg-blue-50 border border-blue-200/80 transition">
-            <span class="text-[10px] font-extrabold text-blue-700 uppercase">Tính lương 2026</span>
-            <p class="font-extrabold text-slate-900 mt-1 leading-snug">Cách Tính Lương Part-Time Theo Giờ, OT &amp; Lễ Tết</p>
-            <p class="text-[11px] text-slate-600 mt-1">Công thức gộp Ca A + Ca C, hệ số 150%–300% và ví dụ thực tế.</p>
-          </a>
-          <a href="./mau-bang-cham-cong-sinh-vien.html" class="fn-card block p-3.5 rounded-2xl bg-emerald-50/60 hover:bg-emerald-50 border border-emerald-200/80 transition">
-            <span class="text-[10px] font-extrabold text-emerald-700 uppercase">Mẫu bảng công</span>
-            <p class="font-extrabold text-slate-900 mt-1 leading-snug">Mẫu Bảng Chấm Công Sinh Viên &amp; Quản Lý Ca F&amp;B</p>
-            <p class="text-[11px] text-slate-600 mt-1">Khung ca A/B/C chuẩn quán cafe, so sánh Excel với app online.</p>
-          </a>
-          <a href="./quyen-loi-lao-dong-sinh-vien.html" class="fn-card block p-3.5 rounded-2xl bg-amber-50/60 hover:bg-amber-50 border border-amber-200/80 transition">
-            <span class="text-[10px] font-extrabold text-amber-700 uppercase">Pháp lý SV</span>
-            <p class="font-extrabold text-slate-900 mt-1 leading-snug">Quyền Lợi Lao Động &amp; Hợp Đồng Sinh Viên Làm Thêm</p>
-            <p class="text-[11px] text-slate-600 mt-1">Checklist bảo vệ quyền lợi, lương tối thiểu vùng và tránh quỵt lương.</p>
-          </a>
-        </div>
-      </section>
+      <!-- ADSENSE ZONE 3: BOTTOM PAGE (Above Footer) -->
+      <aside class="ad-slot-zone ad-zone-container hidden" data-ad-zone="bottomPage" aria-label="Quảng cáo"></aside>
 
-      <!-- Legal Footer -->
-      <footer class="bg-slate-900 text-slate-300 rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-800 space-y-3 text-xs">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
-          <div>
-            <p class="font-extrabold text-white text-sm">Chấm Công Làm Thêm Sinh Viên • Quản Lý Ca &amp; Tính Lương Tự Động</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">Công cụ tiện ích miễn phí hỗ trợ sinh viên Việt Nam và các cửa hàng dịch vụ quản lý thời gian làm việc minh bạch, chính xác.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <a href="./chinh-sach-bao-mat.html" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 font-semibold transition">🔒 Chính sách Bảo mật</a>
-            <a href="./dieu-khoan-su-dung.html" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold transition">📜 Điều khoản Sử dụng</a>
-            <a href="./gioi-thieu.html" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold transition">✉️ Giới thiệu &amp; Liên hệ</a>
+      <!-- Clean Light Legal Footer -->
+      <footer class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-2.5 text-xs text-slate-600">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-2.5">
+          <p class="font-bold text-slate-800">Chấm Công Làm Thêm Sinh Viên Pro</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="./chinh-sach-bao-mat.html" class="text-blue-600 hover:underline font-semibold">Chính sách Bảo mật</a>
+            <a href="./dieu-khoan-su-dung.html" class="text-blue-600 hover:underline font-semibold">Điều khoản Sử dụng</a>
+            <a href="./gioi-thieu.html" class="text-blue-600 hover:underline font-semibold">Giới thiệu &amp; Liên hệ</a>
           </div>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-slate-400">
-          <p>© 2026 Chấm Công Sinh Viên Pro. Tuân thủ Chính sách Chương trình Google AdSense &amp; Bảo vệ Dữ liệu Cá nhân.</p>
+          <p>© 2026 Chấm Công Sinh Viên Pro • Miễn phí cho sinh viên Việt Nam.</p>
           <p>Publisher ID: <code>ca-pub-8127108819992526</code></p>
         </div>
       </footer>
@@ -929,16 +827,13 @@
     <div class="modal-box-scroll bg-white rounded-3xl max-w-lg w-full p-4 sm:p-5 shadow-2xl border border-slate-200 space-y-3.5 my-3 sm:my-6">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
         <div>
-          <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-xl bg-blue-600 text-white flex items-center justify-center text-xs font-extrabold shadow-xs">📅</span>
-            <h3 id="modalDayEditorTitle" class="text-base font-extrabold text-slate-900">Chấm công ngày</h3>
-          </div>
+          <h3 id="modalDayEditorTitle" class="text-base font-extrabold text-slate-900">Chấm công ngày</h3>
           <p id="modalDayEditorSub" class="text-xs text-slate-500 mt-0.5">Chọn 1 hoặc nhiều ca trong ngày</p>
         </div>
         <button id="btnCloseDayEditor" type="button" aria-label="Đóng" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold flex items-center justify-center transition">✕</button>
       </div>
 
-      <div class="p-3 rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white shadow-md flex items-center justify-between gap-2">
+      <div class="p-3 rounded-2xl bg-slate-900 text-white shadow-sm flex items-center justify-between gap-2">
         <div class="min-w-0">
           <span class="text-[10px] uppercase tracking-wider text-blue-300 font-bold block">Tóm tắt ngày đang chấm</span>
           <p id="dayLiveSummaryShifts" class="text-xs sm:text-sm font-extrabold text-white truncate mt-0.5">1 ca • Ca A (6 tiếng)</p>
@@ -955,17 +850,17 @@
 
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <label class="text-xs font-extrabold text-slate-800">1. Chọn ca làm việc (Chạm chọn 1 hoặc gộp nhiều ca)</label>
-            <button id="btnModalAddCustomShift" type="button" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold transition">+ Tạo thêm ca mới</button>
+            <label class="text-xs font-extrabold text-slate-800">1. Chọn ca làm việc (chọn 1 hoặc gộp nhiều ca)</label>
+            <button id="btnModalAddCustomShift" type="button" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold transition">+ Tạo ca mới</button>
           </div>
           <div id="modalMultiShiftCards" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           <div class="flex items-center gap-1.5 flex-wrap pt-1">
-            <span class="text-[10px] font-bold text-slate-400 uppercase">Tổ hợp nhanh:</span>
-            <button type="button" data-combo-preset="A+C" class="px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-extrabold transition">⚡ Ca A + Ca C</button>
-            <button type="button" data-combo-preset="B+C" class="px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-extrabold transition">⚡ Ca B + Ca C</button>
-            <button type="button" data-combo-preset="A+B" class="px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-extrabold transition">⚡ Ca A + Ca B</button>
-            <button type="button" data-combo-preset="HALF" class="px-2.5 py-1 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 text-[11px] font-bold transition">½ Nửa ca</button>
-            <button type="button" data-combo-preset="OFF" class="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition">🏖️ Báo Nghỉ / Xóa</button>
+            <span class="text-[10px] font-bold text-slate-400 uppercase">Gộp nhanh:</span>
+            <button type="button" data-combo-preset="A+C" class="px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition">Ca A + Ca C</button>
+            <button type="button" data-combo-preset="B+C" class="px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition">Ca B + Ca C</button>
+            <button type="button" data-combo-preset="A+B" class="px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold transition">Ca A + Ca B</button>
+            <button type="button" data-combo-preset="HALF" class="px-2.5 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-bold transition">Nửa ca</button>
+            <button type="button" data-combo-preset="OFF" class="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition">Báo nghỉ</button>
           </div>
           <div class="hidden">
             <input type="radio" name="dayStatusRadio" value="full" checked />
@@ -993,7 +888,7 @@
               </select>
             </div>
             <div>
-              <label for="dayEditorShiftHoursInput" class="text-[11px] font-bold text-slate-600 block mb-1">Tổng số giờ làm trong ngày (tiếng)</label>
+              <label for="dayEditorShiftHoursInput" class="text-[11px] font-bold text-slate-600 block mb-1">Tổng số giờ làm (tiếng)</label>
               <div class="flex items-center gap-1">
                 <button id="btnStepHoursMinus" type="button" class="w-8 h-8 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-extrabold text-sm shrink-0">-0.5</button>
                 <input id="dayEditorShiftHoursInput" type="number" min="0" max="24" step="0.25" value="6" class="w-full px-2 py-1.5 text-sm font-extrabold text-center rounded-xl border border-blue-300 bg-white text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500 tabular-nums" />
@@ -1003,30 +898,30 @@
           </div>
 
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-[10px] font-bold text-slate-400">Chọn nhanh giờ:</span>
-            <button type="button" data-hour-preset="3" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold hover:bg-slate-100">3h</button>
-            <button type="button" data-hour-preset="4" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 text-[11px] font-bold hover:bg-blue-200">4 tiếng</button>
-            <button type="button" data-hour-preset="5" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-[11px] font-bold hover:bg-indigo-200">5 tiếng</button>
-            <button type="button" data-hour-preset="6" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold hover:bg-emerald-200">6 tiếng</button>
-            <button type="button" data-hour-preset="8" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 text-[11px] font-bold hover:bg-blue-200">8 tiếng</button>
-            <button type="button" data-hour-preset="10" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold hover:bg-amber-200">10h</button>
-            <button type="button" data-hour-preset="11" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-extrabold hover:bg-amber-200">11h (6+5)</button>
-            <button type="button" data-hour-preset="12" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold hover:bg-slate-100">12 tiếng</button>
+            <span class="text-[10px] font-bold text-slate-400">Giờ nhanh:</span>
+            <button type="button" data-hour-preset="3" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold">3h</button>
+            <button type="button" data-hour-preset="4" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold">4h</button>
+            <button type="button" data-hour-preset="5" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold">5h</button>
+            <button type="button" data-hour-preset="6" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold">6h</button>
+            <button type="button" data-hour-preset="8" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold">8h</button>
+            <button type="button" data-hour-preset="10" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold">10h</button>
+            <button type="button" data-hour-preset="11" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">11h (6+5)</button>
+            <button type="button" data-hour-preset="12" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold">12h</button>
           </div>
         </div>
 
-        <div class="p-3 rounded-2xl bg-blue-50/70 border border-blue-200/80 space-y-2">
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <label for="dayEditorShiftRateInput" class="text-xs font-extrabold text-blue-900">3. Mức lương/giờ (0 – 100.000 ₫/giờ)</label>
-            <select id="dayEditorCalcType" class="text-[11px] font-bold bg-white border border-blue-200 text-blue-700 rounded-lg px-2 py-1">
-              <option value="per_hour">Tính theo Giờ (Lương/giờ × Tổng số tiếng)</option>
-              <option value="per_shift">Tính theo Ca (Đồng giá × Số ca)</option>
-              <option value="per_hour_scale">Nhân theo chuẩn 4h/ca (8h = ×2)</option>
+            <label for="dayEditorShiftRateInput" class="text-xs font-bold text-slate-800">3. Mức lương/giờ (0 – 100.000 ₫)</label>
+            <select id="dayEditorCalcType" class="text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 rounded-lg px-2 py-1">
+              <option value="per_hour">Tính theo Giờ</option>
+              <option value="per_shift">Tính theo Ca</option>
+              <option value="per_hour_scale">Chuẩn 4h/ca</option>
             </select>
           </div>
           <div class="flex items-center gap-1.5">
-            <input id="dayEditorShiftRateInput" type="number" min="0" max="100000" step="500" value="0" required placeholder="VD: 22000" class="w-full px-3 py-2 text-sm font-extrabold text-blue-900 bg-white rounded-xl border border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500 tabular-nums" />
-            <span class="text-xs font-extrabold text-blue-800 shrink-0">₫/giờ</span>
+            <input id="dayEditorShiftRateInput" type="number" min="0" max="100000" step="500" value="0" required placeholder="VD: 22000" class="w-full px-3 py-2 text-sm font-extrabold text-slate-900 bg-white rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 tabular-nums" />
+            <span class="text-xs font-bold text-slate-600 shrink-0">₫/giờ</span>
           </div>
         </div>
 
@@ -1054,7 +949,7 @@
 
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
           <button id="btnCancelDayEditor" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Hủy</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition">Lưu chấm công ngày</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">Lưu chấm công ngày</button>
         </div>
       </form>
     </div>
@@ -1315,13 +1210,13 @@
     </div>
   </div>
 
-  <!-- MODAL CẤU HÌNH KIẾM TIỀN QUẢNG CÁO -->
+  <!-- MODAL CẤU HÌNH QUẢNG CÁO GOOGLE ADSENSE & AFFILIATE (Chạm 5 lần vào logo) -->
   <div id="modalAdMonetize" role="dialog" aria-modal="true" class="modal-overlay-scroll fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-start sm:items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-xl space-y-4 my-8">
+    <div class="modal-box-scroll bg-white rounded-3xl max-w-lg w-full p-5 shadow-xl space-y-4 my-6">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 class="text-base font-extrabold text-slate-800">💰 Cài Đặt Kiếm Tiền Quảng Cáo Thật</h3>
-          <p class="text-xs text-slate-500">Kết nối Google AdSense hoặc Link Affiliate thật</p>
+          <h3 class="text-base font-extrabold text-slate-800">Cài Đặt Khung Quảng Cáo Google AdSense</h3>
+          <p class="text-xs text-slate-500">Điền Ad Slot ID khi Google đã duyệt hoặc bật xem trước vị trí khung QC</p>
         </div>
         <button id="btnCloseAdMonetize" type="button" aria-label="Đóng" class="text-slate-400 hover:text-slate-600 text-sm font-bold px-2">✕</button>
       </div>
@@ -1331,33 +1226,46 @@
           <p id="statAdImpressions" class="text-sm font-extrabold text-emerald-400 mt-0.5 tabular-nums">0</p>
         </div>
         <div class="border-x border-slate-700">
-          <p class="text-[10px] text-slate-400">Lượt nhấp (Clicks)</p>
+          <p class="text-[10px] text-slate-400">Lượt nhấp</p>
           <p id="statAdClicks" class="text-sm font-extrabold text-amber-400 mt-0.5 tabular-nums">0</p>
         </div>
         <div>
           <p class="text-[10px] text-slate-400">Trạng thái</p>
-          <p id="statAdModeBadge" class="text-xs font-bold text-blue-300 mt-1">Affiliate Direct</p>
+          <p id="statAdModeBadge" class="text-xs font-bold text-blue-300 mt-1">Auto Ads</p>
         </div>
       </div>
+
       <form id="formAdMonetize" class="space-y-3 text-xs">
-        <div class="p-3 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2">
-          <p class="font-bold text-blue-900">1. Google AdSense (Inline Unit)</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div class="p-3 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-2.5">
+          <p class="font-bold text-blue-900">1. Google AdSense (3 khung trên app chính)</p>
+          <div>
+            <label for="inputAdsensePubId" class="text-[11px] font-semibold text-slate-600 block mb-1">Google AdSense Publisher ID</label>
+            <input id="inputAdsensePubId" type="text" value="ca-pub-8127108819992526" placeholder="ca-pub-8127108819992526" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
-              <label for="inputAdsensePubId" class="text-[11px] font-semibold text-slate-600 block mb-1">Google AdSense Publisher ID</label>
-              <input id="inputAdsensePubId" type="text" value="ca-pub-8127108819992526" placeholder="ca-pub-8127108819992526" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white" />
+              <label for="inputAdsenseSlotId" class="text-[11px] font-semibold text-slate-600 block mb-1">Slot #1 (Dưới lịch)</label>
+              <input id="inputAdsenseSlotId" type="text" placeholder="VD: 1111111111" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white" />
             </div>
             <div>
-              <label for="inputAdsenseSlotId" class="text-[11px] font-semibold text-slate-600 block mb-1">Ad Slot ID (Số ID thật)</label>
-              <input id="inputAdsenseSlotId" type="text" placeholder="VD: 9876543210" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white" />
+              <label for="inputAdsenseSlotEditorial" class="text-[11px] font-semibold text-slate-600 block mb-1">Slot #2 (Cẩm nang)</label>
+              <input id="inputAdsenseSlotEditorial" type="text" placeholder="VD: 2222222222" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white" />
+            </div>
+            <div>
+              <label for="inputAdsenseSlotBottom" class="text-[11px] font-semibold text-slate-600 block mb-1">Slot #3 (Cuối trang)</label>
+              <input id="inputAdsenseSlotBottom" type="text" placeholder="VD: 3333333333" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white" />
             </div>
           </div>
-          <p class="text-[10px] text-slate-500">Khi nhập Ad Slot ID hợp lệ, khối AdSense sẽ tự động hiển thị tại vị trí chuẩn trên trang (Auto Ads luôn hoạt động qua thẻ head).</p>
+          <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
+            <input id="toggleAdPreviewMode" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" />
+            <span class="text-[11px] font-bold text-blue-900">Hiện khung xem trước vị trí quảng cáo (chỉ hiển thị trên trình duyệt của bạn)</span>
+          </label>
         </div>
+
         <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
           <p class="font-bold text-emerald-900">2. Link Tiếp thị liên kết tùy chỉnh (Shopee / Accesstrade)</p>
           <div>
-            <label for="inputAffiliateUrl" class="text-[11px] font-semibold text-slate-600 block mb-1">Link đích tùy chỉnh (để trống nếu dùng mặc định 8 Deal Shopee)</label>
+            <label for="inputAffiliateUrl" class="text-[11px] font-semibold text-slate-600 block mb-1">Link đích tùy chỉnh (để trống nếu dùng 8 Deal Shopee mặc định)</label>
             <input id="inputAffiliateUrl" type="url" placeholder="https://s.shopee.vn/..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-medium text-blue-700" />
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1418,7 +1326,7 @@
     <div class="modal-box-scroll bg-white rounded-3xl max-w-2xl w-full p-5 shadow-2xl border border-slate-200 space-y-4 my-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 id="legalModalTitle" class="text-base font-extrabold text-slate-900">🔒 Chính Sách Bảo Mật &amp; Quyền Riêng Tư</h3>
+          <h3 id="legalModalTitle" class="text-base font-extrabold text-slate-900">Chính Sách Bảo Mật &amp; Quyền Riêng Tư</h3>
           <p class="text-[11px] text-slate-500">Cập nhật: 2026 • Tuân thủ tiêu chuẩn Google AdSense</p>
         </div>
         <button id="btnCloseLegalModal" type="button" aria-label="Đóng" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center">✕</button>
@@ -1429,34 +1337,13 @@
         <button id="tabLegalContact" type="button" class="px-3 py-1.5 rounded-xl font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Giới thiệu &amp; Liên hệ</button>
       </div>
       <div id="legalContentPrivacy" class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
-        <h4 class="font-extrabold text-slate-900 text-sm">1. Nguyên tắc thu thập và lưu trữ dữ liệu</h4>
-        <p>Ứng dụng <strong>Chấm Công Làm Thêm Sinh Viên</strong> lưu trữ dữ liệu cục bộ ngay trên trình duyệt thiết bị của bạn thông qua công nghệ <code>localStorage</code>. Chúng tôi không tự động tải lên máy chủ bên ngoài hay chia sẻ dữ liệu bảng lương cá nhân của bạn cho bất kỳ bên thứ ba nào.</p>
-        <h4 class="font-extrabold text-slate-900 text-sm">2. Cookie và Quảng cáo của bên thứ ba (Google AdSense)</h4>
-        <p>Trang web này sử dụng dịch vụ quảng cáo của <strong>Google AdSense</strong> (Mã nhà xuất bản: <code>ca-pub-8127108819992526</code>) và các liên kết tiếp thị hợp pháp:</p>
-        <ul class="list-disc pl-4 space-y-1">
-          <li>Các nhà cung cấp bên thứ ba, bao gồm cả Google, sử dụng cookie để phân phối quảng cáo dựa trên các lần người dùng truy cập trước đây.</li>
-          <li>Người dùng có toàn quyền chọn không tham gia quảng cáo cá nhân hóa tại <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline font-semibold">Google Ads Settings</a>.</li>
-        </ul>
-        <h4 class="font-extrabold text-slate-900 text-sm">3. Quyền kiểm soát dữ liệu</h4>
-        <p>Bạn có thể sao lưu ra CSV/JSON hoặc xóa vĩnh viễn toàn bộ dữ liệu bất cứ lúc nào thông qua nút <em>"Xóa dữ liệu"</em>.</p>
+        <p>Ứng dụng lưu trữ dữ liệu cục bộ ngay trên trình duyệt thiết bị của bạn thông qua <code>localStorage</code> và sử dụng Google AdSense (<code>ca-pub-8127108819992526</code>).</p>
       </div>
       <div id="legalContentTerms" class="hidden space-y-2.5 text-xs text-slate-700 leading-relaxed">
-        <h4 class="font-extrabold text-slate-900 text-sm">1. Mục đích sử dụng dịch vụ</h4>
-        <p>Phần mềm được cung cấp miễn phí nhằm hỗ trợ ghi chép lịch làm việc theo ca, tính toán tiền lương dự kiến và xuất phiếu lương tham khảo cho sinh viên làm thêm và cửa hàng nhỏ.</p>
-        <h4 class="font-extrabold text-slate-900 text-sm">2. Trách nhiệm sao lưu</h4>
-        <p>Người dùng nên định kỳ bấm <em>"Lưu bảng công tháng"</em>, xuất CSV hoặc <em>"Sao lưu JSON"</em> trước khi xóa bộ nhớ đệm trình duyệt hoặc đổi thiết bị.</p>
-        <h4 class="font-extrabold text-slate-900 text-sm">3. Quy định nội dung &amp; quảng cáo</h4>
-        <p>Không sử dụng phần mềm vào mục đích vi phạm pháp luật hoặc tạo lượt nhấp chuột không hợp lệ lên các đơn vị quảng cáo Google AdSense.</p>
+        <p>Phần mềm được cung cấp miễn phí nhằm hỗ trợ ghi chép lịch làm việc theo ca và tính toán tiền lương dự kiến.</p>
       </div>
       <div id="legalContentContact" class="hidden space-y-2.5 text-xs text-slate-700 leading-relaxed">
-        <h4 class="font-extrabold text-slate-900 text-sm">1. Giới thiệu dự án</h4>
-        <p>Dự án <strong>Chấm Công Làm Thêm Sinh Viên</strong> giúp giải quyết bài toán chấm nhiều ca gãy, ca gộp có số giờ khác nhau (như Ca A 6h, Ca B 6h, Ca C 5h) cho sinh viên và cửa hàng F&amp;B, bán lẻ.</p>
-        <h4 class="font-extrabold text-slate-900 text-sm">2. Thông tin hỗ trợ &amp; Liên hệ</h4>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-          <p><strong>Đơn vị phát triển:</strong> Nhóm Phát triển Tiện ích Sinh viên Việt Nam (SmartHR Student Utility)</p>
-          <p><strong>Email hỗ trợ:</strong> hotro.chamcongsv@gmail.com</p>
-          <p><strong>Địa chỉ:</strong> Khu Công nghệ Phần mềm, TP. Hồ Chí Minh, Việt Nam</p>
-        </div>
+        <p>Email hỗ trợ kỹ thuật: hotro.chamcongsv@gmail.com</p>
       </div>
       <div class="flex items-center justify-end pt-2 border-t border-slate-100">
         <button id="btnOkLegalModal" type="button" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">Đã hiểu &amp; Đóng</button>
