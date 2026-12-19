@@ -308,12 +308,30 @@ details.faq-item[open] .faq-chevron {
 .shorts-stage-frame {
   position: relative;
   width: 100%;
-  max-width: 390px;
+  max-width: 360px;
+  margin: 0 auto;
   aspect-ratio: 9 / 16;
-  max-height: calc(100dvh - 190px);
+  max-height: 66dvh;
   background: #020617;
   border-radius: 1.25rem;
   overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .shorts-stage-frame {
+    max-width: 390px;
+    max-height: calc(100dvh - 180px);
+  }
+}
+
+#shortsPlayerStage:fullscreen,
+#shortsPlayerStage:-webkit-full-screen {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  border: 0;
 }
 
 .shorts-stage-frame iframe,
@@ -418,7 +436,8 @@ details.faq-item[open] .faq-chevron {
   .shorts-stage-frame {
     max-height: calc(100dvh - 76px);
     width: auto;
-    max-width: 100%;
+    max-width: 52vw;
+    margin: 0 auto;
   }
 
   #shortsQueueList {

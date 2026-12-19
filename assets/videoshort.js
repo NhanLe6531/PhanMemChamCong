@@ -17,48 +17,57 @@
     video: 1, youtube: 1, shorts: 1, short: 1
   };
 
-  // 12 curated embeddable short YouTube videos
+  // 12 verified embeddable YouTube IDs as instant fallback
   var CURATED_SHORTS = [
     {
-      id: 'b_2q6zP4N6I',
+      id: 'jfKfPfyJRdk',
       platform: 'youtube',
-      title: 'Mẹo nhớ công thức pha chế nhanh cho nhân viên mới #shorts',
-      channel: 'Barista Tips',
-      category: 'Mẹo F&B',
+      title: 'Nhạc Lo-fi chill nhẹ nhàng giúp tập trung học & làm việc',
+      channel: 'Lofi Girl',
+      category: 'Nhạc Chill Ngắn',
       trending: true,
-      url: 'https://www.youtube.com/shorts/b_2q6zP4N6I'
+      url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk'
     },
     {
-      id: '7sJ6hM9K5xQ',
+      id: 'lTRiuFIWV54',
       platform: 'youtube',
-      title: 'Cách bưng khay đồ uống bằng 1 tay không bị đổ #shorts',
-      channel: 'Kỹ Năng F&B',
-      category: 'Mẹo F&B',
+      title: '1 A.M Study Session - Beat thư giãn cho ca tối',
+      channel: 'Lofi Girl',
+      category: 'Nhạc Chill Ngắn',
       trending: true,
-      url: 'https://www.youtube.com/shorts/7sJ6hM9K5xQ'
+      url: 'https://www.youtube.com/watch?v=lTRiuFIWV54'
     },
     {
-      id: '9bZkp7q19f0',
+      id: '4xDzrJKXOOY',
       platform: 'youtube',
-      title: '3 câu giao tiếp ghi điểm với khách hàng quán cà phê #shorts',
-      channel: 'Phục Vụ Chuyên Nghiệp',
-      category: 'Mẹo F&B',
+      title: 'Synthwave Radio - Nhịp điệu năng lượng tích cực',
+      channel: 'Lofi Girl',
+      category: 'Nhạc Chill Ngắn',
       trending: false,
-      url: 'https://www.youtube.com/watch?v=9bZkp7q19f0'
+      url: 'https://www.youtube.com/watch?v=4xDzrJKXOOY'
     },
     {
       id: 'H14bBuluwB8',
       platform: 'youtube',
-      title: 'Kỹ thuật Pomodoro 25/5 giúp sinh viên tập trung học cực nhanh',
-      channel: 'Study With Me',
-      category: 'Mẹo Học Tập',
+      title: 'Grit: Sức mạnh của đam mê và sự kiên trì (Tiếng Anh)',
+      channel: 'TED',
+      category: 'Tiếng Anh 1 Phút',
       trending: true,
       url: 'https://www.youtube.com/watch?v=H14bBuluwB8'
     },
     {
+      id: 'arj7oStGLkU',
+      platform: 'youtube',
+      title: 'Bên trong tâm trí người hay trì hoãn - Luyện nghe TED',
+      channel: 'TED',
+      category: 'Tiếng Anh 1 Phút',
+      trending: true,
+      url: 'https://www.youtube.com/watch?v=arj7oStGLkU'
+    },
+    {
       id: 'Tuw8hxrFBH8',
       platform: 'youtube',
-      title: 'Quy tắc 2 phút trị bệnh trì hoãn khi vừa đi học vừa làm thêm',
+      title: 'Tóm tắt Atomic Habits: Tốt hơn 1% mỗi ngày cho sinh viên',
       channel: 'Productivity Lab',
       category: 'Mẹo Học Tập',
       trending: true,
@@ -67,65 +76,56 @@
     {
       id: 'IlU-zDU6aQ0',
       platform: 'youtube',
-      title: 'Cách ghi chú Cornell gọn đẹp trong 60 giây',
+      title: 'Study Less Study Smart: Phương pháp học tập hiệu quả',
       channel: 'College Info Geek',
       category: 'Mẹo Học Tập',
       trending: false,
       url: 'https://www.youtube.com/watch?v=IlU-zDU6aQ0'
     },
     {
-      id: 'arj7oStGLkU',
+      id: 'iONDebHX9qk',
       platform: 'youtube',
-      title: '5 cụm từ tiếng Anh giao tiếp khi đi làm part-time #shorts',
-      channel: 'English 1 Minute',
-      category: 'Tiếng Anh 1 Phút',
+      title: 'Quản lý thời gian vừa đi học vừa đi làm thêm hiệu quả',
+      channel: 'Ali Abdaal',
+      category: 'Mẹo Học Tập',
       trending: true,
-      url: 'https://www.youtube.com/watch?v=arj7oStGLkU'
+      url: 'https://www.youtube.com/watch?v=iONDebHX9qk'
     },
     {
-      id: 'iCvmsMzlF7o',
+      id: 'NuIAYHVeFYs',
       platform: 'youtube',
-      title: 'Phát âm chuẩn những từ hay dùng khi order đồ uống',
-      channel: 'Daily English',
-      category: 'Tiếng Anh 1 Phút',
+      title: 'Nhạc Jazz & Bossa Nova không gian quán cà phê F&B',
+      channel: 'Cafe Music BGM',
+      category: 'Mẹo F&B',
       trending: false,
-      url: 'https://www.youtube.com/watch?v=iCvmsMzlF7o'
+      url: 'https://www.youtube.com/watch?v=NuIAYHVeFYs'
     },
     {
-      id: 'jfKfPfyJRdk',
+      id: '9bZkp7q19f0',
       platform: 'youtube',
-      title: 'Lofi chill ngắn thư giãn giữa giờ nghỉ ca',
-      channel: 'Lofi Girl',
-      category: 'Nhạc Chill Ngắn',
-      trending: true,
-      url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk'
-    },
-    {
-      id: '5qap5aO4i9A',
-      platform: 'youtube',
-      title: 'Beat lo-fi nhẹ nhàng nạp lại năng lượng sau ca tối',
-      channel: 'Chillhop Music',
-      category: 'Nhạc Chill Ngắn',
-      trending: false,
-      url: 'https://www.youtube.com/watch?v=5qap5aO4i9A'
-    },
-    {
-      id: 'dQw4w9WgXcQ',
-      platform: 'youtube',
-      title: 'Khoảnh khắc giải trí vui nhộn xả stress cuối ngày #shorts',
-      channel: 'Daily Smile',
+      title: 'Nhịp điệu sôi động nạp lại năng lượng giờ giải lao',
+      channel: 'Music Hits',
       category: 'Giải Trí Ngắn',
       trending: true,
-      url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+      url: 'https://www.youtube.com/watch?v=9bZkp7q19f0'
     },
     {
       id: 'mPZkdNFkNps',
       platform: 'youtube',
-      title: 'Âm thanh mưa rơi 60 giây giúp dịu mắt và thư giãn',
+      title: 'Âm thanh mưa rơi nhẹ nhàng giúp dịu mắt và thư giãn',
       channel: 'Rain Sounds',
       category: 'Giải Trí Ngắn',
       trending: false,
       url: 'https://www.youtube.com/watch?v=mPZkdNFkNps'
+    },
+    {
+      id: '1ZYbU82GVz4',
+      platform: 'youtube',
+      title: 'Nhạc thiền nhẹ nhàng giải tỏa căng thẳng sau ca làm',
+      channel: 'Soothing Relaxation',
+      category: 'Mẹo F&B',
+      trending: false,
+      url: 'https://www.youtube.com/watch?v=1ZYbU82GVz4'
     }
   ];
 
@@ -137,10 +137,8 @@
   var toastTimer = null;
   var engagementTimer = null;
   var shuffleSeed = 0;
-
-  // Touch swipe state
-  var touchStartY = 0;
-  var touchStartX = 0;
+  var userHasInteracted = false;
+  var consecutiveErrorCount = 0;
 
   // YouTube IFrame API state
   var ytPlayer = null;
@@ -235,6 +233,7 @@
 
   function toggleShortLike(item) {
     if (!item) return;
+    userHasInteracted = true;
     var list = getLikedShorts();
     var idx = list.findIndex(function (x) {
       return x.url === item.url || (x.id && item.id && x.id === item.id && x.platform === item.platform);
@@ -288,6 +287,7 @@
 
   function toggleWatchlist(item) {
     if (!item) return;
+    userHasInteracted = true;
     var list = getWatchlist();
     var idx = list.findIndex(function (x) {
       return x.url === item.url || (x.id && item.id && x.id === item.id && x.platform === item.platform);
@@ -412,7 +412,7 @@
     var topSearch = (profile.searchTerms || [])[0];
 
     if (!topCat && !topCh && !topSearch) {
-      textEl.textContent = 'Đề xuất theo khung giờ hiện tại • Vuốt lên/xuống hoặc nhấn ↑ ↓ để chuyển Short.';
+      textEl.textContent = 'Đề xuất theo khung giờ hiện tại • Nhấn Trước / Tiếp hoặc chọn video trong hàng chờ để chuyển Short.';
       return;
     }
     var parts = [];
@@ -437,6 +437,7 @@
     if (item.category && getTimeSlotShortsCategories().indexOf(item.category) !== -1) {
       score += 2.0;
     }
+    if (item.category === 'YouTube Shorts') score += 1.5;
     if (item.trending) score += 0.8;
     if (shuffleSeed > 0) {
       score += (((item.id || item.title || '').length * 19 + shuffleSeed * 11) % 9) * 0.45;
@@ -760,6 +761,10 @@
       },
       events: {
         onStateChange: function (event) {
+          // 1 === YT.PlayerState.PLAYING
+          if (event && event.data === 1) {
+            consecutiveErrorCount = 0;
+          }
           // 0 === YT.PlayerState.ENDED
           if (event && event.data === 0) {
             var active = queue[currentIndex];
@@ -773,7 +778,13 @@
           }
         },
         onError: function () {
-          showToast('Short này không cho phép phát nhúng. Nhấn "Mở gốc" để xem trên YouTube.');
+          consecutiveErrorCount += 1;
+          if (consecutiveErrorCount <= 3 && queue.length > 1) {
+            showToast('Bỏ qua video bị chặn nhúng...');
+            nextShort();
+          } else {
+            showToast('Short này không cho phép phát nhúng. Nhấn "↗ Gốc" để xem trên YouTube.');
+          }
         }
       }
     });
@@ -781,34 +792,53 @@
 
   // --- UI Updates & Playback ---
   function updateLikeButton() {
-    var btn = el('btnShortLike');
-    var label = el('shortsLikeLabel');
     var item = queue[currentIndex];
-    if (!btn) return;
     var liked = isShortLiked(item);
-    if (label) label.textContent = liked ? 'Đã thích' : 'Thích';
-    if (liked) {
-      btn.classList.add('bg-rose-50', 'text-rose-600', 'border-rose-200');
-      btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
-    } else {
-      btn.classList.remove('bg-rose-50', 'text-rose-600', 'border-rose-200');
-      btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+    var labelText = liked ? 'Đã thích' : 'Thích';
+
+    var btnDesktop = el('btnShortLike');
+    var labelDesktop = el('shortsLikeLabel');
+    if (labelDesktop) labelDesktop.textContent = labelText;
+    if (btnDesktop) {
+      if (liked) {
+        btnDesktop.classList.add('bg-rose-50', 'text-rose-600', 'border-rose-200');
+        btnDesktop.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+      } else {
+        btnDesktop.classList.remove('bg-rose-50', 'text-rose-600', 'border-rose-200');
+        btnDesktop.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+      }
+    }
+
+    var btnMobile = el('btnShortLikeMobile');
+    var labelMobile = el('shortsLikeLabelMobile');
+    if (labelMobile) labelMobile.textContent = labelText;
+    if (btnMobile) {
+      if (liked) {
+        btnMobile.classList.add('bg-rose-50', 'text-rose-600', 'border-rose-200');
+        btnMobile.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+      } else {
+        btnMobile.classList.remove('bg-rose-50', 'text-rose-600', 'border-rose-200');
+        btnMobile.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+      }
     }
   }
 
   function updateSaveButton() {
-    var btn = el('btnShortSave');
     var item = queue[currentIndex];
-    if (!btn) return;
     var saved = isInWatchlist(item);
-    btn.textContent = saved ? '✓ Đã lưu' : '★ Lưu';
-    if (saved) {
-      btn.classList.add('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
-      btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
-    } else {
-      btn.classList.remove('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
-      btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
-    }
+    var text = saved ? '✓ Đã lưu' : '★ Lưu';
+
+    [el('btnShortSave'), el('btnShortSaveMobile')].forEach(function (btn) {
+      if (!btn) return;
+      btn.textContent = text;
+      if (saved) {
+        btn.classList.add('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
+        btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+      } else {
+        btn.classList.remove('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
+        btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+      }
+    });
   }
 
   function renderQueueList() {
@@ -858,13 +888,16 @@
     var catEl = el('shortsCategoryBadge');
     var platEl = el('shortsPlatformBadge');
     var extBtn = el('btnShortExternal');
+    var extBtnMobile = el('btnShortExternalMobile');
 
     if (posBadge) posBadge.textContent = (currentIndex + 1) + ' / ' + queue.length;
     if (titleEl) titleEl.textContent = item.title || 'Video ngắn';
     if (channelEl) channelEl.textContent = item.channel || 'Kênh Shorts';
     if (catEl) catEl.textContent = item.category || 'Shorts';
     if (platEl) platEl.textContent = getPlatformLabel(item.platform);
-    if (extBtn) extBtn.href = item.url || 'https://www.youtube.com/shorts';
+    var extHref = item.url || 'https://www.youtube.com/shorts';
+    if (extBtn) extBtn.href = extHref;
+    if (extBtnMobile) extBtnMobile.href = extHref;
 
     updateLikeButton();
     updateSaveButton();
@@ -904,10 +937,12 @@
   }
 
   function prevShort() {
+    userHasInteracted = true;
     playShortAt(currentIndex - 1);
   }
 
   function nextShort() {
+    userHasInteracted = true;
     playShortAt(currentIndex + 1);
   }
 
@@ -940,15 +975,20 @@
         fetchYouTubeShorts(q, 'relevance')
           .then(function (apiItems) {
             if (currentCategory === 'for-you' && !currentQuery && apiItems.length) {
-              var currentItem = queue[currentIndex];
-              queue = rankShortsForYou(apiItems);
-              var newIdx = currentItem
-                ? queue.findIndex(function (x) { return x.url === currentItem.url; })
-                : 0;
-              currentIndex = newIdx >= 0 ? newIdx : 0;
-              renderQueueList();
-              var posBadge = el('shortsPositionBadge');
-              if (posBadge) posBadge.textContent = (currentIndex + 1) + ' / ' + queue.length;
+              if (!userHasInteracted) {
+                queue = rankShortsForYou(apiItems);
+                playShortAt(0, { skipHabit: true });
+              } else {
+                var currentItem = queue[currentIndex];
+                queue = rankShortsForYou(apiItems);
+                var newIdx = currentItem
+                  ? queue.findIndex(function (x) { return x.url === currentItem.url; })
+                  : 0;
+                currentIndex = newIdx >= 0 ? newIdx : 0;
+                renderQueueList();
+                var posBadge = el('shortsPositionBadge');
+                if (posBadge) posBadge.textContent = (currentIndex + 1) + ' / ' + queue.length;
+              }
             }
           })
           .catch(function () {});
@@ -993,6 +1033,7 @@
 
   function handleSearchSubmit(rawVal) {
     var val = (rawVal || '').trim();
+    userHasInteracted = true;
     if (!val) {
       applyCategoryFilter('for-you');
       return;
@@ -1130,22 +1171,27 @@
 
     document.querySelectorAll('[data-short-cat]').forEach(function (chip) {
       chip.addEventListener('click', function () {
+        userHasInteracted = true;
         var cat = chip.getAttribute('data-short-cat') || 'for-you';
         applyCategoryFilter(cat);
       });
     });
 
-    var btnPrev = el('btnShortPrev');
-    if (btnPrev) btnPrev.addEventListener('click', prevShort);
+    [el('btnShortPrev'), el('btnShortPrevMobile')].forEach(function (btn) {
+      if (btn) btn.addEventListener('click', prevShort);
+    });
 
-    var btnNext = el('btnShortNext');
-    if (btnNext) btnNext.addEventListener('click', nextShort);
+    [el('btnShortNext'), el('btnShortNextMobile')].forEach(function (btn) {
+      if (btn) btn.addEventListener('click', nextShort);
+    });
 
-    var btnLike = el('btnShortLike');
-    if (btnLike) btnLike.addEventListener('click', function () { toggleShortLike(queue[currentIndex]); });
+    [el('btnShortLike'), el('btnShortLikeMobile')].forEach(function (btn) {
+      if (btn) btn.addEventListener('click', function () { toggleShortLike(queue[currentIndex]); });
+    });
 
-    var btnSave = el('btnShortSave');
-    if (btnSave) btnSave.addEventListener('click', function () { toggleWatchlist(queue[currentIndex]); });
+    [el('btnShortSave'), el('btnShortSaveMobile')].forEach(function (btn) {
+      if (btn) btn.addEventListener('click', function () { toggleWatchlist(queue[currentIndex]); });
+    });
 
     var btnFs = el('btnShortFullscreen');
     if (btnFs) btnFs.addEventListener('click', toggleFullscreen);
@@ -1153,6 +1199,7 @@
     var btnShuffle = el('btnShortsShuffle');
     if (btnShuffle) {
       btnShuffle.addEventListener('click', function () {
+        userHasInteracted = true;
         shuffleSeed += 1;
         applyCategoryFilter('for-you');
         showToast('Đã làm mới gợi ý Shorts');
@@ -1164,12 +1211,13 @@
       queueEl.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-short-index]');
         if (!btn) return;
+        userHasInteracted = true;
         var idx = Number(btn.getAttribute('data-short-index'));
         playShortAt(idx);
       });
     }
 
-    // Keyboard Up/Down/J/K navigation
+    // Keyboard Up/Down/J/K navigation (desktop)
     document.addEventListener('keydown', function (e) {
       var tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -1181,26 +1229,6 @@
         prevShort();
       }
     });
-
-    // Touch swipe up/down on swipe zone
-    var swipeZone = el('shortsSwipeZone');
-    if (swipeZone) {
-      swipeZone.addEventListener('touchstart', function (e) {
-        if (!e.touches || !e.touches.length) return;
-        touchStartY = e.touches[0].clientY;
-        touchStartX = e.touches[0].clientX;
-      }, { passive: true });
-
-      swipeZone.addEventListener('touchend', function (e) {
-        if (!e.changedTouches || !e.changedTouches.length) return;
-        var dy = e.changedTouches[0].clientY - touchStartY;
-        var dx = e.changedTouches[0].clientX - touchStartX;
-        if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx) * 1.2) {
-          if (dy < 0) nextShort();
-          else prevShort();
-        }
-      }, { passive: true });
-    }
 
     // API Modal
     var btnOpenApi = el('btnOpenShortsApiModal');

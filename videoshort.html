@@ -66,7 +66,7 @@
   </script>
 
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./assets/styles.css?v=12" />
+  <link rel="stylesheet" href="./assets/styles.css?v=13" />
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col pb-20 md:pb-0">
   <!-- Header -->
@@ -154,59 +154,81 @@
 
     <!-- Main Shorts Watch Area -->
     <section id="shortsLayoutGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" aria-label="Trình phát Video Shorts">
-      <!-- Vertical Shorts Stage + Action Rail -->
-      <div id="shortsSwipeZone" class="lg:col-span-7 flex flex-col items-center space-y-3">
-        <div class="w-full flex items-center justify-center gap-3">
-          <div id="shortsPlayerStage" class="shorts-stage-frame shadow-md border border-slate-200">
-            <div id="shortsYtMount" class="w-full h-full"></div>
-            <iframe
-              id="shortsEmbedIframe"
-              class="hidden w-full h-full border-0"
-              title="Trình phát Video Shorts"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen
-            ></iframe>
-            <div id="shortsPlaceholder" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slate-900 text-slate-200">
-              <p class="text-sm font-semibold">Link rút gọn không hỗ trợ phát nhúng trực tiếp</p>
-              <p class="text-xs text-slate-400 mt-1">Vui lòng nhấn "Mở gốc" ở thanh bên phải để xem trên ứng dụng gốc.</p>
+      <!-- Unified Shorts Card -->
+      <div class="lg:col-span-7">
+        <div class="max-w-[380px] md:max-w-none mx-auto bg-white border border-slate-200 rounded-3xl p-3 sm:p-4 shadow-xs space-y-3">
+          <div class="flex items-center justify-center md:gap-4">
+            <!-- 9:16 Stage -->
+            <div id="shortsPlayerStage" class="shorts-stage-frame shadow-md border border-slate-200">
+              <div id="shortsYtMount" class="w-full h-full"></div>
+              <iframe
+                id="shortsEmbedIframe"
+                class="hidden w-full h-full border-0"
+                title="Trình phát Video Shorts"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+              ></iframe>
+              <div id="shortsPlaceholder" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slate-900 text-slate-200">
+                <p class="text-sm font-semibold">Link rút gọn không hỗ trợ phát nhúng trực tiếp</p>
+                <p class="text-xs text-slate-400 mt-1">Vui lòng nhấn "Mở gốc" để xem trên ứng dụng gốc.</p>
+              </div>
+            </div>
+
+            <!-- Desktop Circular Action Rail -->
+            <div class="hidden md:flex flex-col items-center gap-3 shrink-0">
+              <button id="btnShortPrev" type="button" title="Short trước (↑)" class="w-11 h-11 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm flex items-center justify-center text-base font-bold transition" aria-label="Short trước">
+                ↑
+              </button>
+              <button id="btnShortNext" type="button" title="Short tiếp theo (↓)" class="w-11 h-11 rounded-full bg-slate-900 text-white hover:bg-slate-800 shadow-sm flex items-center justify-center text-base font-bold transition" aria-label="Short tiếp theo">
+                ↓
+              </button>
+              <button id="btnShortLike" type="button" class="w-12 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex flex-col items-center gap-0.5 text-[11px] font-semibold transition" aria-label="Thích Short">
+                <span>♥</span>
+                <span id="shortsLikeLabel">Thích</span>
+              </button>
+              <button id="btnShortSave" type="button" class="w-12 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm text-[11px] font-semibold transition" aria-label="Lưu Xem sau">
+                ★ Lưu
+              </button>
+              <button id="btnShortFullscreen" type="button" class="w-12 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm text-[11px] font-semibold transition" aria-label="Toàn màn hình">
+                ⛶ Phóng
+              </button>
+              <a id="btnShortExternal" href="https://www.youtube.com/shorts" target="_blank" rel="noopener noreferrer" class="w-12 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm text-[11px] font-semibold transition text-center">
+                ↗ Gốc
+              </a>
             </div>
           </div>
 
-          <!-- Vertical Action Rail -->
-          <div class="flex flex-col items-center gap-2.5 shrink-0">
-            <button id="btnShortPrev" type="button" title="Short trước (↑)" class="w-11 h-11 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm flex items-center justify-center text-base font-bold transition" aria-label="Short trước">
-              ↑
+          <!-- Metadata inside Unified Card -->
+          <div class="pt-1 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="shortsPositionBadge" class="px-2 py-0.5 rounded-full bg-slate-900 text-white font-semibold">1 / 12</span>
+                <span id="shortsCategoryBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">Lo-fi Học Bài</span>
+                <span id="shortsPlatformBadge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">YouTube Shorts</span>
+              </div>
+              <span id="shortsChannelName" class="font-semibold text-slate-700 truncate">Lofi Girl</span>
+            </div>
+            <h1 id="shortsCurrentTitle" class="text-sm sm:text-base font-bold text-slate-900 leading-snug">Đang tải Shorts...</h1>
+          </div>
+
+          <!-- Mobile Horizontal 5-Button Action Bar -->
+          <div class="md:hidden grid grid-cols-5 gap-1.5 pt-1">
+            <button id="btnShortPrevMobile" type="button" class="py-2 px-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-semibold text-center transition">
+              ▲ Trước
             </button>
-            <button id="btnShortNext" type="button" title="Short tiếp theo (↓)" class="w-11 h-11 rounded-full bg-slate-900 text-white hover:bg-slate-800 shadow-sm flex items-center justify-center text-base font-bold transition" aria-label="Short tiếp theo">
-              ↓
+            <button id="btnShortNextMobile" type="button" class="py-2 px-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold text-center transition">
+              ▼ Tiếp
             </button>
-            <button id="btnShortLike" type="button" class="px-2.5 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex flex-col items-center gap-0.5 text-[11px] font-semibold transition" aria-label="Thích Short">
-              <span>♥</span>
-              <span id="shortsLikeLabel">Thích</span>
+            <button id="btnShortLikeMobile" type="button" class="py-2 px-1 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold text-center transition">
+              ♥ <span id="shortsLikeLabelMobile">Thích</span>
             </button>
-            <button id="btnShortSave" type="button" class="px-2.5 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm text-[11px] font-semibold transition" aria-label="Lưu Xem sau">
+            <button id="btnShortSaveMobile" type="button" class="py-2 px-1 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold text-center transition">
               ★ Lưu
             </button>
-            <button id="btnShortFullscreen" type="button" class="px-2.5 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm text-[11px] font-semibold transition" aria-label="Toàn màn hình">
-              ⛶ Phóng
-            </button>
-            <a id="btnShortExternal" href="https://www.youtube.com/shorts" target="_blank" rel="noopener noreferrer" class="px-2.5 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm text-[11px] font-semibold transition text-center">
-              Mở gốc ↗
+            <a id="btnShortExternalMobile" href="https://www.youtube.com/shorts" target="_blank" rel="noopener noreferrer" class="py-2 px-1 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold text-center transition">
+              ↗ Gốc
             </a>
           </div>
-        </div>
-
-        <!-- Compact Info Bar -->
-        <div class="w-full max-w-[460px] bg-white border border-slate-200 rounded-2xl p-3.5 space-y-1.5 shadow-xs">
-          <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span id="shortsPositionBadge" class="px-2 py-0.5 rounded-full bg-slate-900 text-white font-semibold">1 / 12</span>
-              <span id="shortsCategoryBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">Mẹo F&amp;B</span>
-              <span id="shortsPlatformBadge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">YouTube Shorts</span>
-            </div>
-            <span id="shortsChannelName" class="font-semibold text-slate-700 truncate">Barista Tips</span>
-          </div>
-          <h1 id="shortsCurrentTitle" class="text-sm sm:text-base font-bold text-slate-900 leading-snug">Đang tải Shorts...</h1>
         </div>
       </div>
 
@@ -226,7 +248,7 @@
         </div>
 
         <p id="shortsHabitText" class="text-[11px] text-indigo-700 bg-indigo-50/70 border border-indigo-100 rounded-xl px-3 py-2 leading-relaxed">
-          Đề xuất theo khung giờ hiện tại • Vuốt lên/xuống hoặc nhấn ↑ ↓ để chuyển Short.
+          Đề xuất theo khung giờ hiện tại • Nhấn Trước / Tiếp hoặc chọn video trong hàng chờ để chuyển Short.
         </p>
 
         <div id="shortsQueueList" class="space-y-2 max-h-[480px] overflow-y-auto pr-0.5">
@@ -242,9 +264,9 @@
 
     <!-- Technical Note -->
     <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-slate-600 space-y-1.5">
-      <h2 class="font-semibold text-slate-900">Mẹo lướt Video Shorts mượt mà</h2>
+      <h2 class="font-semibold text-slate-900">Mẹo sử dụng trang Video Shorts</h2>
       <p>
-        Trên điện thoại, bạn có thể <strong>vuốt lên / vuốt xuống</strong> ở vùng trình phát hoặc bấm nút <strong>↑ / ↓</strong> để chuyển Short kế tiếp. Trên máy tính, nhấn phím mũi tên <strong>↑ / ↓</strong> hoặc <strong>J / K</strong>. Dữ liệu thói quen và danh sách đã thích được lưu cục bộ trên thiết bị của bạn.
+        Trên điện thoại, bạn cuộn trang tự nhiên mà không sợ chạm nhầm chuyển video; hãy bấm <strong>▲ Trước</strong> / <strong>▼ Tiếp</strong> hoặc chọn trực tiếp trong <strong>Hàng chờ Shorts</strong>. Trên máy tính, bạn có thể nhấn phím mũi tên <strong>↑ / ↓</strong> hoặc <strong>J / K</strong>. Dữ liệu thói quen và danh sách đã thích được lưu cục bộ trên trình duyệt.
       </p>
     </section>
   </main>
@@ -318,9 +340,9 @@
   <!-- Toast -->
   <div id="shortsToast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg"></div>
 
-  <script src="./assets/ads-data.js?v=12" defer></script>
-  <script src="./assets/ads-loader.js?v=12" defer></script>
-  <script src="./assets/videoshort.js?v=12" defer></script>
+  <script src="./assets/ads-data.js?v=13" defer></script>
+  <script src="./assets/ads-loader.js?v=13" defer></script>
+  <script src="./assets/videoshort.js?v=13" defer></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
