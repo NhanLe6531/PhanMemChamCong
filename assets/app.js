@@ -1,5 +1,4 @@
 (function () {
-  // Clear legacy mock data keys
   try {
     localStorage.removeItem('smarthr_mobile_state_v1');
     localStorage.removeItem('atwork_vinkatech_state_v2');
@@ -7,6 +6,13 @@
   } catch (e) {}
 
   const STORAGE_KEY = 'atwork_student_clean_v4';
+  const PAGE_NAME = document.body ? (document.body.getAttribute('data-page') || 'checkin') : 'checkin';
+  const PAGE_URLS = {
+    checkin: './index.html',
+    employees: './nhan-vien.html',
+    timesheet: './bang-cong.html',
+    payroll: './tinh-luong.html'
+  };
 
   function getRealTodayParts() {
     const now = new Date();
@@ -107,7 +113,10 @@
         slots: {
           midCalendar: '',
           preEditorial: '',
-          bottomPage: ''
+          bottomPage: '',
+          employeesMid: '',
+          timesheetMid: '',
+          payrollMid: ''
         },
         affiliateUrl: '',
         affiliateSponsor: '',
@@ -123,7 +132,10 @@
       state.adConfig.slots = {
         midCalendar: state.adConfig.adsenseSlotId || '',
         preEditorial: '',
-        bottomPage: ''
+        bottomPage: '',
+        employeesMid: '',
+        timesheetMid: '',
+        payrollMid: ''
       };
     }
     if (state.adConfig.affiliateUrl === 'https://affiliate.shopee.vn/') {
@@ -132,7 +144,6 @@
     return state.adConfig;
   }
 
-  // Policy-compliant Multi-Zone AdSense mounting + Owner Preview Mode
   function mountAllAdsenseZones(cfg) {
     const globalCfg = window.CHAMCONG_ADSENSE_CONFIG || { client: 'ca-pub-8127108819992526', slots: {} };
     const pubId = ((cfg && cfg.adsensePubId) || globalCfg.client || '').trim();
@@ -145,7 +156,10 @@
     const zoneLabels = {
       midCalendar: 'Khung QC #1 — Dưới Lịch Chấm Công',
       preEditorial: 'Khung QC #2 — Trên Cẩm Nang & FAQ',
-      bottomPage: 'Khung QC #3 — Cuối Trang (Trên Footer)'
+      bottomPage: 'Khung QC #3 — Cuối Trang (Trên Footer)',
+      employeesMid: 'Khung QC Trang Nhân Viên',
+      timesheetMid: 'Khung QC Trang Bảng Công',
+      payrollMid: 'Khung QC Trang Tính Lương'
     };
 
     const zones = document.querySelectorAll('.ad-slot-zone[data-ad-zone]');
@@ -254,19 +268,15 @@
 
   function showInterstitialAd(forceShow) {
     if (!sampleAds.length) return;
-    const COOL_DOWN_TIME = 5 * 60 * 1000;
-    const lastAdTime = Number(localStorage.getItem('last_ad_shown_time') || 0);
-    const now = Date.now();
-
-    if (!forceShow && (now - lastAdTime < COOL_DOWN_TIME)) {
-      return;
-    }
-
     const modal = document.getElementById('modalInterstitialAd');
     if (!modal) return;
 
-    localStorage.setItem('last_ad_shown_time', String(now));
+    const COOL_DOWN_TIME = 5 * 60 * 1000;
+    const lastAdTime = Number(localStorage.getItem('last_ad_shown_time') || 0);
+    const now = Date.now();
+    if (!forceShow && (now - lastAdTime < COOL_DOWN_TIME)) return;
 
+    localStorage.setItem('last_ad_shown_time', String(now));
     const cfg = ensureAdConfig();
     cfg.impressions = Number(cfg.impressions || 0) + 1;
     saveState();
@@ -331,10 +341,7 @@
 
   function getEditableDefaultDayForMonth(ym) {
     const targetYm = ym || state.activeMonth || getCurrentYearMonth();
-    const curYm = getCurrentYearMonth();
-    if (targetYm === curYm) {
-      return getRealTodayParts().day;
-    }
+    if (targetYm === getCurrentYearMonth()) return getRealTodayParts().day;
     const days = getDaysInMonth(targetYm);
     for (let d = days; d >= 1; d--) {
       if (!isFutureDay(targetYm, d)) return d;
@@ -399,7 +406,6 @@
       dateEl.textContent = String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + now.getFullYear();
     }
 
-    // Live elapsed working time if currently clocked in
     const activeEmp = getEmployeeById(state.activeEmployeeId);
     const todayLog = activeEmp
       ? state.logs.find(function (l) { return l.empId === activeEmp.id && l.date === getTodayString(); })
@@ -547,9 +553,8 @@
     });
 
     const defHrsEl = document.getElementById('selectDefaultShiftHours');
-    if (defHrsEl) {
-      defHrsEl.value = String(state.defaultShiftHours || 6);
-    }
+    if (defHrsEl) defHrsEl.value = String(state.defaultShiftHours || 6);
+
     const activeEmp = getEmployeeById(state.activeEmployeeId);
     const setupSummaryEl = document.getElementById('setupSummaryLabel');
     if (setupSummaryEl) {
@@ -574,7 +579,7 @@
     const container = document.getElementById('savedMonthsList');
     if (!container) return;
     if (!state.savedMonths || state.savedMonths.length === 0) {
-      container.innerHTML = '<p class="text-xs text-slate-400 py-2">Chưa có bảng công tháng nào được lưu chốt. Bấm <strong>"💾 Lưu bảng công tháng"</strong> ở trên để lưu lại trước khi qua tháng mới.</p>';
+      container.innerHTML = '<p class="text-xs text-slate-400 py-2">Chưa có bảng công tháng nào được lưu chốt. Bấm <strong>"Lưu tháng"</strong> ở trên để lưu lại trước khi qua tháng mới.</p>';
       return;
     }
     container.innerHTML = state.savedMonths.map(function (arc) {
@@ -611,17 +616,22 @@
     barAdv.style.width = Math.round((advanceAmt / total) * 100) + '%';
   }
 
-  function renderAtWorkCalendar() {
-    const grid = document.getElementById('atworkCalendarGrid');
-    if (!grid) return;
+  function syncMonthInputs() {
     const monthLabel = formatMonthTitle(state.activeMonth);
-    document.getElementById('summaryMonthLabel').textContent = monthLabel;
+    const sumLabelEl = document.getElementById('summaryMonthLabel');
+    if (sumLabelEl) sumLabelEl.textContent = monthLabel;
     const payrollTitle = document.getElementById('payrollMonthTitle');
     if (payrollTitle) payrollTitle.textContent = monthLabel;
     const monthInput = document.getElementById('inputActiveMonth');
     if (monthInput && monthInput.value !== state.activeMonth) {
       monthInput.value = state.activeMonth;
     }
+  }
+
+  function renderAtWorkCalendar() {
+    syncMonthInputs();
+    const grid = document.getElementById('atworkCalendarGrid');
+    if (!grid) return;
 
     const activeEmp = getEmployeeById(state.activeEmployeeId);
     const cal = activeEmp ? getEmpCalendarForMonth(activeEmp, state.activeMonth) : {};
@@ -637,14 +647,22 @@
       : { baseSalary: 0, otPay: 0, advanceAmt: 0, netPay: 0, totalHours: 0 };
 
     const extraPay = (activeEmp ? activeEmp.allowance : 0) + calc.otPay;
-    document.getElementById('atworkCurrentEmpSalary').textContent = formatCurrency(calc.netPay);
-    document.getElementById('atworkBreakdownDays').textContent = activeEmp ? activeEmp.baseDays : 0;
-    document.getElementById('atworkBreakdownTotalHours').textContent = activeEmp ? (activeEmp.totalWorkHours || 0) : 0;
-    document.getElementById('atworkBreakdownBase').textContent = formatCurrency(calc.baseSalary);
-    document.getElementById('atworkBreakdownOt').textContent = activeEmp ? activeEmp.otHours : 0;
-    document.getElementById('atworkBreakdownOtPay').textContent = '+' + formatCurrency(calc.otPay);
-    document.getElementById('atworkBreakdownAllowance').textContent = '+' + formatCurrency(extraPay);
-    document.getElementById('atworkBreakdownAdvance').textContent = '-' + formatCurrency(calc.advanceAmt);
+    const elSalary = document.getElementById('atworkCurrentEmpSalary');
+    if (elSalary) elSalary.textContent = formatCurrency(calc.netPay);
+    const elDays = document.getElementById('atworkBreakdownDays');
+    if (elDays) elDays.textContent = activeEmp ? activeEmp.baseDays : 0;
+    const elHours = document.getElementById('atworkBreakdownTotalHours');
+    if (elHours) elHours.textContent = activeEmp ? (activeEmp.totalWorkHours || 0) : 0;
+    const elBase = document.getElementById('atworkBreakdownBase');
+    if (elBase) elBase.textContent = formatCurrency(calc.baseSalary);
+    const elOt = document.getElementById('atworkBreakdownOt');
+    if (elOt) elOt.textContent = activeEmp ? activeEmp.otHours : 0;
+    const elOtPay = document.getElementById('atworkBreakdownOtPay');
+    if (elOtPay) elOtPay.textContent = '+' + formatCurrency(calc.otPay);
+    const elAllow = document.getElementById('atworkBreakdownAllowance');
+    if (elAllow) elAllow.textContent = '+' + formatCurrency(extraPay);
+    const elAdv = document.getElementById('atworkBreakdownAdvance');
+    if (elAdv) elAdv.textContent = '-' + formatCurrency(calc.advanceAmt);
     renderSalaryProportionBar(calc.baseSalary, extraPay, calc.advanceAmt);
 
     const padCount = getFirstDayOffsetMonday(state.activeMonth);
@@ -693,7 +711,7 @@
           subMoney = Math.round(dCalc.pay / 1000) + 'k';
         }
       } else if (info && info.status === 'off') {
-        bgClass = 'bg-rose-50 text-rose-500 border-rose-200';
+        bgClass = 'bg-rose-50 text-rose-600 border-rose-200';
         badgeText = 'Nghỉ';
       }
 
@@ -719,11 +737,13 @@
 
     renderAtWorkCalendar();
 
+    const btnPunch = document.getElementById('btnMainPunch');
+    if (!btnPunch) return;
+
     const todayLog = activeEmp
       ? state.logs.find(function (l) { return l.empId === activeEmp.id && l.date === getTodayString(); })
       : null;
 
-    const btnPunch = document.getElementById('btnMainPunch');
     const punchTitle = document.getElementById('punchTitle');
     const punchSubtitle = document.getElementById('punchSubtitle');
     const todayInEl = document.getElementById('todayInTime');
@@ -731,26 +751,26 @@
     const todayHrsEl = document.getElementById('todayWorkHours');
 
     if (!todayLog) {
-      btnPunch.className = 'w-16 h-16 rounded-2xl bg-gradient-to-b from-blue-500 to-blue-700 text-white shadow-md flex flex-col items-center justify-center shrink-0 active:scale-95 transition';
-      punchTitle.textContent = 'VÀO CA';
-      punchSubtitle.textContent = 'Check-in';
-      todayInEl.textContent = '--:--';
-      todayOutEl.textContent = '--:--';
-      todayHrsEl.textContent = '0h';
+      btnPunch.className = 'w-14 h-14 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white shadow-xs flex flex-col items-center justify-center shrink-0 active:scale-95 transition';
+      if (punchTitle) punchTitle.textContent = 'VÀO CA';
+      if (punchSubtitle) punchSubtitle.textContent = 'Check-in';
+      if (todayInEl) todayInEl.textContent = '--:--';
+      if (todayOutEl) todayOutEl.textContent = '--:--';
+      if (todayHrsEl) todayHrsEl.textContent = '0h';
     } else if (todayLog && !todayLog.outTime) {
-      btnPunch.className = 'w-16 h-16 rounded-2xl bg-gradient-to-b from-amber-500 to-orange-600 text-white shadow-md flex flex-col items-center justify-center shrink-0 active:scale-95 transition pulse-ring';
-      punchTitle.textContent = 'RA CA';
-      punchSubtitle.textContent = 'Check-out';
-      todayInEl.textContent = todayLog.inTime;
-      todayOutEl.textContent = 'Đang làm';
+      btnPunch.className = 'w-14 h-14 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white shadow-xs flex flex-col items-center justify-center shrink-0 active:scale-95 transition pulse-ring';
+      if (punchTitle) punchTitle.textContent = 'RA CA';
+      if (punchSubtitle) punchSubtitle.textContent = 'Check-out';
+      if (todayInEl) todayInEl.textContent = todayLog.inTime;
+      if (todayOutEl) todayOutEl.textContent = 'Đang làm';
       updateLiveClock();
     } else {
-      btnPunch.className = 'w-16 h-16 rounded-2xl bg-gradient-to-b from-emerald-500 to-teal-700 text-white shadow-md flex flex-col items-center justify-center shrink-0 active:scale-95 transition';
-      punchTitle.textContent = 'XONG CA';
-      punchSubtitle.textContent = 'Chấm lại';
-      todayInEl.textContent = todayLog.inTime;
-      todayOutEl.textContent = todayLog.outTime;
-      todayHrsEl.textContent = todayLog.hours + 'h';
+      btnPunch.className = 'w-14 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex flex-col items-center justify-center shrink-0 active:scale-95 transition';
+      if (punchTitle) punchTitle.textContent = 'XONG CA';
+      if (punchSubtitle) punchSubtitle.textContent = 'Chấm lại';
+      if (todayInEl) todayInEl.textContent = todayLog.inTime;
+      if (todayOutEl) todayOutEl.textContent = todayLog.outTime;
+      if (todayHrsEl) todayHrsEl.textContent = todayLog.hours + 'h';
     }
   }
 
@@ -821,13 +841,16 @@
   }
 
   function renderEmployeesTab() {
-    const query = (document.getElementById('inputSearchEmployee').value || '').trim().toLowerCase();
-    const deptFilter = document.getElementById('selectFilterDept').value;
     const container = document.getElementById('employeeGrid');
     if (!container) return;
 
+    const queryEl = document.getElementById('inputSearchEmployee');
+    const deptEl = document.getElementById('selectFilterDept');
+    const query = queryEl ? (queryEl.value || '').trim().toLowerCase() : '';
+    const deptFilter = deptEl ? deptEl.value : 'ALL';
+
     if (state.employees.length === 0) {
-      container.innerHTML = '<div class="col-span-2 bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-100">Danh sách đang trống. Hãy bấm <strong>"+ Thêm nhân viên"</strong> để thêm sinh viên làm thêm!</div>';
+      container.innerHTML = '<div class="col-span-2 bg-white rounded-2xl p-8 text-center text-xs text-slate-400 border border-slate-200/80">Danh sách đang trống. Hãy bấm <strong>"+ Thêm nhân viên"</strong> để thêm sinh viên làm thêm!</div>';
       return;
     }
 
@@ -841,7 +864,7 @@
     });
 
     if (filtered.length === 0) {
-      container.innerHTML = '<div class="col-span-2 bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-100">Không tìm thấy sinh viên phù hợp.</div>';
+      container.innerHTML = '<div class="col-span-2 bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-200/80">Không tìm thấy sinh viên phù hợp.</div>';
       return;
     }
 
@@ -849,18 +872,18 @@
       const calc = computeEmployeePayroll(emp, state.activeMonth);
       const isCurrent = (emp.id === state.activeEmployeeId);
       return (
-        '<div class="bg-white rounded-2xl p-4 shadow-sm border ' + (isCurrent ? 'border-blue-400 ring-2 ring-blue-500/15' : 'border-slate-200/80') + ' flex flex-col justify-between gap-3 transition hover:shadow-md">' +
+        '<div class="bg-white rounded-2xl p-4 shadow-xs border ' + (isCurrent ? 'border-blue-400 ring-2 ring-blue-500/15' : 'border-slate-200/80') + ' flex flex-col justify-between gap-3 transition hover:shadow-sm">' +
           '<div class="flex items-start justify-between gap-2">' +
             '<div class="flex items-center gap-2.5 min-w-0">' +
-              '<div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-sm">' +
+              '<div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">' +
                 escapeHtml(getInitials(emp.name)) +
               '</div>' +
               '<div class="min-w-0">' +
                 '<div class="flex items-center gap-1.5">' +
                   '<h3 class="text-sm font-extrabold text-slate-800 truncate">' + escapeHtml(emp.name) + '</h3>' +
-                  (isCurrent ? '<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[9px] font-bold shrink-0">Đang chọn</span>' : '') +
+                  (isCurrent ? '<span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold shrink-0">Đang chọn</span>' : '') +
                 '</div>' +
-                '<p class="text-[11px] text-slate-500 truncate">' + escapeHtml(emp.dept) + ' • ' + escapeHtml(emp.role || 'Ca 4h/8h') + (emp.phone ? ' • ' + escapeHtml(emp.phone) : '') + '</p>' +
+                '<p class="text-[11px] text-slate-500 truncate">' + escapeHtml(emp.dept) + ' • ' + escapeHtml(emp.role || 'Ca 6h') + (emp.phone ? ' • ' + escapeHtml(emp.phone) : '') + '</p>' +
               '</div>' +
             '</div>' +
             '<span class="text-[11px] font-extrabold px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 tabular-nums">' + escapeHtml(formatCurrency(emp.dailyRate)) + '/h</span>' +
@@ -870,19 +893,19 @@
               '<p class="text-[10px] text-slate-400 font-medium">Số ca (Giờ)</p>' +
               '<p class="text-xs font-extrabold text-slate-800 mt-0.5 tabular-nums">' + emp.baseDays + ' ca (' + (emp.totalWorkHours || 0) + 'h)</p>' +
             '</div>' +
-            '<div class="bg-blue-50/50 rounded-xl p-2 border border-blue-100/80">' +
-              '<p class="text-[10px] text-blue-500 font-medium">Phụ cấp</p>' +
+            '<div class="bg-slate-50 rounded-xl p-2 border border-slate-100">' +
+              '<p class="text-[10px] text-slate-400 font-medium">Phụ cấp</p>' +
               '<p class="text-xs font-extrabold text-blue-700 mt-0.5 tabular-nums">+' + escapeHtml(formatCurrency(emp.allowance)) + '</p>' +
             '</div>' +
-            '<div class="bg-emerald-50/60 rounded-xl p-2 border border-emerald-200/60">' +
-              '<p class="text-[10px] text-emerald-600 font-medium">Thực nhận</p>' +
+            '<div class="bg-emerald-50/70 rounded-xl p-2 border border-emerald-200/60">' +
+              '<p class="text-[10px] text-emerald-700 font-medium">Thực nhận</p>' +
               '<p class="text-xs font-extrabold text-emerald-700 mt-0.5 tabular-nums">' + escapeHtml(formatCurrency(calc.netPay)) + '</p>' +
             '</div>' +
           '</div>' +
           '<div class="flex flex-wrap items-center justify-between gap-1.5 pt-1">' +
             '<div class="flex items-center gap-1.5">' +
-              '<button type="button" data-action="quick-punch-emp" data-id="' + escapeHtml(emp.id) + '" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs transition">⚡ Chấm hôm nay</button>' +
-              '<button type="button" data-action="switch-checkin" data-id="' + escapeHtml(emp.id) + '" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold transition">📅 Mở lịch</button>' +
+              '<button type="button" data-action="quick-punch-emp" data-id="' + escapeHtml(emp.id) + '" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">Chấm hôm nay</button>' +
+              '<button type="button" data-action="switch-checkin" data-id="' + escapeHtml(emp.id) + '" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold transition">Mở lịch</button>' +
             '</div>' +
             '<div class="flex items-center gap-1">' +
               '<button type="button" data-action="view-payslip-emp" data-id="' + escapeHtml(emp.id) + '" class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">Phiếu</button>' +
@@ -896,57 +919,62 @@
   }
 
   function renderTimesheetTab() {
-    const statusFilter = document.getElementById('filterLogStatus').value;
     const tbody = document.getElementById('timesheetTableBody');
-    const filteredLogs = state.logs.filter(function (l) {
-      return statusFilter === 'ALL' || l.status === statusFilter;
-    });
+    if (tbody) {
+      const filterEl = document.getElementById('filterLogStatus');
+      const statusFilter = filterEl ? filterEl.value : 'ALL';
+      const filteredLogs = state.logs.filter(function (l) {
+        return statusFilter === 'ALL' || l.status === statusFilter;
+      });
 
-    if (filteredLogs.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-slate-400">Chưa có lịch sử chấm công nào.</td></tr>';
-    } else {
-      tbody.innerHTML = filteredLogs.map(function (log) {
-        const emp = getEmployeeById(log.empId);
-        const empName = emp ? emp.name : log.empId;
-        return (
-          '<tr class="hover:bg-slate-50">' +
-            '<td class="py-2 px-2 font-semibold text-slate-800">' + escapeHtml(empName) + ' <span class="block text-[10px] text-slate-400">' + escapeHtml(log.shift || '') + '</span></td>' +
-            '<td class="py-2 px-2 text-slate-600 tabular-nums">' + escapeHtml(log.date) + '</td>' +
-            '<td class="py-2 px-2 text-slate-700 font-medium tabular-nums">' + escapeHtml(log.inTime) + ' - ' + escapeHtml(log.outTime || '--:--') + '</td>' +
-            '<td class="py-2 px-2 font-semibold text-blue-600 tabular-nums">' + (log.hours ? escapeHtml(log.hours) + 'h' : '--') + '</td>' +
-            '<td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">' + escapeHtml(log.status) + '</span></td>' +
-            '<td class="py-2 px-2 text-right">' +
-              '<button type="button" data-action="delete-log" data-id="' + escapeHtml(log.id) + '" class="text-rose-500 hover:text-rose-700 font-medium">Xóa</button>' +
-            '</td>' +
-          '</tr>'
-        );
-      }).join('');
+      if (filteredLogs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-slate-400">Chưa có lịch sử chấm công nào.</td></tr>';
+      } else {
+        tbody.innerHTML = filteredLogs.map(function (log) {
+          const emp = getEmployeeById(log.empId);
+          const empName = emp ? emp.name : log.empId;
+          return (
+            '<tr class="hover:bg-slate-50">' +
+              '<td class="py-2 px-2 font-semibold text-slate-800">' + escapeHtml(empName) + ' <span class="block text-[10px] text-slate-400">' + escapeHtml(log.shift || '') + '</span></td>' +
+              '<td class="py-2 px-2 text-slate-600 tabular-nums">' + escapeHtml(log.date) + '</td>' +
+              '<td class="py-2 px-2 text-slate-700 font-medium tabular-nums">' + escapeHtml(log.inTime) + ' - ' + escapeHtml(log.outTime || '--:--') + '</td>' +
+              '<td class="py-2 px-2 font-semibold text-blue-600 tabular-nums">' + (log.hours ? escapeHtml(log.hours) + 'h' : '--') + '</td>' +
+              '<td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">' + escapeHtml(log.status) + '</span></td>' +
+              '<td class="py-2 px-2 text-right">' +
+                '<button type="button" data-action="delete-log" data-id="' + escapeHtml(log.id) + '" class="text-rose-500 hover:text-rose-700 font-medium">Xóa</button>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
     }
 
     const leaveContainer = document.getElementById('leaveRequestsContainer');
-    if (state.leaves.length === 0) {
-      leaveContainer.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-100">Chưa có đơn xin nghỉ ca hay đổi ca nào.</div>';
-    } else {
-      leaveContainer.innerHTML = state.leaves.map(function (req) {
-        const emp = getEmployeeById(req.empId);
-        const empName = emp ? emp.name : req.empId;
-        const actionButtons =
-          req.status === 'Chờ duyệt'
-            ? '<div class="flex items-center gap-2 mt-2 sm:mt-0">' +
-                '<button type="button" data-action="approve-leave" data-id="' + escapeHtml(req.id) + '" class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Duyệt đơn</button>' +
-                '<button type="button" data-action="reject-leave" data-id="' + escapeHtml(req.id) + '" class="px-3 py-1 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold">Từ chối</button>' +
-              '</div>'
-            : '';
-        return (
-          '<div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
-            '<div>' +
-              '<p class="text-xs font-bold text-slate-800">' + escapeHtml(empName) + ' • <span class="text-blue-600">' + escapeHtml(req.type) + '</span> (' + escapeHtml(req.status) + ')</p>' +
-              '<p class="text-xs text-slate-600 mt-0.5">' + escapeHtml(req.reason) + ' (Ngày: ' + escapeHtml(req.date) + ')</p>' +
-            '</div>' +
-            actionButtons +
-          '</div>'
-        );
-      }).join('');
+    if (leaveContainer) {
+      if (state.leaves.length === 0) {
+        leaveContainer.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-200/80">Chưa có đơn xin nghỉ ca hay đổi ca nào.</div>';
+      } else {
+        leaveContainer.innerHTML = state.leaves.map(function (req) {
+          const emp = getEmployeeById(req.empId);
+          const empName = emp ? emp.name : req.empId;
+          const actionButtons =
+            req.status === 'Chờ duyệt'
+              ? '<div class="flex items-center gap-2 mt-2 sm:mt-0">' +
+                  '<button type="button" data-action="approve-leave" data-id="' + escapeHtml(req.id) + '" class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Duyệt đơn</button>' +
+                  '<button type="button" data-action="reject-leave" data-id="' + escapeHtml(req.id) + '" class="px-3 py-1 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold">Từ chối</button>' +
+                '</div>'
+              : '';
+          return (
+            '<div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+              '<div>' +
+                '<p class="text-xs font-bold text-slate-800">' + escapeHtml(empName) + ' • <span class="text-blue-600">' + escapeHtml(req.type) + '</span> (' + escapeHtml(req.status) + ')</p>' +
+                '<p class="text-xs text-slate-600 mt-0.5">' + escapeHtml(req.reason) + ' (Ngày: ' + escapeHtml(req.date) + ')</p>' +
+              '</div>' +
+              actionButtons +
+            '</div>'
+          );
+        }).join('');
+      }
     }
 
     const taskContainer = document.getElementById('shiftTasksList');
@@ -970,9 +998,12 @@
   }
 
   function renderPayrollTab() {
+    syncMonthInputs();
+    const tbody = document.getElementById('payrollTableBody');
+    if (!tbody) return;
+
     let totalPayroll = 0;
     let totalHoursAll = 0;
-    const tbody = document.getElementById('payrollTableBody');
     if (state.employees.length === 0) {
       tbody.innerHTML = '<tr><td colspan="7" class="text-center py-6 text-slate-400">Chưa có sinh viên nào. Hãy thêm sinh viên và chấm công trên lịch!</td></tr>';
     } else {
@@ -996,8 +1027,10 @@
         );
       }).join('');
     }
-    document.getElementById('summaryTotalPayroll').textContent = formatCurrency(totalPayroll);
-    document.getElementById('summaryTotalOtHours').textContent = (Math.round(totalHoursAll * 100) / 100) + ' giờ';
+    const elTotalPay = document.getElementById('summaryTotalPayroll');
+    if (elTotalPay) elTotalPay.textContent = formatCurrency(totalPayroll);
+    const elTotalOt = document.getElementById('summaryTotalOtHours');
+    if (elTotalOt) elTotalOt.textContent = (Math.round(totalHoursAll * 100) / 100) + ' giờ';
     renderAttendanceChart();
   }
 
@@ -1068,28 +1101,11 @@
   function switchMainTab(tabName) {
     state.activeTab = tabName;
     saveState();
-    const views = {
-      checkin: document.getElementById('viewCheckin'),
-      employees: document.getElementById('viewEmployees'),
-      timesheet: document.getElementById('viewTimesheet'),
-      payroll: document.getElementById('viewPayroll')
-    };
-    const navBtns = {
-      checkin: document.getElementById('navBtnCheckin'),
-      employees: document.getElementById('navBtnEmployees'),
-      timesheet: document.getElementById('navBtnTimesheet'),
-      payroll: document.getElementById('navBtnPayroll')
-    };
-    Object.keys(views).forEach(function (k) {
-      if (!views[k] || !navBtns[k]) return;
-      if (k === tabName) {
-        views[k].classList.remove('hidden');
-        navBtns[k].className = 'relative flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-600 font-bold bg-blue-50/80 transition';
-      } else {
-        views[k].classList.add('hidden');
-        navBtns[k].className = 'relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition';
-      }
-    });
+    const targetUrl = PAGE_URLS[tabName];
+    if (PAGE_NAME !== tabName && targetUrl) {
+      window.location.href = targetUrl;
+      return;
+    }
     renderAll();
   }
 
@@ -1100,7 +1116,7 @@
 
     if (pills) {
       pills.innerHTML = templates.map(function (tpl) {
-        return '<span class="px-2 py-0.5 rounded-md bg-white/90 border border-indigo-200 text-indigo-800 text-[10px] font-bold">' +
+        return '<span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 text-[10px] font-bold">' +
           escapeHtml(tpl.code) + ' ' + Number(tpl.hours || 0) + 'h</span>';
       }).join('');
     }
@@ -1108,13 +1124,13 @@
     if (bar) {
       bar.innerHTML = templates.map(function (tpl, idx) {
         return (
-          '<div class="bg-white rounded-xl p-2 border border-indigo-200/80 shadow-2xs flex items-center justify-between gap-1.5">' +
+          '<div class="bg-white rounded-xl p-2 border border-slate-200 flex items-center justify-between gap-1.5">' +
             '<div class="min-w-0">' +
               '<input type="text" data-tpl-name="' + idx + '" value="' + escapeHtml(tpl.code) + '" class="w-full text-xs font-extrabold text-slate-800 bg-transparent focus:outline-none focus:underline truncate" title="Đổi tên ca" />' +
               '<span class="text-[10px] text-slate-400 block">Giờ chuẩn/ca</span>' +
             '</div>' +
             '<div class="flex items-center gap-1 shrink-0">' +
-              '<input type="number" data-tpl-hours="' + idx + '" min="0.5" max="24" step="0.5" value="' + Number(tpl.hours || 0) + '" class="w-12 px-1.5 py-1 text-xs font-extrabold text-indigo-700 bg-indigo-50/70 border border-indigo-200 rounded-lg text-center focus:outline-none" />' +
+              '<input type="number" data-tpl-hours="' + idx + '" min="0.5" max="24" step="0.5" value="' + Number(tpl.hours || 0) + '" class="w-12 px-1.5 py-1 text-xs font-extrabold text-blue-700 bg-blue-50/70 border border-blue-200 rounded-lg text-center focus:outline-none" />' +
               '<span class="text-[10px] font-bold text-slate-500">h</span>' +
               (templates.length > 2 ? '<button type="button" data-tpl-del="' + idx + '" class="text-slate-300 hover:text-rose-500 text-xs font-bold px-0.5" title="Xóa ca">✕</button>' : '') +
             '</div>' +
@@ -1149,6 +1165,7 @@
     const nameSelect = document.getElementById('dayEditorShiftNameSelect');
     const hrsInput = document.getElementById('dayEditorShiftHoursInput');
     const radios = document.querySelectorAll('input[name="dayStatusRadio"]');
+    if (!hrsInput) return;
 
     if (modalSelectedShifts.length === 0) {
       radios.forEach(function (r) { r.checked = (r.value === 'off'); });
@@ -1186,7 +1203,7 @@
       const currentHours = chosen ? chosen.hours : tpl.hours;
 
       const cardStyle = isSelected
-        ? 'bg-blue-600 text-white border-blue-700 shadow-md ring-2 ring-blue-500/30'
+        ? 'bg-blue-600 text-white border-blue-700 shadow-sm ring-2 ring-blue-500/25'
         : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200';
       const badgeStyle = isSelected
         ? 'bg-white text-blue-700'
@@ -1215,10 +1232,14 @@
   }
 
   function updateDayEditorLivePreview() {
+    const shiftNameEl = document.getElementById('dayEditorShiftNameSelect');
+    const hrsEl = document.getElementById('dayEditorShiftHoursInput');
+    if (!shiftNameEl || !hrsEl) return;
+
     const selectedRadio = document.querySelector('input[name="dayStatusRadio"]:checked');
     const status = selectedRadio ? selectedRadio.value : 'full';
-    const shiftName = document.getElementById('dayEditorShiftNameSelect').value || 'Ca A';
-    const totalHours = Number(document.getElementById('dayEditorShiftHoursInput').value || 0);
+    const shiftName = shiftNameEl.value || 'Ca A';
+    const totalHours = Number(hrsEl.value || 0);
     const calcType = document.getElementById('dayEditorCalcType').value || 'per_hour';
     const rate = clampShiftRate(document.getElementById('dayEditorShiftRateInput').value || 0);
     const allowance = Number(document.getElementById('dayEditorAllowanceInput').value || 0);
@@ -1266,6 +1287,8 @@
   }
 
   function openDayEditorModal(dayNum) {
+    const modal = document.getElementById('modalDayEditor');
+    if (!modal) return;
     if (isFutureDay(state.activeMonth, dayNum)) {
       showToast('Ngày ' + dayNum + ' ở trong tương lai (đã khóa), chưa thể chấm công!', true);
       return;
@@ -1343,19 +1366,21 @@
     renderModalMultiShiftCards();
     updateDayEditorLivePreview();
 
-    const modal = document.getElementById('modalDayEditor');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
   }
 
   function openPayslipModal(empId) {
+    const modal = document.getElementById('modalPayslip');
+    const content = document.getElementById('payslipContent');
+    if (!modal || !content) return;
+
     const emp = getEmployeeById(empId);
     if (!emp) {
       showToast('Chưa có dữ liệu sinh viên!', true);
       return;
     }
     const calc = computeEmployeePayroll(emp, state.activeMonth);
-    const content = document.getElementById('payslipContent');
     const mTitle = formatMonthTitle(state.activeMonth);
     currentPayslipText =
       'PHIẾU LƯƠNG LÀM THÊM (' + mTitle + ') - ' + emp.name + '\n' +
@@ -1379,7 +1404,6 @@
         '<div class="flex justify-between pt-2 border-t border-slate-200 text-sm font-extrabold text-slate-900"><span>Thực nhận:</span><span class="text-emerald-700 tabular-nums">' + escapeHtml(formatCurrency(calc.netPay)) + '</span></div>' +
       '</div>';
 
-    const modal = document.getElementById('modalPayslip');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
   }
@@ -1508,23 +1532,23 @@
     renderMainShiftTemplateBar();
     renderRoleModeUI();
     renderEmployeeSelectors();
-    renderCheckinTab();
-    renderEmployeesTab();
-    renderTimesheetTab();
-    if (state.activeTab === 'payroll') {
-      renderPayrollTab();
-    }
+    if (PAGE_NAME === 'checkin') renderCheckinTab();
+    if (PAGE_NAME === 'employees') renderEmployeesTab();
+    if (PAGE_NAME === 'timesheet') renderTimesheetTab();
+    if (PAGE_NAME === 'payroll') renderPayrollTab();
     mountAllAdsenseZones(ensureAdConfig());
   }
 
   function openAddStudentModal() {
     const modalEmp = document.getElementById('modalEmployee');
+    if (!modalEmp) return;
     document.getElementById('modalEmployeeTitle').textContent = 'Thêm sinh viên làm thêm';
     document.getElementById('empEditId').value = '';
     document.getElementById('empNameInput').value = '';
     document.getElementById('empRoleInput').value = 'Ca sáng ' + (state.defaultShiftHours || 6) + ' tiếng';
     document.getElementById('empPhoneInput').value = '';
-    document.getElementById('empRateInput').value = Number(document.getElementById('quickShiftRateInput').value || 0);
+    const quickRateEl = document.getElementById('quickShiftRateInput');
+    document.getElementById('empRateInput').value = quickRateEl ? Number(quickRateEl.value || 0) : 0;
     document.getElementById('empBaseDaysInput').value = 0;
     document.getElementById('empAllowanceInput').value = 0;
     modalEmp.classList.remove('hidden');
@@ -1550,6 +1574,7 @@
     const btnExec = document.getElementById('btnExecuteConfirmDelete');
     const btnIcon = document.getElementById('confirmDeleteBtnIcon');
     const btnLabel = document.getElementById('confirmDeleteBtnLabel');
+    if (!box) return;
 
     if (confirmDeleteStep === 1) {
       box.className = 'bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border-2 border-amber-300 space-y-3.5 my-auto transition-all';
@@ -1592,7 +1617,10 @@
 
   function openConfirmDeleteModal(opts) {
     const modal = document.getElementById('modalConfirmDelete');
-    if (!modal) return;
+    if (!modal) {
+      if (opts && typeof opts.onConfirm === 'function') opts.onConfirm();
+      return;
+    }
     pendingDeleteOpts = opts || {};
     pendingDeleteCallback = typeof opts.onConfirm === 'function' ? opts.onConfirm : null;
     confirmDeleteStep = 1;
@@ -1611,50 +1639,75 @@
     modal.classList.remove('flex');
   }
 
-  function openLegalModal(tabKey) {
-    const modal = document.getElementById('modalLegalPolicy');
-    if (!modal) return;
-    const tPriv = document.getElementById('tabLegalPrivacy');
-    const tTerm = document.getElementById('tabLegalTerms');
-    const tCont = document.getElementById('tabLegalContact');
-    const cPriv = document.getElementById('legalContentPrivacy');
-    const cTerm = document.getElementById('legalContentTerms');
-    const cCont = document.getElementById('legalContentContact');
-    const title = document.getElementById('legalModalTitle');
+  function loadMiniWeatherWidget() {
+    const banner = document.getElementById('miniWeatherBanner');
+    if (!banner) return;
 
-    cPriv.classList.add('hidden');
-    cTerm.classList.add('hidden');
-    cCont.classList.add('hidden');
-    tPriv.className = 'px-3 py-1.5 rounded-xl font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
-    tTerm.className = 'px-3 py-1.5 rounded-xl font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
-    tCont.className = 'px-3 py-1.5 rounded-xl font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+    function renderMini(data, cityName) {
+      if (!data || !data.current) return;
+      const temp = Math.round(data.current.temperature_2m);
+      const code = Number(data.current.weather_code || 0);
+      const rainProb = (data.daily && data.daily.precipitation_probability_max && data.daily.precipitation_probability_max[0]) || 0;
+      let icon = '☀️';
+      let tip = 'Thời tiết thuận lợi đi làm';
+      if (code >= 95) { icon = '⛈️'; tip = 'Có dông, cẩn thận khi di chuyển'; }
+      else if (code >= 51) { icon = '🌧️'; tip = 'Có mưa (' + rainProb + '%), nhớ mang áo mưa'; }
+      else if (code >= 45) { icon = '🌫️'; tip = 'Có sương mù nhẹ'; }
+      else if (code >= 2) { icon = '⛅'; tip = 'Trời có mây, mát mẻ'; }
+      else if (temp >= 34) { icon = '🔥'; tip = 'Trời nắng nóng, mang thêm nước'; }
 
-    if (tabKey === 'terms') {
-      cTerm.classList.remove('hidden');
-      tTerm.className = 'px-3 py-1.5 rounded-xl font-bold bg-blue-600 text-white';
-      title.textContent = '📜 Điều Khoản Sử Dụng (Terms of Service)';
-    } else if (tabKey === 'contact') {
-      cCont.classList.remove('hidden');
-      tCont.className = 'px-3 py-1.5 rounded-xl font-bold bg-blue-600 text-white';
-      title.textContent = '✉️ Giới Thiệu & Thông Tin Liên Hệ';
-    } else {
-      cPriv.classList.remove('hidden');
-      tPriv.className = 'px-3 py-1.5 rounded-xl font-bold bg-blue-600 text-white';
-      title.textContent = '🔒 Chính Sách Bảo Mật & Quyền Riêng Tư';
+      const iconEl = document.getElementById('miniWeatherIcon');
+      const tempEl = document.getElementById('miniWeatherTemp');
+      const tipEl = document.getElementById('miniWeatherTip');
+      if (iconEl) iconEl.textContent = icon;
+      if (tempEl) tempEl.textContent = (cityName || 'TP.HCM') + ': ' + temp + '°C';
+      if (tipEl) tipEl.textContent = tip;
     }
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-  }
 
-  function closeLegalModal() {
-    const modal = document.getElementById('modalLegalPolicy');
-    if (!modal) return;
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
+    try {
+      const cachedRaw = localStorage.getItem('chamcong_weather_cache_v1');
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && cached.data && cached.ts && (Date.now() - cached.ts < 30 * 60 * 1000)) {
+          renderMini(cached.data, cached.cityName);
+          return;
+        }
+      }
+    } catch (e) {}
+
+    let lat = 10.8231;
+    let lon = 106.6297;
+    let cityName = 'TP.HCM';
+    try {
+      const savedLoc = JSON.parse(localStorage.getItem('chamcong_weather_city_v1') || 'null');
+      if (savedLoc && savedLoc.lat && savedLoc.lon) {
+        lat = savedLoc.lat;
+        lon = savedLoc.lon;
+        cityName = savedLoc.name || cityName;
+      }
+    } catch (e) {}
+
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+      '&current=temperature_2m,weather_code&daily=precipitation_probability_max&timezone=Asia%2FHo_Chi_Minh&forecast_days=1';
+    fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+      renderMini(data, cityName);
+      try {
+        localStorage.setItem('chamcong_weather_cache_v1', JSON.stringify({ ts: Date.now(), cityName: cityName, data: data }));
+      } catch (e) {}
+    }).catch(function () {});
   }
 
   function initEvents() {
-    // Set dynamic today defaults on date inputs
+    // Handle ?emp=<id> query param on index.html
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qEmp = params.get('emp');
+      if (qEmp && state.employees.some(function (e) { return e.id === qEmp; })) {
+        state.activeEmployeeId = qEmp;
+        saveState();
+      }
+    } catch (e) {}
+
     const todayStr = getTodayString();
     const leaveDateEl = document.getElementById('leaveDateInput');
     if (leaveDateEl) leaveDateEl.value = todayStr;
@@ -1669,9 +1722,7 @@
       btnToggleSetup.addEventListener('click', function () {
         isSetupDrawerOpen = !isSetupDrawerOpen;
         setupDrawer.classList.toggle('hidden', !isSetupDrawerOpen);
-        if (setupChevron) {
-          setupChevron.style.transform = isSetupDrawerOpen ? 'rotate(180deg)' : 'rotate(0deg)';
-        }
+        if (setupChevron) setupChevron.style.transform = isSetupDrawerOpen ? 'rotate(180deg)' : 'rotate(0deg)';
       });
     }
 
@@ -1683,16 +1734,15 @@
       btnToggleShift.addEventListener('click', function () {
         isShiftConfigOpen = !isShiftConfigOpen;
         shiftBody.classList.toggle('hidden', !isShiftConfigOpen);
-        if (shiftChevron) {
-          shiftChevron.style.transform = isShiftConfigOpen ? 'rotate(180deg)' : 'rotate(0deg)';
-        }
+        if (shiftChevron) shiftChevron.style.transform = isShiftConfigOpen ? 'rotate(180deg)' : 'rotate(0deg)';
       });
     }
 
     // Close modals on Escape key or backdrop click
+    const modalIds = ['modalDayEditor', 'modalEmployee', 'modalLeave', 'modalManualLog', 'modalPayslip', 'modalAdMonetize', 'modalConfirmDelete', 'modalInterstitialAd'];
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      ['modalDayEditor', 'modalEmployee', 'modalLeave', 'modalManualLog', 'modalPayslip', 'modalAdMonetize', 'modalConfirmDelete', 'modalLegalPolicy', 'modalInterstitialAd'].forEach(function (id) {
+      modalIds.forEach(function (id) {
         const m = document.getElementById(id);
         if (m && !m.classList.contains('hidden')) {
           m.classList.add('hidden');
@@ -1701,7 +1751,7 @@
       });
     });
 
-    ['modalDayEditor', 'modalEmployee', 'modalLeave', 'modalManualLog', 'modalPayslip', 'modalAdMonetize', 'modalConfirmDelete', 'modalLegalPolicy', 'modalInterstitialAd'].forEach(function (id) {
+    modalIds.forEach(function (id) {
       const m = document.getElementById(id);
       if (!m) return;
       m.addEventListener('click', function (e) {
@@ -1712,49 +1762,47 @@
       });
     });
 
-    // Legal modals (safely guarded when footer links navigate directly to standalone HTML pages)
-    const btnPriv = document.getElementById('btnOpenPrivacyPolicy');
-    if (btnPriv) btnPriv.addEventListener('click', function () { openLegalModal('privacy'); });
-    const btnTerms = document.getElementById('btnOpenTermsOfService');
-    if (btnTerms) btnTerms.addEventListener('click', function () { openLegalModal('terms'); });
-    const btnContact = document.getElementById('btnOpenAboutContact');
-    if (btnContact) btnContact.addEventListener('click', function () { openLegalModal('contact'); });
-    document.getElementById('tabLegalPrivacy').addEventListener('click', function () { openLegalModal('privacy'); });
-    document.getElementById('tabLegalTerms').addEventListener('click', function () { openLegalModal('terms'); });
-    document.getElementById('tabLegalContact').addEventListener('click', function () { openLegalModal('contact'); });
-    document.getElementById('btnCloseLegalModal').addEventListener('click', closeLegalModal);
-    document.getElementById('btnOkLegalModal').addEventListener('click', closeLegalModal);
-
     // 2-step delete confirmation
-    document.getElementById('btnCloseConfirmDelete').addEventListener('click', closeConfirmDeleteModal);
-    document.getElementById('btnCancelConfirmDelete').addEventListener('click', closeConfirmDeleteModal);
-    document.getElementById('btnExecuteConfirmDelete').addEventListener('click', function () {
-      if (confirmDeleteStep === 1) {
-        confirmDeleteStep = 2;
-        renderConfirmDeleteStepUI();
-        showToast('Đã xác nhận lần 1/2! Vui lòng xác nhận lần 2 để hoàn tất.', true);
-      } else {
-        const cb = pendingDeleteCallback;
-        closeConfirmDeleteModal();
-        if (typeof cb === 'function') cb();
-      }
-    });
+    const btnCloseDel = document.getElementById('btnCloseConfirmDelete');
+    if (btnCloseDel) btnCloseDel.addEventListener('click', closeConfirmDeleteModal);
+    const btnCancelDel = document.getElementById('btnCancelConfirmDelete');
+    if (btnCancelDel) btnCancelDel.addEventListener('click', closeConfirmDeleteModal);
+    const btnExecDel = document.getElementById('btnExecuteConfirmDelete');
+    if (btnExecDel) {
+      btnExecDel.addEventListener('click', function () {
+        if (confirmDeleteStep === 1) {
+          confirmDeleteStep = 2;
+          renderConfirmDeleteStepUI();
+          showToast('Đã xác nhận lần 1/2! Vui lòng xác nhận lần 2 để hoàn tất.', true);
+        } else {
+          const cb = pendingDeleteCallback;
+          closeConfirmDeleteModal();
+          if (typeof cb === 'function') cb();
+        }
+      });
+    }
 
     // Role switcher
-    document.getElementById('btnRoleEmployee').addEventListener('click', function () {
-      state.role = 'employee';
-      saveState();
-      renderRoleModeUI();
-      showToast('Đã chuyển sang Chế độ Cá nhân Sinh viên');
-    });
-    document.getElementById('btnRoleManager').addEventListener('click', function () {
-      state.role = 'manager';
-      saveState();
-      renderRoleModeUI();
-      showToast('Đã bật Trung tâm Quản lý Ca & Nhân sự');
-    });
+    const btnRoleEmp = document.getElementById('btnRoleEmployee');
+    if (btnRoleEmp) {
+      btnRoleEmp.addEventListener('click', function () {
+        state.role = 'employee';
+        saveState();
+        renderRoleModeUI();
+        showToast('Đã chuyển sang Chế độ Cá nhân Sinh viên');
+      });
+    }
+    const btnRoleMgr = document.getElementById('btnRoleManager');
+    if (btnRoleMgr) {
+      btnRoleMgr.addEventListener('click', function () {
+        state.role = 'manager';
+        saveState();
+        renderRoleModeUI();
+        showToast('Đã bật Trung tâm Quản lý Ca & Nhân sự');
+      });
+    }
 
-    // Secret 5-tap trigger on app logo for owner ad configuration
+    // Secret 5-tap trigger on app logo
     let logoTapCount = 0;
     let logoTapTimer = null;
     const logoTrigger = document.getElementById('appLogoSecretTrigger');
@@ -1764,29 +1812,27 @@
         clearTimeout(logoTapTimer);
         if (logoTapCount >= 5) {
           logoTapCount = 0;
-          document.getElementById('btnOpenAdMonetize').click();
+          const btnAd = document.getElementById('btnOpenAdMonetize');
+          if (btnAd) btnAd.click();
         } else {
           logoTapTimer = setTimeout(function () { logoTapCount = 0; }, 1500);
         }
       });
     }
 
-    // Manager quick buttons
+    // Manager quick buttons (cross-page aware)
     const btnMgrGoEmp = document.getElementById('btnMgrGoEmployees');
-    if (btnMgrGoEmp) btnMgrGoEmp.addEventListener('click', function () { switchMainTab('employees'); });
+    if (btnMgrGoEmp) btnMgrGoEmp.addEventListener('click', function () { window.location.href = './nhan-vien.html'; });
     const btnMgrAddEmp = document.getElementById('btnMgrAddEmp');
     if (btnMgrAddEmp) btnMgrAddEmp.addEventListener('click', openAddStudentModal);
     const btnMgrApproveLeave = document.getElementById('btnMgrApproveLeave');
-    if (btnMgrApproveLeave) {
-      btnMgrApproveLeave.addEventListener('click', function () {
-        switchMainTab('timesheet');
-        document.getElementById('btnSubTabLeaves').click();
-      });
-    }
+    if (btnMgrApproveLeave) btnMgrApproveLeave.addEventListener('click', function () { window.location.href = './bang-cong.html#leaves'; });
     const btnMgrExportPayroll = document.getElementById('btnMgrExportPayroll');
     if (btnMgrExportPayroll) {
       btnMgrExportPayroll.addEventListener('click', function () {
-        document.getElementById('btnExportPayrollCsv').click();
+        const expBtn = document.getElementById('btnExportPayrollCsv');
+        if (expBtn) expBtn.click();
+        else window.location.href = './tinh-luong.html';
       });
     }
     const btnMgrBatchPunch = document.getElementById('btnMgrBatchPunch');
@@ -1825,20 +1871,26 @@
       });
     }
 
-    // Extended utility buttons
+    // Extended utility buttons (cross-page aware)
     const btnExtManual = document.getElementById('btnExtManualLog');
-    if (btnExtManual) btnExtManual.addEventListener('click', function () { document.getElementById('btnOpenManualLog').click(); });
-    const btnExtOt = document.getElementById('btnExtOvertime');
-    if (btnExtOt) btnExtOt.addEventListener('click', function () { document.getElementById('btnQuickOvertime').click(); });
-    const btnExtTasks = document.getElementById('btnExtShiftTasks');
-    if (btnExtTasks) {
-      btnExtTasks.addEventListener('click', function () {
-        switchMainTab('timesheet');
-        document.getElementById('btnSubTabTasks').click();
+    if (btnExtManual) {
+      btnExtManual.addEventListener('click', function () {
+        const mBtn = document.getElementById('btnOpenManualLog');
+        if (mBtn) mBtn.click();
+        else window.location.href = './bang-cong.html';
       });
     }
+    const btnExtOt = document.getElementById('btnExtOvertime');
+    if (btnExtOt) {
+      btnExtOt.addEventListener('click', function () {
+        const otBtn = document.getElementById('btnQuickOvertime');
+        if (otBtn) otBtn.click();
+      });
+    }
+    const btnExtTasks = document.getElementById('btnExtShiftTasks');
+    if (btnExtTasks) btnExtTasks.addEventListener('click', function () { window.location.href = './bang-cong.html#tasks'; });
     const btnExtPayroll = document.getElementById('btnExtPayrollView');
-    if (btnExtPayroll) btnExtPayroll.addEventListener('click', function () { switchMainTab('payroll'); });
+    if (btnExtPayroll) btnExtPayroll.addEventListener('click', function () { window.location.href = './tinh-luong.html'; });
 
     // Ad thumbnail strip click
     const adThumbsEl = document.getElementById('adProductThumbs');
@@ -1846,35 +1898,39 @@
       adThumbsEl.addEventListener('click', function (e) {
         const btn = e.target.closest('button[data-ad-thumb]');
         if (!btn) return;
-        const idx = Number(btn.getAttribute('data-ad-thumb') || 0);
-        renderAdCardByIndex(idx);
+        renderAdCardByIndex(Number(btn.getAttribute('data-ad-thumb') || 0));
       });
     }
 
     // Reset all data
-    document.getElementById('btnResetDemo').addEventListener('click', function () {
-      const empCount = (state.employees || []).length;
-      const arcCount = (state.savedMonths || []).length;
-      const logCount = (state.logs || []).length;
-      openConfirmDeleteModal({
-        title: 'Xóa sạch toàn bộ dữ liệu?',
-        subtitle: 'Cảnh báo nguy hiểm • Không thể khôi phục',
-        message: 'Bạn có chắc chắn muốn xóa toàn bộ danh sách sinh viên, lịch chấm công các tháng và bảng tính lương hiện tại không?',
-        stats: 'Đang lưu trữ: ' + empCount + ' sinh viên • ' + arcCount + ' tháng đã lưu • ' + logCount + ' nhật ký ca.',
-        confirmText: 'Xóa toàn bộ',
-        onConfirm: function () {
-          state = JSON.parse(JSON.stringify(defaultState));
-          state.activeMonth = getCurrentYearMonth();
-          saveState();
-          renderAll();
-          showToast('Đã xóa sạch toàn bộ dữ liệu!');
-        }
+    const btnReset = document.getElementById('btnResetDemo');
+    if (btnReset) {
+      btnReset.addEventListener('click', function () {
+        const empCount = (state.employees || []).length;
+        const arcCount = (state.savedMonths || []).length;
+        const logCount = (state.logs || []).length;
+        openConfirmDeleteModal({
+          title: 'Xóa sạch toàn bộ dữ liệu?',
+          subtitle: 'Cảnh báo nguy hiểm • Không thể khôi phục',
+          message: 'Bạn có chắc chắn muốn xóa toàn bộ danh sách sinh viên, lịch chấm công các tháng và bảng tính lương hiện tại không?',
+          stats: 'Đang lưu trữ: ' + empCount + ' sinh viên • ' + arcCount + ' tháng đã lưu • ' + logCount + ' nhật ký ca.',
+          confirmText: 'Xóa toàn bộ',
+          onConfirm: function () {
+            state = JSON.parse(JSON.stringify(defaultState));
+            state.activeMonth = getCurrentYearMonth();
+            saveState();
+            renderAll();
+            showToast('Đã xóa sạch toàn bộ dữ liệu!');
+          }
+        });
       });
-    });
+    }
 
     // Month Navigation, "Hôm nay" Jump & Archive
-    document.getElementById('btnPrevMonth').addEventListener('click', function () { changeMonthByOffset(-1); });
-    document.getElementById('btnNextMonth').addEventListener('click', function () { changeMonthByOffset(1); });
+    const btnPrevM = document.getElementById('btnPrevMonth');
+    if (btnPrevM) btnPrevM.addEventListener('click', function () { changeMonthByOffset(-1); });
+    const btnNextM = document.getElementById('btnNextMonth');
+    if (btnNextM) btnNextM.addEventListener('click', function () { changeMonthByOffset(1); });
     const btnJumpCur = document.getElementById('btnJumpCurrentMonth');
     if (btnJumpCur) {
       btnJumpCur.addEventListener('click', function () {
@@ -1884,45 +1940,52 @@
         showToast('Đã quay về ' + formatMonthTitle(state.activeMonth));
       });
     }
-    document.getElementById('inputActiveMonth').addEventListener('change', function (e) {
-      if (e.target.value) {
-        state.activeMonth = e.target.value;
-        saveState();
-        renderAll();
-        showToast('Đã chuyển sang ' + formatMonthTitle(state.activeMonth));
-      }
-    });
-    document.getElementById('btnArchiveCurrentMonth').addEventListener('click', archiveCurrentMonthSnapshot);
+    const inpActiveMonth = document.getElementById('inputActiveMonth');
+    if (inpActiveMonth) {
+      inpActiveMonth.addEventListener('change', function (e) {
+        if (e.target.value) {
+          state.activeMonth = e.target.value;
+          saveState();
+          renderAll();
+          showToast('Đã chuyển sang ' + formatMonthTitle(state.activeMonth));
+        }
+      });
+    }
+    const btnArchive = document.getElementById('btnArchiveCurrentMonth');
+    if (btnArchive) btnArchive.addEventListener('click', archiveCurrentMonthSnapshot);
 
-    document.getElementById('savedMonthsList').addEventListener('click', function (e) {
-      const openBtn = e.target.closest('button[data-archive-open]');
-      if (openBtn) {
-        state.activeMonth = openBtn.getAttribute('data-archive-open');
-        saveState();
-        renderAll();
-        showToast('Đã mở lại bảng công ' + formatMonthTitle(state.activeMonth));
-        return;
-      }
-      const delBtn = e.target.closest('button[data-archive-delete]');
-      if (delBtn) {
-        const id = delBtn.getAttribute('data-archive-delete');
-        const targetArc = (state.savedMonths || []).find(function (a) { return a.id === id; });
-        const arcTitle = targetArc ? targetArc.monthTitle : 'tháng này';
-        openConfirmDeleteModal({
-          title: 'Xóa bản lưu ' + arcTitle + '?',
-          subtitle: 'Xác nhận xóa lịch sử lưu chốt tháng',
-          message: 'Bạn có chắc chắn muốn xóa bản lưu bảng chấm công ' + arcTitle + ' khỏi danh sách lịch sử không?',
-          stats: targetArc ? ('Tổng công: ' + targetArc.totalShifts + ' ca (' + targetArc.totalHours + 'h) • Thực lĩnh: ' + formatCurrency(targetArc.totalPay)) : 'Thao tác này không thể hoàn tác.',
-          confirmText: 'Xóa bản lưu',
-          onConfirm: function () {
-            state.savedMonths = (state.savedMonths || []).filter(function (a) { return a.id !== id; });
-            saveState();
-            renderSavedMonthsArchive();
-            showToast('Đã xóa bản lưu ' + arcTitle);
-          }
-        });
-      }
-    });
+    const savedListEl = document.getElementById('savedMonthsList');
+    if (savedListEl) {
+      savedListEl.addEventListener('click', function (e) {
+        const openBtn = e.target.closest('button[data-archive-open]');
+        if (openBtn) {
+          state.activeMonth = openBtn.getAttribute('data-archive-open');
+          saveState();
+          renderAll();
+          showToast('Đã mở lại bảng công ' + formatMonthTitle(state.activeMonth));
+          return;
+        }
+        const delBtn = e.target.closest('button[data-archive-delete]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-archive-delete');
+          const targetArc = (state.savedMonths || []).find(function (a) { return a.id === id; });
+          const arcTitle = targetArc ? targetArc.monthTitle : 'tháng này';
+          openConfirmDeleteModal({
+            title: 'Xóa bản lưu ' + arcTitle + '?',
+            subtitle: 'Xác nhận xóa lịch sử lưu chốt tháng',
+            message: 'Bạn có chắc chắn muốn xóa bản lưu bảng chấm công ' + arcTitle + ' khỏi danh sách lịch sử không?',
+            stats: targetArc ? ('Tổng công: ' + targetArc.totalShifts + ' ca (' + targetArc.totalHours + 'h) • Thực lĩnh: ' + formatCurrency(targetArc.totalPay)) : 'Thao tác này không thể hoàn tác.',
+            confirmText: 'Xóa bản lưu',
+            onConfirm: function () {
+              state.savedMonths = (state.savedMonths || []).filter(function (a) { return a.id !== id; });
+              saveState();
+              renderSavedMonthsArchive();
+              showToast('Đã xóa bản lưu ' + arcTitle);
+            }
+          });
+        }
+      });
+    }
 
     // JSON Backup & Restore
     const btnExportJson = document.getElementById('btnExportJsonBackup');
@@ -1975,48 +2038,52 @@
     }
 
     // Default Shift Hours Selector
-    document.getElementById('selectDefaultShiftHours').addEventListener('change', function (e) {
-      state.defaultShiftHours = Number(e.target.value || 6);
-      saveState();
-      showToast('Đã đặt mặc định ' + state.defaultShiftHours + ' tiếng/ca');
-    });
-
-    // Quick Shift Rate (0 - 100.000đ)
-    document.getElementById('btnSaveQuickRate').addEventListener('click', function () {
-      const rawVal = Number(document.getElementById('quickShiftRateInput').value || 0);
-      if (rawVal < 0 || rawVal > 100000) {
-        showToast('Vui lòng nhập mức lương/giờ từ 0 đến 100.000 ₫!', true);
-        return;
-      }
-      const rate = clampShiftRate(rawVal);
-      const activeEmp = getEmployeeById(state.activeEmployeeId);
-      if (!activeEmp) {
-        highlightActiveRatePreset(rate);
-        showToast('Đã đặt mức lương ' + formatCurrency(rate) + '/giờ. Hãy bấm + Thêm SV để tạo sinh viên!');
-        return;
-      }
-      activeEmp.dailyRate = rate;
-      const cal = getEmpCalendarForMonth(activeEmp, state.activeMonth);
-      Object.keys(cal).forEach(function (d) {
-        cal[d].shiftRate = rate;
+    const selDefHrs = document.getElementById('selectDefaultShiftHours');
+    if (selDefHrs) {
+      selDefHrs.addEventListener('change', function (e) {
+        state.defaultShiftHours = Number(e.target.value || 6);
+        saveState();
+        renderEmployeeSelectors();
+        showToast('Đã đặt mặc định ' + state.defaultShiftHours + ' tiếng/ca');
       });
-      syncEmployeeStatsFromCalendar(activeEmp, state.activeMonth);
-      saveState();
-      renderAll();
-      showToast('Đã áp dụng mức lương ' + formatCurrency(rate) + '/giờ');
-    });
+    }
+
+    // Quick Shift Rate
+    const btnSaveRate = document.getElementById('btnSaveQuickRate');
+    if (btnSaveRate) {
+      btnSaveRate.addEventListener('click', function () {
+        const rawVal = Number(document.getElementById('quickShiftRateInput').value || 0);
+        if (rawVal < 0 || rawVal > 100000) {
+          showToast('Vui lòng nhập mức lương/giờ từ 0 đến 100.000 ₫!', true);
+          return;
+        }
+        const rate = clampShiftRate(rawVal);
+        const activeEmp = getEmployeeById(state.activeEmployeeId);
+        if (!activeEmp) {
+          highlightActiveRatePreset(rate);
+          showToast('Đã đặt mức lương ' + formatCurrency(rate) + '/giờ. Hãy bấm + Thêm SV để tạo sinh viên!');
+          return;
+        }
+        activeEmp.dailyRate = rate;
+        const cal = getEmpCalendarForMonth(activeEmp, state.activeMonth);
+        Object.keys(cal).forEach(function (d) { cal[d].shiftRate = rate; });
+        syncEmployeeStatsFromCalendar(activeEmp, state.activeMonth);
+        saveState();
+        renderAll();
+        showToast('Đã áp dụng mức lương ' + formatCurrency(rate) + '/giờ');
+      });
+    }
 
     document.querySelectorAll('button[data-rate-preset]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const val = clampShiftRate(btn.getAttribute('data-rate-preset'));
-        document.getElementById('quickShiftRateInput').value = val;
+        const quickInp = document.getElementById('quickShiftRateInput');
+        if (quickInp) quickInp.value = val;
         const activeEmp = getEmployeeById(state.activeEmployeeId);
         if (activeEmp) {
           activeEmp.dailyRate = val;
           const cal = getEmpCalendarForMonth(activeEmp, state.activeMonth);
-          Object.keys(cal).forEach(function (d) {
-            cal[d].shiftRate = val;
-          });
+          Object.keys(cal).forEach(function (d) { cal[d].shiftRate = val; });
           syncEmployeeStatsFromCalendar(activeEmp, state.activeMonth);
           saveState();
           renderAll();
@@ -2154,7 +2221,6 @@
       });
     }
 
-    // Quick Combination Preset Buttons
     document.querySelectorAll('button[data-combo-preset]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const preset = btn.getAttribute('data-combo-preset');
@@ -2190,20 +2256,21 @@
           const halfHrs = Math.round((Number(baseShift.hours || 6) / 2) * 10) / 10;
           modalSelectedShifts = [{ id: baseShift.id, code: baseShift.code, hours: halfHrs }];
           radios.forEach(function (r) { r.checked = (r.value === 'half'); });
-          document.getElementById('dayEditorShiftHoursInput').value = halfHrs;
+          const hrsInp = document.getElementById('dayEditorShiftHoursInput');
+          if (hrsInp) hrsInp.value = halfHrs;
           renderModalMultiShiftCards();
           updateDayEditorLivePreview();
         } else if (preset === 'OFF') {
           modalSelectedShifts = [];
           radios.forEach(function (r) { r.checked = (r.value === 'off'); });
-          document.getElementById('dayEditorShiftHoursInput').value = 0;
+          const hrsInp = document.getElementById('dayEditorShiftHoursInput');
+          if (hrsInp) hrsInp.value = 0;
           renderModalMultiShiftCards();
           updateDayEditorLivePreview();
         }
       });
     });
 
-    // Stepper -0.5h / +0.5h
     const btnMinus = document.getElementById('btnStepHoursMinus');
     const btnPlus = document.getElementById('btnStepHoursPlus');
     if (btnMinus) {
@@ -2240,9 +2307,7 @@
         el.addEventListener('input', function () {
           if (id === 'dayEditorShiftHoursInput') {
             const v = Number(el.value || 0);
-            if (v > 0 && modalSelectedShifts.length === 1) {
-              modalSelectedShifts[0].hours = v;
-            }
+            if (v > 0 && modalSelectedShifts.length === 1) modalSelectedShifts[0].hours = v;
           }
           updateDayEditorLivePreview();
         });
@@ -2253,7 +2318,8 @@
     document.querySelectorAll('button[data-hour-preset]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const hrs = Number(btn.getAttribute('data-hour-preset') || 6);
-        document.getElementById('dayEditorShiftHoursInput').value = hrs;
+        const inp = document.getElementById('dayEditorShiftHoursInput');
+        if (inp) inp.value = hrs;
         const radios = document.querySelectorAll('input[name="dayStatusRadio"]');
         if (hrs === 11) {
           const templates = ensureShiftTemplates();
@@ -2279,121 +2345,113 @@
       });
     });
 
-    document.getElementById('btnQuickAddStudent').addEventListener('click', openAddStudentModal);
-    document.getElementById('btnBannerAddStudent').addEventListener('click', openAddStudentModal);
+    const btnQuickAdd = document.getElementById('btnQuickAddStudent');
+    if (btnQuickAdd) btnQuickAdd.addEventListener('click', openAddStudentModal);
+    const btnBannerAdd = document.getElementById('btnBannerAddStudent');
+    if (btnBannerAdd) btnBannerAdd.addEventListener('click', openAddStudentModal);
 
     // Calendar cell click
-    document.getElementById('atworkCalendarGrid').addEventListener('click', function (e) {
-      const cell = e.target.closest('button[data-cal-day]');
-      if (!cell) return;
-      const dayNum = Number(cell.getAttribute('data-cal-day'));
-      openDayEditorModal(dayNum);
-    });
+    const calGrid = document.getElementById('atworkCalendarGrid');
+    if (calGrid) {
+      calGrid.addEventListener('click', function (e) {
+        const cell = e.target.closest('button[data-cal-day]');
+        if (!cell) return;
+        openDayEditorModal(Number(cell.getAttribute('data-cal-day')));
+      });
+    }
 
     // Day Editor Modal
     const modalDay = document.getElementById('modalDayEditor');
     function closeDayModal() {
+      if (!modalDay) return;
       modalDay.classList.add('hidden');
       modalDay.classList.remove('flex');
     }
-    document.getElementById('btnCloseDayEditor').addEventListener('click', closeDayModal);
-    document.getElementById('btnCancelDayEditor').addEventListener('click', closeDayModal);
+    const btnCloseDay = document.getElementById('btnCloseDayEditor');
+    if (btnCloseDay) btnCloseDay.addEventListener('click', closeDayModal);
+    const btnCancelDay = document.getElementById('btnCancelDayEditor');
+    if (btnCancelDay) btnCancelDay.addEventListener('click', closeDayModal);
 
-    document.getElementById('formDayEditor').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const dayNum = Number(document.getElementById('dayEditorDayNum').value || getEditableDefaultDayForMonth(state.activeMonth));
-      const selectedRadio = document.querySelector('input[name="dayStatusRadio"]:checked');
-      let status = selectedRadio ? selectedRadio.value : 'full';
-      const shiftName = document.getElementById('dayEditorShiftNameSelect').value || 'Ca A';
-      const totalHours = Number(document.getElementById('dayEditorShiftHoursInput').value || 0);
-      const calcType = document.getElementById('dayEditorCalcType').value || 'per_hour';
-      const rawShiftRate = Number(document.getElementById('dayEditorShiftRateInput').value || 0);
+    const formDay = document.getElementById('formDayEditor');
+    if (formDay) {
+      formDay.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const dayNum = Number(document.getElementById('dayEditorDayNum').value || getEditableDefaultDayForMonth(state.activeMonth));
+        const selectedRadio = document.querySelector('input[name="dayStatusRadio"]:checked');
+        let status = selectedRadio ? selectedRadio.value : 'full';
+        const shiftName = document.getElementById('dayEditorShiftNameSelect').value || 'Ca A';
+        const totalHours = Number(document.getElementById('dayEditorShiftHoursInput').value || 0);
+        const calcType = document.getElementById('dayEditorCalcType').value || 'per_hour';
+        const rawShiftRate = Number(document.getElementById('dayEditorShiftRateInput').value || 0);
 
-      if (rawShiftRate < 0 || rawShiftRate > 100000) {
-        showToast('Mức lương/giờ chỉ từ 0 đến 100.000 ₫!', true);
-        return;
-      }
-
-      const shiftRate = clampShiftRate(rawShiftRate);
-      const ot = Number(document.getElementById('dayEditorOtInput').value || 0);
-      const advance = Number(document.getElementById('dayEditorAdvanceInput').value || 0);
-      const allowance = Number(document.getElementById('dayEditorAllowanceInput').value || 0);
-      const note = document.getElementById('dayEditorNoteInput').value.trim();
-
-      if (totalHours <= 0 && status !== 'off') {
-        status = 'off';
-      } else if (modalSelectedShifts.length >= 2 && status !== 'half') {
-        status = 'ot';
-      }
-
-      const shiftCount = status === 'off'
-        ? 0
-        : (status === 'half' ? 0.5 : (modalSelectedShifts.length > 0 ? modalSelectedShifts.length : (status === 'ot' ? 2 : 1)));
-
-      const activeEmp = getEmployeeById(state.activeEmployeeId);
-      if (activeEmp) {
-        const cal = getEmpCalendarForMonth(activeEmp, state.activeMonth);
-        if (status === 'off' && advance === 0 && allowance === 0) {
-          cal[dayNum] = {
-            status: 'off',
-            shiftName: 'Nghỉ',
-            shiftCount: 0,
-            shiftHours: 0,
-            totalHours: 0,
-            isDirectTotal: true,
-            selectedShifts: [],
-            calcType: calcType,
-            shiftRate: shiftRate,
-            ot: 0,
-            advance: 0,
-            allowance: 0,
-            note: note
-          };
-        } else {
-          activeEmp.dailyRate = shiftRate;
-          cal[dayNum] = {
-            status: status,
-            shiftName: shiftName,
-            shiftCount: shiftCount,
-            shiftHours: totalHours,
-            totalHours: totalHours,
-            isDirectTotal: true,
-            selectedShifts: JSON.parse(JSON.stringify(modalSelectedShifts)),
-            calcType: calcType,
-            shiftRate: shiftRate,
-            ot: ot,
-            advance: advance,
-            allowance: allowance,
-            note: note
-          };
+        if (rawShiftRate < 0 || rawShiftRate > 100000) {
+          showToast('Mức lương/giờ chỉ từ 0 đến 100.000 ₫!', true);
+          return;
         }
-        syncEmployeeStatsFromCalendar(activeEmp, state.activeMonth);
-        saveState();
-        renderAll();
-        showToast('Đã lưu ' + shiftName + ' (Tổng ' + totalHours + ' tiếng) ngày ' + dayNum + '!');
-      }
-      closeDayModal();
-      showInterstitialAd();
-    });
+
+        const shiftRate = clampShiftRate(rawShiftRate);
+        const ot = Number(document.getElementById('dayEditorOtInput').value || 0);
+        const advance = Number(document.getElementById('dayEditorAdvanceInput').value || 0);
+        const allowance = Number(document.getElementById('dayEditorAllowanceInput').value || 0);
+        const note = document.getElementById('dayEditorNoteInput').value.trim();
+
+        if (totalHours <= 0 && status !== 'off') status = 'off';
+        else if (modalSelectedShifts.length >= 2 && status !== 'half') status = 'ot';
+
+        const shiftCount = status === 'off'
+          ? 0
+          : (status === 'half' ? 0.5 : (modalSelectedShifts.length > 0 ? modalSelectedShifts.length : (status === 'ot' ? 2 : 1)));
+
+        const activeEmp = getEmployeeById(state.activeEmployeeId);
+        if (activeEmp) {
+          const cal = getEmpCalendarForMonth(activeEmp, state.activeMonth);
+          if (status === 'off' && advance === 0 && allowance === 0) {
+            cal[dayNum] = {
+              status: 'off', shiftName: 'Nghỉ', shiftCount: 0, shiftHours: 0, totalHours: 0,
+              isDirectTotal: true, selectedShifts: [], calcType: calcType, shiftRate: shiftRate,
+              ot: 0, advance: 0, allowance: 0, note: note
+            };
+          } else {
+            activeEmp.dailyRate = shiftRate;
+            cal[dayNum] = {
+              status: status, shiftName: shiftName, shiftCount: shiftCount, shiftHours: totalHours, totalHours: totalHours,
+              isDirectTotal: true, selectedShifts: JSON.parse(JSON.stringify(modalSelectedShifts)),
+              calcType: calcType, shiftRate: shiftRate, ot: ot, advance: advance, allowance: allowance, note: note
+            };
+          }
+          syncEmployeeStatsFromCalendar(activeEmp, state.activeMonth);
+          saveState();
+          renderAll();
+          showToast('Đã lưu ' + shiftName + ' (Tổng ' + totalHours + ' tiếng) ngày ' + dayNum + '!');
+        }
+        closeDayModal();
+        showInterstitialAd();
+      });
+    }
 
     // Interstitial Shopee Deal Modal
     function triggerAdAffiliateClick() {
       const cfg = ensureAdConfig();
       cfg.clicks = Number(cfg.clicks || 0) + 1;
       saveState();
-      const url = document.getElementById('btnClickAdCta').getAttribute('data-target-url') || 'https://s.shopee.vn/30p1AjWxaH';
+      const ctaBtn = document.getElementById('btnClickAdCta');
+      const url = (ctaBtn && ctaBtn.getAttribute('data-target-url')) || 'https://s.shopee.vn/30p1AjWxaH';
       window.open(url, '_blank', 'noopener,noreferrer');
       closeInterstitialAd();
     }
-    document.getElementById('btnSkipAd').addEventListener('click', closeInterstitialAd);
-    document.getElementById('btnCloseAdBottom').addEventListener('click', closeInterstitialAd);
-    document.getElementById('btnClickAdCta').addEventListener('click', triggerAdAffiliateClick);
+    const btnSkipAd = document.getElementById('btnSkipAd');
+    if (btnSkipAd) btnSkipAd.addEventListener('click', closeInterstitialAd);
+    const btnCloseAdBot = document.getElementById('btnCloseAdBottom');
+    if (btnCloseAdBot) btnCloseAdBot.addEventListener('click', closeInterstitialAd);
+    const btnClickAd = document.getElementById('btnClickAdCta');
+    if (btnClickAd) btnClickAd.addEventListener('click', triggerAdAffiliateClick);
     const adImgEl = document.getElementById('adProductImage');
     if (adImgEl) adImgEl.addEventListener('click', triggerAdAffiliateClick);
 
     // Ad Monetization Settings Modal
     const modalAdMonetize = document.getElementById('modalAdMonetize');
     function openAdMonetizeModal() {
+      if (!modalAdMonetize) return;
       closeInterstitialAd();
       const cfg = ensureAdConfig();
       document.getElementById('inputAdsensePubId').value = cfg.adsensePubId || '';
@@ -2404,9 +2462,7 @@
       if (slotBotEl) slotBotEl.value = (cfg.slots && cfg.slots.bottomPage) || '';
       const previewEl = document.getElementById('toggleAdPreviewMode');
       if (previewEl) {
-        try {
-          previewEl.checked = localStorage.getItem('chamcong_ad_preview') === '1';
-        } catch (e) { previewEl.checked = false; }
+        try { previewEl.checked = localStorage.getItem('chamcong_ad_preview') === '1'; } catch (e) { previewEl.checked = false; }
       }
       document.getElementById('inputAffiliateUrl').value = cfg.affiliateUrl || '';
       document.getElementById('inputAffiliateSponsor').value = cfg.affiliateSponsor || '';
@@ -2419,259 +2475,271 @@
       modalAdMonetize.classList.add('flex');
     }
     function closeAdMonetizeModal() {
+      if (!modalAdMonetize) return;
       modalAdMonetize.classList.add('hidden');
       modalAdMonetize.classList.remove('flex');
     }
-    document.getElementById('btnOpenAdMonetize').addEventListener('click', openAdMonetizeModal);
-    document.getElementById('btnConfigAdFromModal').addEventListener('click', openAdMonetizeModal);
-    document.getElementById('btnCloseAdMonetize').addEventListener('click', closeAdMonetizeModal);
-    document.getElementById('btnCancelAdMonetize').addEventListener('click', closeAdMonetizeModal);
-    document.getElementById('formAdMonetize').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const cfg = ensureAdConfig();
-      cfg.adsensePubId = document.getElementById('inputAdsensePubId').value.trim();
-      const s1 = document.getElementById('inputAdsenseSlotId').value.trim();
-      const slotEdEl = document.getElementById('inputAdsenseSlotEditorial');
-      const slotBotEl = document.getElementById('inputAdsenseSlotBottom');
-      cfg.adsenseSlotId = s1;
-      cfg.slots = {
-        midCalendar: s1,
-        preEditorial: slotEdEl ? slotEdEl.value.trim() : '',
-        bottomPage: slotBotEl ? slotBotEl.value.trim() : ''
-      };
-      const previewEl = document.getElementById('toggleAdPreviewMode');
-      if (previewEl) {
-        try {
-          localStorage.setItem('chamcong_ad_preview', previewEl.checked ? '1' : '0');
-        } catch (err) {}
-      }
-      cfg.affiliateUrl = document.getElementById('inputAffiliateUrl').value.trim();
-      cfg.affiliateSponsor = document.getElementById('inputAffiliateSponsor').value.trim();
-      cfg.affiliateTitle = document.getElementById('inputAffiliateTitle').value.trim();
-      saveState();
-      Object.keys(mountedAdZones).forEach(function (k) { delete mountedAdZones[k]; });
-      mountAllAdsenseZones(cfg);
-      closeAdMonetizeModal();
-      showToast('Đã lưu cấu hình khung quảng cáo!');
-    });
+    const btnOpenAd = document.getElementById('btnOpenAdMonetize');
+    if (btnOpenAd) btnOpenAd.addEventListener('click', openAdMonetizeModal);
+    const btnCfgFromModal = document.getElementById('btnConfigAdFromModal');
+    if (btnCfgFromModal) btnCfgFromModal.addEventListener('click', openAdMonetizeModal);
+    const btnCloseAdMon = document.getElementById('btnCloseAdMonetize');
+    if (btnCloseAdMon) btnCloseAdMon.addEventListener('click', closeAdMonetizeModal);
+    const btnCancelAdMon = document.getElementById('btnCancelAdMonetize');
+    if (btnCancelAdMon) btnCancelAdMon.addEventListener('click', closeAdMonetizeModal);
+
+    const formAdMon = document.getElementById('formAdMonetize');
+    if (formAdMon) {
+      formAdMon.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const cfg = ensureAdConfig();
+        cfg.adsensePubId = document.getElementById('inputAdsensePubId').value.trim();
+        const s1 = document.getElementById('inputAdsenseSlotId').value.trim();
+        const slotEdEl = document.getElementById('inputAdsenseSlotEditorial');
+        const slotBotEl = document.getElementById('inputAdsenseSlotBottom');
+        cfg.adsenseSlotId = s1;
+        cfg.slots = Object.assign({}, cfg.slots || {}, {
+          midCalendar: s1,
+          preEditorial: slotEdEl ? slotEdEl.value.trim() : '',
+          bottomPage: slotBotEl ? slotBotEl.value.trim() : ''
+        });
+        const previewEl = document.getElementById('toggleAdPreviewMode');
+        if (previewEl) {
+          try { localStorage.setItem('chamcong_ad_preview', previewEl.checked ? '1' : '0'); } catch (err) {}
+        }
+        cfg.affiliateUrl = document.getElementById('inputAffiliateUrl').value.trim();
+        cfg.affiliateSponsor = document.getElementById('inputAffiliateSponsor').value.trim();
+        cfg.affiliateTitle = document.getElementById('inputAffiliateTitle').value.trim();
+        saveState();
+        Object.keys(mountedAdZones).forEach(function (k) { delete mountedAdZones[k]; });
+        mountAllAdsenseZones(cfg);
+        closeAdMonetizeModal();
+        showToast('Đã lưu cấu hình khung quảng cáo!');
+      });
+    }
 
     // Action Grid Buttons
-    document.getElementById('btnGridDayPunch').addEventListener('click', function () {
-      openDayEditorModal(getEditableDefaultDayForMonth(state.activeMonth));
-    });
-    document.getElementById('btnGridAdvance').addEventListener('click', function () {
-      openDayEditorModal(getEditableDefaultDayForMonth(state.activeMonth));
-      document.getElementById('dayEditorAdvanceInput').focus();
-    });
-    document.getElementById('btnGridAllowance').addEventListener('click', function () {
-      openDayEditorModal(getEditableDefaultDayForMonth(state.activeMonth));
-      document.getElementById('dayEditorAllowanceInput').focus();
-    });
-    document.getElementById('btnViewCurrentPayslip').addEventListener('click', function () {
-      openPayslipModal(state.activeEmployeeId);
-    });
+    const btnGridDay = document.getElementById('btnGridDayPunch');
+    if (btnGridDay) btnGridDay.addEventListener('click', function () { openDayEditorModal(getEditableDefaultDayForMonth(state.activeMonth)); });
+    const btnGridAdv = document.getElementById('btnGridAdvance');
+    if (btnGridAdv) {
+      btnGridAdv.addEventListener('click', function () {
+        openDayEditorModal(getEditableDefaultDayForMonth(state.activeMonth));
+        const advInp = document.getElementById('dayEditorAdvanceInput');
+        if (advInp) advInp.focus();
+      });
+    }
+    const btnGridAllow = document.getElementById('btnGridAllowance');
+    if (btnGridAllow) {
+      btnGridAllow.addEventListener('click', function () {
+        openDayEditorModal(getEditableDefaultDayForMonth(state.activeMonth));
+        const allowInp = document.getElementById('dayEditorAllowanceInput');
+        if (allowInp) allowInp.focus();
+      });
+    }
+    const btnViewPayslip = document.getElementById('btnViewCurrentPayslip');
+    if (btnViewPayslip) btnViewPayslip.addEventListener('click', function () { openPayslipModal(state.activeEmployeeId); });
 
     // Bottom Nav
-    document.getElementById('navBtnCheckin').addEventListener('click', function () { switchMainTab('checkin'); });
-    document.getElementById('navBtnEmployees').addEventListener('click', function () { switchMainTab('employees'); });
-    document.getElementById('navBtnTimesheet').addEventListener('click', function () { switchMainTab('timesheet'); });
-    document.getElementById('navBtnPayroll').addEventListener('click', function () { switchMainTab('payroll'); });
+    const navCheckin = document.getElementById('navBtnCheckin');
+    if (navCheckin) navCheckin.addEventListener('click', function () { switchMainTab('checkin'); });
+    const navEmp = document.getElementById('navBtnEmployees');
+    if (navEmp) navEmp.addEventListener('click', function () { switchMainTab('employees'); });
+    const navTime = document.getElementById('navBtnTimesheet');
+    if (navTime) navTime.addEventListener('click', function () { switchMainTab('timesheet'); });
+    const navPay = document.getElementById('navBtnPayroll');
+    if (navPay) navPay.addEventListener('click', function () { switchMainTab('payroll'); });
 
-    document.getElementById('selectActiveEmployee').addEventListener('change', function (e) {
-      state.activeEmployeeId = e.target.value;
-      saveState();
-      renderCheckinTab();
-    });
-    document.getElementById('selectShift').addEventListener('change', function (e) {
-      state.selectedShift = e.target.value;
-      saveState();
-    });
-    document.getElementById('btnMainPunch').addEventListener('click', handlePunchAction);
+    const selActiveEmp = document.getElementById('selectActiveEmployee');
+    if (selActiveEmp) {
+      selActiveEmp.addEventListener('change', function (e) {
+        state.activeEmployeeId = e.target.value;
+        saveState();
+        renderAll();
+      });
+    }
+    const selShiftEl = document.getElementById('selectShift');
+    if (selShiftEl) {
+      selShiftEl.addEventListener('change', function (e) {
+        state.selectedShift = e.target.value;
+        saveState();
+      });
+    }
+    const btnMainPunch = document.getElementById('btnMainPunch');
+    if (btnMainPunch) btnMainPunch.addEventListener('click', handlePunchAction);
 
     // Leave Modal
     const modalLeave = document.getElementById('modalLeave');
     function openLeaveModalWithType(typeStr) {
+      if (!modalLeave) return;
       if (state.employees.length === 0) {
         openAddStudentModal();
         showToast('Hãy thêm sinh viên trước!', true);
         return;
       }
-      document.getElementById('leaveEmpSelect').value = state.activeEmployeeId;
-      document.getElementById('leaveTypeSelect').value = typeStr;
-      document.getElementById('leaveDateInput').value = getTodayString();
+      const lEmpSel = document.getElementById('leaveEmpSelect');
+      if (lEmpSel) lEmpSel.value = state.activeEmployeeId;
+      const lTypeSel = document.getElementById('leaveTypeSelect');
+      if (lTypeSel) lTypeSel.value = typeStr;
+      const lDateInp = document.getElementById('leaveDateInput');
+      if (lDateInp) lDateInp.value = getTodayString();
       modalLeave.classList.remove('hidden');
       modalLeave.classList.add('flex');
     }
-    document.getElementById('btnQuickLeave').addEventListener('click', function () { openLeaveModalWithType('Xin nghỉ ca (Bận lịch học/thi)'); });
-    document.getElementById('btnQuickOvertime').addEventListener('click', function () { openLeaveModalWithType('Đăng ký Tăng ca (OT)'); });
-    document.getElementById('btnNewLeaveRequest').addEventListener('click', function () { openLeaveModalWithType('Xin nghỉ ca (Bận lịch học/thi)'); });
-    document.getElementById('btnCloseLeaveModal').addEventListener('click', function () {
-      modalLeave.classList.add('hidden');
-      modalLeave.classList.remove('flex');
-    });
-    document.getElementById('btnCancelLeaveModal').addEventListener('click', function () {
-      modalLeave.classList.add('hidden');
-      modalLeave.classList.remove('flex');
-    });
-    document.getElementById('formLeave').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const empId = document.getElementById('leaveEmpSelect').value;
-      const type = document.getElementById('leaveTypeSelect').value;
-      const date = document.getElementById('leaveDateInput').value;
-      const otHours = Number(document.getElementById('leaveOtHoursInput').value || 0);
-      const reason = document.getElementById('leaveReasonInput').value.trim();
-      state.leaves.unshift({
-        id: 'REQ' + Date.now(),
-        empId: empId,
-        type: type,
-        date: date,
-        otHours: otHours,
-        reason: reason,
-        status: 'Chờ duyệt'
+    const btnQL = document.getElementById('btnQuickLeave');
+    if (btnQL) btnQL.addEventListener('click', function () { openLeaveModalWithType('Xin nghỉ ca (Bận lịch học/thi)'); });
+    const btnQO = document.getElementById('btnQuickOvertime');
+    if (btnQO) btnQO.addEventListener('click', function () { openLeaveModalWithType('Đăng ký Tăng ca (OT)'); });
+    const btnNewL = document.getElementById('btnNewLeaveRequest');
+    if (btnNewL) btnNewL.addEventListener('click', function () { openLeaveModalWithType('Xin nghỉ ca (Bận lịch học/thi)'); });
+    const btnCloseL = document.getElementById('btnCloseLeaveModal');
+    if (btnCloseL && modalLeave) btnCloseL.addEventListener('click', function () { modalLeave.classList.add('hidden'); modalLeave.classList.remove('flex'); });
+    const btnCancelL = document.getElementById('btnCancelLeaveModal');
+    if (btnCancelL && modalLeave) btnCancelL.addEventListener('click', function () { modalLeave.classList.add('hidden'); modalLeave.classList.remove('flex'); });
+
+    const formLeave = document.getElementById('formLeave');
+    if (formLeave && modalLeave) {
+      formLeave.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const empId = document.getElementById('leaveEmpSelect').value;
+        const type = document.getElementById('leaveTypeSelect').value;
+        const date = document.getElementById('leaveDateInput').value;
+        const otHours = Number(document.getElementById('leaveOtHoursInput').value || 0);
+        const reason = document.getElementById('leaveReasonInput').value.trim();
+        state.leaves.unshift({ id: 'REQ' + Date.now(), empId: empId, type: type, date: date, otHours: otHours, reason: reason, status: 'Chờ duyệt' });
+        saveState();
+        document.getElementById('leaveReasonInput').value = '';
+        modalLeave.classList.add('hidden');
+        modalLeave.classList.remove('flex');
+        renderAll();
+        showToast('Đã lưu đơn báo nghỉ/đổi ca!');
       });
-      saveState();
-      document.getElementById('leaveReasonInput').value = '';
-      modalLeave.classList.add('hidden');
-      modalLeave.classList.remove('flex');
-      renderAll();
-      showToast('Đã lưu đơn báo nghỉ/đổi ca!');
-    });
+    }
 
     // Employee search & filter
-    document.getElementById('inputSearchEmployee').addEventListener('input', renderEmployeesTab);
-    document.getElementById('selectFilterDept').addEventListener('change', renderEmployeesTab);
+    const inpSearchEmp = document.getElementById('inputSearchEmployee');
+    if (inpSearchEmp) inpSearchEmp.addEventListener('input', renderEmployeesTab);
+    const selFilterDept = document.getElementById('selectFilterDept');
+    if (selFilterDept) selFilterDept.addEventListener('change', renderEmployeesTab);
 
     // Add / Edit Employee Modal
     const modalEmp = document.getElementById('modalEmployee');
-    document.getElementById('btnOpenAddEmployee').addEventListener('click', openAddStudentModal);
+    const btnOpenAddEmp = document.getElementById('btnOpenAddEmployee');
+    if (btnOpenAddEmp) btnOpenAddEmp.addEventListener('click', openAddStudentModal);
     function closeEmpModal() {
+      if (!modalEmp) return;
       modalEmp.classList.add('hidden');
       modalEmp.classList.remove('flex');
     }
-    document.getElementById('btnCloseEmployeeModal').addEventListener('click', closeEmpModal);
-    document.getElementById('btnCancelEmployeeModal').addEventListener('click', closeEmpModal);
-    document.getElementById('formEmployee').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const editId = document.getElementById('empEditId').value;
-      const name = document.getElementById('empNameInput').value.trim();
-      const dept = document.getElementById('empDeptInput').value;
-      const role = document.getElementById('empRoleInput').value.trim() || 'Ca 6 tiếng';
-      const phone = document.getElementById('empPhoneInput').value.trim();
-      const rawRate = Number(document.getElementById('empRateInput').value || 0);
-      if (rawRate < 0 || rawRate > 100000) {
-        showToast('Mức lương/giờ phải từ 0 đến 100.000 ₫!', true);
-        return;
-      }
-      const dailyRate = clampShiftRate(rawRate);
-      const baseDays = Number(document.getElementById('empBaseDaysInput').value || 0);
-      const allowance = Number(document.getElementById('empAllowanceInput').value || 0);
+    const btnCloseEmp = document.getElementById('btnCloseEmployeeModal');
+    if (btnCloseEmp) btnCloseEmp.addEventListener('click', closeEmpModal);
+    const btnCancelEmp = document.getElementById('btnCancelEmployeeModal');
+    if (btnCancelEmp) btnCancelEmp.addEventListener('click', closeEmpModal);
 
-      if (editId) {
-        const target = getEmployeeById(editId);
-        if (target) {
-          target.name = name;
-          target.dept = dept;
-          target.role = role;
-          target.phone = phone;
-          target.dailyRate = dailyRate;
-          target.baseDays = baseDays;
-          target.allowance = allowance;
-          showToast('Đã cập nhật: ' + name);
+    const formEmp = document.getElementById('formEmployee');
+    if (formEmp) {
+      formEmp.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const editId = document.getElementById('empEditId').value;
+        const name = document.getElementById('empNameInput').value.trim();
+        const dept = document.getElementById('empDeptInput').value;
+        const role = document.getElementById('empRoleInput').value.trim() || 'Ca 6 tiếng';
+        const phone = document.getElementById('empPhoneInput').value.trim();
+        const rawRate = Number(document.getElementById('empRateInput').value || 0);
+        if (rawRate < 0 || rawRate > 100000) {
+          showToast('Mức lương/giờ phải từ 0 đến 100.000 ₫!', true);
+          return;
         }
-      } else {
-        const newId = 'SV' + Date.now();
-        state.employees.push({
-          id: newId,
-          name: name,
-          dept: dept,
-          role: role,
-          phone: phone,
-          dailyRate: dailyRate,
-          baseDays: baseDays,
-          totalWorkHours: 0,
-          otHours: 0,
-          lateCount: 0,
-          allowance: allowance,
-          advance: 0,
-          monthlyData: {}
-        });
-        state.activeEmployeeId = newId;
-        showToast('Đã thêm sinh viên: ' + name);
-      }
-      saveState();
-      closeEmpModal();
-      renderAll();
-    });
+        const dailyRate = clampShiftRate(rawRate);
+        const baseDays = Number(document.getElementById('empBaseDaysInput').value || 0);
+        const allowance = Number(document.getElementById('empAllowanceInput').value || 0);
 
-    document.getElementById('employeeGrid').addEventListener('click', function (e) {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      const action = btn.getAttribute('data-action');
-      const id = btn.getAttribute('data-id');
-      const emp = getEmployeeById(id);
-      if (!emp) return;
-
-      if (action === 'quick-punch-emp') {
-        const curYm = getCurrentYearMonth();
-        const todayNum = getRealTodayParts().day;
-        const hrs = Number(state.defaultShiftHours || 6);
-        state.activeMonth = curYm;
-        const cal = getEmpCalendarForMonth(emp, curYm);
-        cal[todayNum] = {
-          status: 'full',
-          shiftName: 'Ca A',
-          shiftHours: hrs,
-          totalHours: hrs,
-          isDirectTotal: true,
-          calcType: 'per_hour',
-          shiftRate: clampShiftRate(emp.dailyRate),
-          ot: 0,
-          advance: 0,
-          allowance: 0,
-          note: 'Chấm công nhanh'
-        };
-        syncEmployeeStatsFromCalendar(emp, curYm);
-        state.activeEmployeeId = emp.id;
-        saveState();
-        renderAll();
-        showToast('Đã chấm công hôm nay (' + hrs + 'h) cho ' + emp.name + '!');
-        showInterstitialAd();
-      } else if (action === 'view-payslip-emp') {
-        openPayslipModal(emp.id);
-      } else if (action === 'switch-checkin') {
-        state.activeEmployeeId = emp.id;
-        switchMainTab('checkin');
-        showToast('Đang chấm công cho ' + emp.name);
-      } else if (action === 'edit-emp') {
-        document.getElementById('modalEmployeeTitle').textContent = 'Sửa thông tin sinh viên';
-        document.getElementById('empEditId').value = emp.id;
-        document.getElementById('empNameInput').value = emp.name;
-        document.getElementById('empDeptInput').value = emp.dept;
-        document.getElementById('empRoleInput').value = emp.role;
-        document.getElementById('empPhoneInput').value = emp.phone;
-        document.getElementById('empRateInput').value = clampShiftRate(emp.dailyRate);
-        document.getElementById('empBaseDaysInput').value = emp.baseDays;
-        document.getElementById('empAllowanceInput').value = emp.allowance;
-        modalEmp.classList.remove('hidden');
-        modalEmp.classList.add('flex');
-      } else if (action === 'delete-emp') {
-        const calc = computeEmployeePayroll(emp, state.activeMonth);
-        openConfirmDeleteModal({
-          title: 'Xóa sinh viên: ' + emp.name + '?',
-          subtitle: 'Cảnh báo mất dữ liệu chấm công cá nhân',
-          message: 'Bạn có chắc chắn muốn xóa sinh viên "' + emp.name + '" cùng toàn bộ lịch chấm công và bảng lương của bạn này không?',
-          stats: 'Đang có: ' + emp.baseDays + ' ca (' + (emp.totalWorkHours || 0) + 'h) • Lương tháng: ' + formatCurrency(calc.netPay),
-          confirmText: 'Xóa sinh viên',
-          onConfirm: function () {
-            state.employees = state.employees.filter(function (item) { return item.id !== id; });
-            state.activeEmployeeId = state.employees.length > 0 ? state.employees[0].id : '';
-            saveState();
-            renderAll();
-            showToast('Đã xóa ' + emp.name);
+        if (editId) {
+          const target = getEmployeeById(editId);
+          if (target) {
+            target.name = name; target.dept = dept; target.role = role; target.phone = phone;
+            target.dailyRate = dailyRate; target.baseDays = baseDays; target.allowance = allowance;
+            showToast('Đã cập nhật: ' + name);
           }
-        });
-      }
-    });
+        } else {
+          const newId = 'SV' + Date.now();
+          state.employees.push({
+            id: newId, name: name, dept: dept, role: role, phone: phone,
+            dailyRate: dailyRate, baseDays: baseDays, totalWorkHours: 0, otHours: 0,
+            lateCount: 0, allowance: allowance, advance: 0, monthlyData: {}
+          });
+          state.activeEmployeeId = newId;
+          showToast('Đã thêm sinh viên: ' + name);
+        }
+        saveState();
+        closeEmpModal();
+        renderAll();
+      });
+    }
+
+    const empGrid = document.getElementById('employeeGrid');
+    if (empGrid) {
+      empGrid.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        const emp = getEmployeeById(id);
+        if (!emp) return;
+
+        if (action === 'quick-punch-emp') {
+          const curYm = getCurrentYearMonth();
+          const todayNum = getRealTodayParts().day;
+          const hrs = Number(state.defaultShiftHours || 6);
+          state.activeMonth = curYm;
+          const cal = getEmpCalendarForMonth(emp, curYm);
+          cal[todayNum] = {
+            status: 'full', shiftName: 'Ca A', shiftHours: hrs, totalHours: hrs, isDirectTotal: true,
+            calcType: 'per_hour', shiftRate: clampShiftRate(emp.dailyRate), ot: 0, advance: 0, allowance: 0, note: 'Chấm công nhanh'
+          };
+          syncEmployeeStatsFromCalendar(emp, curYm);
+          state.activeEmployeeId = emp.id;
+          saveState();
+          renderAll();
+          showToast('Đã chấm công hôm nay (' + hrs + 'h) cho ' + emp.name + '!');
+          showInterstitialAd();
+        } else if (action === 'view-payslip-emp') {
+          openPayslipModal(emp.id);
+        } else if (action === 'switch-checkin') {
+          state.activeEmployeeId = emp.id;
+          saveState();
+          window.location.href = './index.html?emp=' + encodeURIComponent(emp.id);
+        } else if (action === 'edit-emp' && modalEmp) {
+          document.getElementById('modalEmployeeTitle').textContent = 'Sửa thông tin sinh viên';
+          document.getElementById('empEditId').value = emp.id;
+          document.getElementById('empNameInput').value = emp.name;
+          document.getElementById('empDeptInput').value = emp.dept;
+          document.getElementById('empRoleInput').value = emp.role;
+          document.getElementById('empPhoneInput').value = emp.phone;
+          document.getElementById('empRateInput').value = clampShiftRate(emp.dailyRate);
+          document.getElementById('empBaseDaysInput').value = emp.baseDays;
+          document.getElementById('empAllowanceInput').value = emp.allowance;
+          modalEmp.classList.remove('hidden');
+          modalEmp.classList.add('flex');
+        } else if (action === 'delete-emp') {
+          const calc = computeEmployeePayroll(emp, state.activeMonth);
+          openConfirmDeleteModal({
+            title: 'Xóa sinh viên: ' + emp.name + '?',
+            subtitle: 'Cảnh báo mất dữ liệu chấm công cá nhân',
+            message: 'Bạn có chắc chắn muốn xóa sinh viên "' + emp.name + '" cùng toàn bộ lịch chấm công và bảng lương của bạn này không?',
+            stats: 'Đang có: ' + emp.baseDays + ' ca (' + (emp.totalWorkHours || 0) + 'h) • Lương tháng: ' + formatCurrency(calc.netPay),
+            confirmText: 'Xóa sinh viên',
+            onConfirm: function () {
+              state.employees = state.employees.filter(function (item) { return item.id !== id; });
+              state.activeEmployeeId = state.employees.length > 0 ? state.employees[0].id : '';
+              saveState();
+              renderAll();
+              showToast('Đã xóa ' + emp.name);
+            }
+          });
+        }
+      });
+    }
 
     // Timesheet Sub-tabs
     const subLogs = document.getElementById('subViewLogs');
@@ -2681,258 +2749,244 @@
     const btnSubLeaves = document.getElementById('btnSubTabLeaves');
     const btnSubTasks = document.getElementById('btnSubTabTasks');
 
-    btnSubLogs.addEventListener('click', function () {
-      subLogs.classList.remove('hidden');
-      subLeaves.classList.add('hidden');
-      subTasks.classList.add('hidden');
-      btnSubLogs.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white transition';
-      btnSubLeaves.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1';
-      btnSubTasks.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
-    });
-    btnSubLeaves.addEventListener('click', function () {
-      subLeaves.classList.remove('hidden');
-      subLogs.classList.add('hidden');
-      subTasks.classList.add('hidden');
-      btnSubLeaves.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white transition flex items-center gap-1';
-      btnSubLogs.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
-      btnSubTasks.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
-    });
-    btnSubTasks.addEventListener('click', function () {
-      subTasks.classList.remove('hidden');
-      subLogs.classList.add('hidden');
-      subLeaves.classList.add('hidden');
-      btnSubTasks.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white transition';
-      btnSubLogs.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
-      btnSubLeaves.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1';
-    });
+    if (btnSubLogs && btnSubLeaves && btnSubTasks && subLogs && subLeaves && subTasks) {
+      function activateSubTab(tab) {
+        subLogs.classList.toggle('hidden', tab !== 'logs');
+        subLeaves.classList.toggle('hidden', tab !== 'leaves');
+        subTasks.classList.toggle('hidden', tab !== 'tasks');
+        btnSubLogs.className = tab === 'logs' ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white transition' : 'px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+        btnSubLeaves.className = tab === 'leaves' ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white transition flex items-center gap-1' : 'px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1';
+        btnSubTasks.className = tab === 'tasks' ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white transition' : 'px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition';
+      }
+      btnSubLogs.addEventListener('click', function () { activateSubTab('logs'); });
+      btnSubLeaves.addEventListener('click', function () { activateSubTab('leaves'); });
+      btnSubTasks.addEventListener('click', function () { activateSubTab('tasks'); });
+      if (window.location.hash === '#leaves') activateSubTab('leaves');
+      else if (window.location.hash === '#tasks') activateSubTab('tasks');
+    }
 
-    document.getElementById('btnAddShiftTask').addEventListener('click', function () {
-      const input = document.getElementById('inputNewTaskTitle');
-      const title = (input.value || '').trim();
-      if (!title) return;
-      if (!state.shiftTasks) state.shiftTasks = [];
-      state.shiftTasks.unshift({
-        id: 'TSK' + Date.now(),
-        title: title,
-        shift: state.selectedShift,
-        done: false
-      });
-      input.value = '';
-      saveState();
-      renderTimesheetTab();
-      showToast('Đã thêm ghi chú công việc!');
-    });
-
-    document.getElementById('shiftTasksList').addEventListener('change', function (e) {
-      const cb = e.target.closest('input[data-task-id]');
-      if (!cb) return;
-      const id = cb.getAttribute('data-task-id');
-      const task = (state.shiftTasks || []).find(function (t) { return t.id === id; });
-      if (task) {
-        task.done = cb.checked;
+    const btnAddTask = document.getElementById('btnAddShiftTask');
+    if (btnAddTask) {
+      btnAddTask.addEventListener('click', function () {
+        const input = document.getElementById('inputNewTaskTitle');
+        const title = (input.value || '').trim();
+        if (!title) return;
+        if (!state.shiftTasks) state.shiftTasks = [];
+        state.shiftTasks.unshift({ id: 'TSK' + Date.now(), title: title, shift: state.selectedShift, done: false });
+        input.value = '';
         saveState();
         renderTimesheetTab();
-      }
-    });
+        showToast('Đã thêm ghi chú công việc!');
+      });
+    }
 
-    document.getElementById('filterLogStatus').addEventListener('change', renderTimesheetTab);
+    const shiftTasksEl = document.getElementById('shiftTasksList');
+    if (shiftTasksEl) {
+      shiftTasksEl.addEventListener('change', function (e) {
+        const cb = e.target.closest('input[data-task-id]');
+        if (!cb) return;
+        const id = cb.getAttribute('data-task-id');
+        const task = (state.shiftTasks || []).find(function (t) { return t.id === id; });
+        if (task) {
+          task.done = cb.checked;
+          saveState();
+          renderTimesheetTab();
+        }
+      });
+    }
+
+    const filterLogEl = document.getElementById('filterLogStatus');
+    if (filterLogEl) filterLogEl.addEventListener('change', renderTimesheetTab);
 
     // Manual Attendance Modal
     const modalManual = document.getElementById('modalManualLog');
-    document.getElementById('btnOpenManualLog').addEventListener('click', function () {
-      if (state.employees.length === 0) {
-        openAddStudentModal();
-        showToast('Hãy thêm sinh viên trước!', true);
-        return;
-      }
-      document.getElementById('manualDateInput').value = getTodayString();
-      modalManual.classList.remove('hidden');
-      modalManual.classList.add('flex');
-    });
-    document.getElementById('btnCloseManualLogModal').addEventListener('click', function () {
-      modalManual.classList.add('hidden');
-      modalManual.classList.remove('flex');
-    });
-    document.getElementById('btnCancelManualLogModal').addEventListener('click', function () {
-      modalManual.classList.add('hidden');
-      modalManual.classList.remove('flex');
-    });
-    document.getElementById('formManualLog').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const empId = document.getElementById('manualEmpSelect').value;
-      const date = document.getElementById('manualDateInput').value;
-      const inTime = document.getElementById('manualInInput').value;
-      const outTime = document.getElementById('manualOutInput').value;
-      const status = document.getElementById('manualStatusSelect').value;
-      const hours = calculateHoursBetween(inTime, outTime);
-      state.logs.unshift({
-        id: 'LOG' + Date.now(),
-        empId: empId,
-        date: date,
-        inTime: inTime,
-        outTime: outTime,
-        hours: hours,
-        status: status,
-        shift: 'Ca ' + hours + ' tiếng',
-        location: 'Chấm công bù'
+    const btnOpenManual = document.getElementById('btnOpenManualLog');
+    if (btnOpenManual && modalManual) {
+      btnOpenManual.addEventListener('click', function () {
+        if (state.employees.length === 0) {
+          openAddStudentModal();
+          showToast('Hãy thêm sinh viên trước!', true);
+          return;
+        }
+        document.getElementById('manualDateInput').value = getTodayString();
+        modalManual.classList.remove('hidden');
+        modalManual.classList.add('flex');
       });
-      saveState();
-      modalManual.classList.add('hidden');
-      modalManual.classList.remove('flex');
-      renderAll();
-      showToast('Đã lưu chấm công bù!');
-    });
+    }
+    const btnCloseMan = document.getElementById('btnCloseManualLogModal');
+    if (btnCloseMan && modalManual) btnCloseMan.addEventListener('click', function () { modalManual.classList.add('hidden'); modalManual.classList.remove('flex'); });
+    const btnCancelMan = document.getElementById('btnCancelManualLogModal');
+    if (btnCancelMan && modalManual) btnCancelMan.addEventListener('click', function () { modalManual.classList.add('hidden'); modalManual.classList.remove('flex'); });
+    const formMan = document.getElementById('formManualLog');
+    if (formMan && modalManual) {
+      formMan.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const empId = document.getElementById('manualEmpSelect').value;
+        const date = document.getElementById('manualDateInput').value;
+        const inTime = document.getElementById('manualInInput').value;
+        const outTime = document.getElementById('manualOutInput').value;
+        const status = document.getElementById('manualStatusSelect').value;
+        const hours = calculateHoursBetween(inTime, outTime);
+        state.logs.unshift({
+          id: 'LOG' + Date.now(), empId: empId, date: date, inTime: inTime, outTime: outTime,
+          hours: hours, status: status, shift: 'Ca ' + hours + ' tiếng', location: 'Chấm công bù'
+        });
+        saveState();
+        modalManual.classList.add('hidden');
+        modalManual.classList.remove('flex');
+        renderAll();
+        showToast('Đã lưu chấm công bù!');
+      });
+    }
 
-    document.getElementById('timesheetTableBody').addEventListener('click', function (e) {
-      const btn = e.target.closest('button[data-action="delete-log"]');
-      if (!btn) return;
-      const id = btn.getAttribute('data-id');
-      const targetLog = (state.logs || []).find(function (l) { return l.id === id; });
-      openConfirmDeleteModal({
-        title: 'Xóa nhật ký chấm công?',
-        subtitle: 'Xác nhận xóa lịch sử vào/ra ca',
-        message: 'Bạn có chắc chắn muốn xóa dòng nhật ký chấm công ngày ' + (targetLog ? targetLog.date : '') + ' này không?',
-        stats: targetLog ? ('Ca làm: ' + (targetLog.shift || '') + ' • Giờ vào/ra: ' + targetLog.inTime + ' - ' + (targetLog.outTime || '--:--')) : 'Thao tác này không thể hoàn tác.',
-        confirmText: 'Xóa bản ghi',
-        onConfirm: function () {
-          state.logs = state.logs.filter(function (l) { return l.id !== id; });
+    const timesheetBody = document.getElementById('timesheetTableBody');
+    if (timesheetBody) {
+      timesheetBody.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action="delete-log"]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        const targetLog = (state.logs || []).find(function (l) { return l.id === id; });
+        openConfirmDeleteModal({
+          title: 'Xóa nhật ký chấm công?',
+          subtitle: 'Xác nhận xóa lịch sử vào/ra ca',
+          message: 'Bạn có chắc chắn muốn xóa dòng nhật ký chấm công ngày ' + (targetLog ? targetLog.date : '') + ' này không?',
+          stats: targetLog ? ('Ca làm: ' + (targetLog.shift || '') + ' • Giờ vào/ra: ' + targetLog.inTime + ' - ' + (targetLog.outTime || '--:--')) : 'Thao tác này không thể hoàn tác.',
+          confirmText: 'Xóa bản ghi',
+          onConfirm: function () {
+            state.logs = state.logs.filter(function (l) { return l.id !== id; });
+            saveState();
+            renderAll();
+            showToast('Đã xóa bản ghi');
+          }
+        });
+      });
+    }
+
+    const leaveListEl = document.getElementById('leaveRequestsContainer');
+    if (leaveListEl) {
+      leaveListEl.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        const req = state.leaves.find(function (r) { return r.id === id; });
+        if (!req) return;
+        if (action === 'approve-leave') {
+          req.status = 'Đã duyệt';
           saveState();
           renderAll();
-          showToast('Đã xóa bản ghi');
+          showToast('Đã duyệt đơn');
+        } else if (action === 'reject-leave') {
+          req.status = 'Từ chối';
+          saveState();
+          renderAll();
+          showToast('Đã từ chối đơn', true);
         }
       });
-    });
+    }
 
-    document.getElementById('leaveRequestsContainer').addEventListener('click', function (e) {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      const action = btn.getAttribute('data-action');
-      const id = btn.getAttribute('data-id');
-      const req = state.leaves.find(function (r) { return r.id === id; });
-      if (!req) return;
-      if (action === 'approve-leave') {
-        req.status = 'Đã duyệt';
-        saveState();
-        renderAll();
-        showToast('Đã duyệt đơn');
-      } else if (action === 'reject-leave') {
-        req.status = 'Từ chối';
-        saveState();
-        renderAll();
-        showToast('Đã từ chối đơn', true);
-      }
-    });
+    const payrollBody = document.getElementById('payrollTableBody');
+    if (payrollBody) {
+      payrollBody.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        const emp = getEmployeeById(id);
+        if (!emp) return;
 
-    document.getElementById('payrollTableBody').addEventListener('click', function (e) {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      const action = btn.getAttribute('data-action');
-      const id = btn.getAttribute('data-id');
-      const emp = getEmployeeById(id);
-      if (!emp) return;
+        if (action === 'bonus-emp') {
+          const cal = getEmpCalendarForMonth(emp, state.activeMonth);
+          const recordedDays = Object.keys(cal).map(Number).filter(function (n) { return !isNaN(n); }).sort(function (a, b) { return b - a; });
+          const targetDay = (state.activeMonth === getCurrentYearMonth())
+            ? getRealTodayParts().day
+            : (recordedDays.length > 0 ? recordedDays[0] : 1);
 
-      if (action === 'bonus-emp') {
-        const cal = getEmpCalendarForMonth(emp, state.activeMonth);
-        const recordedDays = Object.keys(cal).map(Number).filter(function (n) { return !isNaN(n); }).sort(function (a, b) { return b - a; });
-        const targetDay = (state.activeMonth === getCurrentYearMonth())
-          ? getRealTodayParts().day
-          : (recordedDays.length > 0 ? recordedDays[0] : 1);
-
-        if (!cal[targetDay]) {
-          const hrs = Number(state.defaultShiftHours || 6);
-          cal[targetDay] = {
-            status: 'full',
-            shiftName: 'Ca A',
-            shiftHours: hrs,
-            totalHours: hrs,
-            isDirectTotal: true,
-            calcType: 'per_hour',
-            shiftRate: clampShiftRate(emp.dailyRate),
-            ot: 0,
-            advance: 0,
-            allowance: 20000,
-            note: 'Thưởng thêm'
-          };
-        } else {
-          cal[targetDay].allowance = Number(cal[targetDay].allowance || 0) + 20000;
+          if (!cal[targetDay]) {
+            const hrs = Number(state.defaultShiftHours || 6);
+            cal[targetDay] = {
+              status: 'full', shiftName: 'Ca A', shiftHours: hrs, totalHours: hrs, isDirectTotal: true,
+              calcType: 'per_hour', shiftRate: clampShiftRate(emp.dailyRate), ot: 0, advance: 0, allowance: 20000, note: 'Thưởng thêm'
+            };
+          } else {
+            cal[targetDay].allowance = Number(cal[targetDay].allowance || 0) + 20000;
+          }
+          syncEmployeeStatsFromCalendar(emp, state.activeMonth);
+          saveState();
+          renderPayrollTab();
+          showToast('Đã cộng +20.000₫ thưởng thêm ngày ' + targetDay + ' cho ' + emp.name);
+        } else if (action === 'view-payslip') {
+          openPayslipModal(emp.id);
         }
-        syncEmployeeStatsFromCalendar(emp, state.activeMonth);
-        saveState();
-        renderPayrollTab();
-        showToast('Đã cộng +20.000₫ thưởng thêm ngày ' + targetDay + ' cho ' + emp.name);
-      } else if (action === 'view-payslip') {
-        openPayslipModal(emp.id);
-      }
-    });
+      });
+    }
 
     const modalPayslip = document.getElementById('modalPayslip');
     function closePayslip() {
+      if (!modalPayslip) return;
       modalPayslip.classList.add('hidden');
       modalPayslip.classList.remove('flex');
     }
-    document.getElementById('btnClosePayslipModal').addEventListener('click', closePayslip);
-    document.getElementById('btnOkPayslipModal').addEventListener('click', closePayslip);
-    document.getElementById('btnCopyPayslip').addEventListener('click', function () {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(currentPayslipText).then(function () {
+    const btnClosePay = document.getElementById('btnClosePayslipModal');
+    if (btnClosePay) btnClosePay.addEventListener('click', closePayslip);
+    const btnOkPay = document.getElementById('btnOkPayslipModal');
+    if (btnOkPay) btnOkPay.addEventListener('click', closePayslip);
+    const btnCopyPay = document.getElementById('btnCopyPayslip');
+    if (btnCopyPay) {
+      btnCopyPay.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(currentPayslipText).then(function () {
+            showToast('Đã sao chép phiếu lương!');
+          }).catch(function () {
+            showToast('Đã sao chép phiếu lương!');
+          });
+        } else {
+          try {
+            const temp = document.createElement('textarea');
+            temp.value = currentPayslipText;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+          } catch (err) {}
           showToast('Đã sao chép phiếu lương!');
-        }).catch(function () {
-          showToast('Đã sao chép phiếu lương!');
+        }
+      });
+    }
+
+    const btnExpLogs = document.getElementById('btnExportLogsCsv');
+    if (btnExpLogs) {
+      btnExpLogs.addEventListener('click', function () {
+        const rows = [['Mã SV', 'Họ tên', 'Ngày', 'Ca làm', 'Giờ vào', 'Giờ ra', 'Số giờ', 'Trạng thái']];
+        state.logs.forEach(function (l) {
+          const emp = getEmployeeById(l.empId);
+          rows.push([l.empId, emp ? emp.name : l.empId, l.date, l.shift || '', l.inTime, l.outTime || '', l.hours, l.status]);
         });
-      } else {
-        try {
-          const temp = document.createElement('textarea');
-          temp.value = currentPayslipText;
-          document.body.appendChild(temp);
-          temp.select();
-          document.execCommand('copy');
-          document.body.removeChild(temp);
-        } catch (err) {}
-        showToast('Đã sao chép phiếu lương!');
-      }
-    });
-
-    document.getElementById('btnExportLogsCsv').addEventListener('click', function () {
-      const rows = [['Mã SV', 'Họ tên', 'Ngày', 'Ca làm', 'Giờ vào', 'Giờ ra', 'Số giờ', 'Trạng thái']];
-      state.logs.forEach(function (l) {
-        const emp = getEmployeeById(l.empId);
-        rows.push([l.empId, emp ? emp.name : l.empId, l.date, l.shift || '', l.inTime, l.outTime || '', l.hours, l.status]);
+        downloadCsv('lich-su-ca-lam-' + state.activeMonth + '.csv', rows);
       });
-      downloadCsv('lich-su-ca-lam-' + state.activeMonth + '.csv', rows);
-    });
+    }
 
-    document.getElementById('btnExportPayrollCsv').addEventListener('click', function () {
-      const rows = [['Tháng', 'Mã SV', 'Họ tên', 'Vị trí', 'Lương/giờ (0-100k)', 'Số ca', 'Tổng số giờ', 'Phụ cấp', 'Ứng trước', 'Thực lĩnh']];
-      state.employees.forEach(function (emp) {
-        const calc = computeEmployeePayroll(emp, state.activeMonth);
-        rows.push([
-          state.activeMonth,
-          emp.id,
-          emp.name,
-          emp.dept,
-          emp.dailyRate,
-          emp.baseDays,
-          emp.totalWorkHours || 0,
-          emp.allowance,
-          calc.advanceAmt,
-          calc.netPay
-        ]);
+    const btnExpPay = document.getElementById('btnExportPayrollCsv');
+    if (btnExpPay) {
+      btnExpPay.addEventListener('click', function () {
+        const rows = [['Tháng', 'Mã SV', 'Họ tên', 'Vị trí', 'Lương/giờ (0-100k)', 'Số ca', 'Tổng số giờ', 'Phụ cấp', 'Ứng trước', 'Thực lĩnh']];
+        state.employees.forEach(function (emp) {
+          const calc = computeEmployeePayroll(emp, state.activeMonth);
+          rows.push([
+            state.activeMonth, emp.id, emp.name, emp.dept, emp.dailyRate,
+            emp.baseDays, emp.totalWorkHours || 0, emp.allowance, calc.advanceAmt, calc.netPay
+          ]);
+        });
+        downloadCsv('bang-luong-sinh-vien-' + state.activeMonth + '.csv', rows);
       });
-      downloadCsv('bang-luong-sinh-vien-' + state.activeMonth + '.csv', rows);
-    });
-
-    ['btnToggleLocationMode', 'btnOpenQrModal', 'btnCloseQrModal', 'btnConfirmQrPunch',
-     'btnGridShiftTask', 'btnGridCashbook', 'btnGridLocationMap', 'btnCloseLocationMap',
-     'btnPunchFromMap', 'btnOpenWorkplaceModal', 'btnCloseWorkplaceModal',
-     'btnCancelWorkplaceModal', 'btnOpenCashbookModal', 'btnCloseCashbookModal',
-     'btnCancelCashbookModal'].forEach(function (id) {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener('click', function () { renderAll(); });
-    });
+    }
   }
 
   updateLiveClock();
   setInterval(updateLiveClock, 1000);
   initEvents();
-  switchMainTab(state.activeTab || 'checkin');
+  renderAll();
+  if (PAGE_NAME === 'checkin') {
+    loadMiniWeatherWidget();
+  }
 })();

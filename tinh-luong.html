@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <link rel="manifest" href="manifest.json" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="google-adsense-account" content="ca-pub-8127108819992526" />
+  <meta name="robots" content="index, follow" />
+  <meta name="description" content="Tổng kết bảng lương làm thêm sinh viên theo tháng, xem phiếu lương chi tiết, biểu đồ giờ làm 7 ngày và xuất file Excel CSV." />
+  <link rel="canonical" href="https://nhanle6531.github.io/PhanMemChamCong/tinh-luong.html" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <meta property="og:title" content="Bảng Tính Lương Part-Time & Biểu Đồ Giờ Làm - Chấm Công SV" />
+  <meta property="og:description" content="Tính lương thực lĩnh tự động theo giờ, phụ cấp, ứng lương và xuất phiếu lương CSV." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://nhanle6531.github.io/PhanMemChamCong/tinh-luong.html" />
+  <meta property="og:image" content="https://nhanle6531.github.io/PhanMemChamCong/assets/og-cover.png" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://nhanle6531.github.io/PhanMemChamCong/assets/og-cover.png" />
+  <meta name="theme-color" content="#f8fafc" />
+  <title>Tính Lương &amp; Thống Kê - Chấm Công Sinh Viên</title>
+  <script id="adsenseScriptTag" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8127108819992526" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Tính Lương & Thống Kê - Chấm Công Sinh Viên",
+        "url": "https://nhanle6531.github.io/PhanMemChamCong/tinh-luong.html",
+        "inLanguage": "vi"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Chấm công", "item": "https://nhanle6531.github.io/PhanMemChamCong/" },
+          { "@type": "ListItem", "position": 2, "name": "Tính lương", "item": "https://nhanle6531.github.io/PhanMemChamCong/tinh-luong.html" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <script defer src="./assets/ads-data.js"></script>
+  <script defer src="./assets/app.js"></script>
+</head>
+<body data-page="payroll" class="min-h-screen pb-24 antialiased text-slate-900">
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-4xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <a href="./index.html" class="flex items-center gap-2.5 min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="17" rx="4" fill="#ffffff"/>
+            <path d="M8.5 14.5l2.3 2.3 4.7-4.8" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-base leading-tight text-slate-900 truncate">Chấm Công SV</h1>
+          <p class="text-[11px] text-slate-500 truncate hidden sm:block">Tổng kết lương &amp; xuất CSV</p>
+        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-1" aria-label="Điều hướng chính">
+        <a href="./index.html" class="desktop-nav-link">Chấm công</a>
+        <a href="./thoi-tiet.html" class="desktop-nav-link">Thời tiết</a>
+        <a href="./nhan-vien.html" class="desktop-nav-link">Nhân viên</a>
+        <a href="./bang-cong.html" class="desktop-nav-link">Bảng công</a>
+        <a href="./tinh-luong.html" class="desktop-nav-link active">Tính lương</a>
+        <a href="./video.html" class="desktop-nav-link">Video</a>
+      </nav>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <a href="./video.html" class="md:hidden px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">▶ Video</a>
+        <button id="btnOpenAdMonetize" type="button" class="hidden"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+    <!-- Month Switcher + Payroll Table -->
+    <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Bảng Tính Lương (<span id="payrollMonthTitle">Tháng hiện tại</span>)</h2>
+          <p class="text-xs text-slate-500">Thực nhận = Tổng tiền các ca + Phụ cấp/Thưởng − Ứng trước</p>
+        </div>
+        <button id="btnExportPayrollCsv" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">Xuất Bảng Lương (CSV)</button>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="btnPrevMonth" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">◀</button>
+        <input id="inputActiveMonth" type="month" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-slate-50 focus:outline-none" />
+        <button id="btnNextMonth" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">▶</button>
+        <button id="btnJumpCurrentMonth" type="button" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition">Hôm nay</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-100">
+          <p class="text-xs text-blue-600 font-semibold">Tổng tiền lương tháng</p>
+          <p id="summaryTotalPayroll" class="text-base sm:text-lg font-extrabold text-blue-900 mt-0.5 tabular-nums">0 ₫</p>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-100">
+          <p class="text-xs text-emerald-600 font-semibold">Tổng số giờ làm trong tháng</p>
+          <p id="summaryTotalOtHours" class="text-base sm:text-lg font-extrabold text-emerald-900 mt-0.5 tabular-nums">0 giờ</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-semibold text-slate-400 uppercase">
+              <th class="py-2 px-2">Sinh viên</th>
+              <th class="py-2 px-2">Lương/giờ</th>
+              <th class="py-2 px-2">Số ca (Giờ)</th>
+              <th class="py-2 px-2">Phụ cấp</th>
+              <th class="py-2 px-2">Ứng trước</th>
+              <th class="py-2 px-2">Thực lĩnh</th>
+              <th class="py-2 px-2 text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="payrollTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+      <h3 class="text-xs font-extrabold text-slate-700 mb-2">Biểu đồ số giờ làm trong 7 ngày gần nhất</h3>
+      <div class="relative h-52">
+        <canvas id="attendanceChart"></canvas>
+      </div>
+    </section>
+
+    <aside class="ad-slot-zone ad-zone-container hidden" data-ad-zone="payrollMid" aria-label="Quảng cáo"></aside>
+
+    <footer class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-2 text-xs text-slate-600">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-slate-800">Chấm Công Sinh Viên Pro</span>
+        <div class="flex flex-wrap gap-3">
+          <a href="./chinh-sach-bao-mat.html" class="text-blue-600 hover:underline font-semibold">Bảo mật</a>
+          <a href="./dieu-khoan-su-dung.html" class="text-blue-600 hover:underline font-semibold">Điều khoản</a>
+          <a href="./gioi-thieu.html" class="text-blue-600 hover:underline font-semibold">Liên hệ</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 shadow-lg bottom-nav-safe md:hidden">
+    <div class="max-w-lg mx-auto grid grid-cols-5 gap-0.5 px-1.5 pt-1.5">
+      <a href="./index.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+        <span class="text-[10px] mt-0.5">Chấm công</span>
+      </a>
+      <a href="./thoi-tiet.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+        <span class="text-[10px] mt-0.5">Thời tiết</span>
+      </a>
+      <a href="./nhan-vien.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        <span class="text-[10px] mt-0.5">Nhân viên</span>
+      </a>
+      <a href="./bang-cong.html" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+        <span class="text-[10px] mt-0.5">Bảng công</span>
+        <span id="navBadgeRequests" class="hidden absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold items-center justify-center">0</span>
+      </a>
+      <a href="./tinh-luong.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-600 font-bold bg-blue-50/80 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <span class="text-[10px] mt-0.5">Lương</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- MODAL PAYSLIP -->
+  <div id="modalPayslip" role="dialog" aria-modal="true" class="modal-overlay-scroll fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-start sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-800">Phiếu Lương Sinh Viên</h3>
+        <button id="btnClosePayslipModal" type="button" class="text-slate-400 hover:text-slate-600 text-sm font-bold px-2">✕</button>
+      </div>
+      <div id="payslipContent" class="space-y-2.5 text-xs"></div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="btnCopyPayslip" type="button" class="px-3.5 py-2 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs font-bold">Sao chép phiếu lương</button>
+        <button id="btnOkPayslipModal" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" role="status" aria-live="polite" class="fixed top-16 right-4 z-50 max-w-xs bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none translate-y-2">
+    <span id="toastIcon" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMessage">Đã cập nhật!</span>
+  </div>
+</body>
+</html>

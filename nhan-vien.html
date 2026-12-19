@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <link rel="manifest" href="manifest.json" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="google-adsense-account" content="ca-pub-8127108819992526" />
+  <meta name="robots" content="index, follow" />
+  <meta name="description" content="Quản lý danh sách sinh viên làm thêm part-time, cài đặt mức lương theo giờ, chấm công nhanh và xem phiếu lương cá nhân." />
+  <link rel="canonical" href="https://nhanle6531.github.io/PhanMemChamCong/nhan-vien.html" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <meta property="og:title" content="Quản Lý Nhân Viên Part-Time - Chấm Công Sinh Viên" />
+  <meta property="og:description" content="Thêm, sửa, tìm kiếm nhân sự part-time và chấm công nhanh theo ca." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://nhanle6531.github.io/PhanMemChamCong/nhan-vien.html" />
+  <meta property="og:image" content="https://nhanle6531.github.io/PhanMemChamCong/assets/og-cover.png" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://nhanle6531.github.io/PhanMemChamCong/assets/og-cover.png" />
+  <meta name="theme-color" content="#f8fafc" />
+  <title>Danh Sách Nhân Viên Part-Time - Chấm Công Sinh Viên</title>
+  <script id="adsenseScriptTag" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8127108819992526" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Danh Sách Nhân Viên Part-Time - Chấm Công Sinh Viên",
+        "url": "https://nhanle6531.github.io/PhanMemChamCong/nhan-vien.html",
+        "inLanguage": "vi"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Chấm công", "item": "https://nhanle6531.github.io/PhanMemChamCong/" },
+          { "@type": "ListItem", "position": 2, "name": "Nhân viên", "item": "https://nhanle6531.github.io/PhanMemChamCong/nhan-vien.html" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <script defer src="./assets/ads-data.js"></script>
+  <script defer src="./assets/app.js"></script>
+</head>
+<body data-page="employees" class="min-h-screen pb-24 antialiased text-slate-900">
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-4xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <a href="./index.html" class="flex items-center gap-2.5 min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="17" rx="4" fill="#ffffff"/>
+            <path d="M8.5 14.5l2.3 2.3 4.7-4.8" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-base leading-tight text-slate-900 truncate">Chấm Công SV</h1>
+          <p class="text-[11px] text-slate-500 truncate hidden sm:block">Quản lý nhân sự part-time</p>
+        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-1" aria-label="Điều hướng chính">
+        <a href="./index.html" class="desktop-nav-link">Chấm công</a>
+        <a href="./thoi-tiet.html" class="desktop-nav-link">Thời tiết</a>
+        <a href="./nhan-vien.html" class="desktop-nav-link active">Nhân viên</a>
+        <a href="./bang-cong.html" class="desktop-nav-link">Bảng công</a>
+        <a href="./tinh-luong.html" class="desktop-nav-link">Tính lương</a>
+        <a href="./video.html" class="desktop-nav-link">Video</a>
+      </nav>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <a href="./video.html" class="md:hidden px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">▶ Video</a>
+        <button id="btnOpenAdMonetize" type="button" class="hidden"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+    <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Danh sách Sinh viên làm thêm</h2>
+          <p class="text-xs text-slate-500">Cài đặt mức lương/giờ (0 – 100.000₫) và chấm công nhanh từng bạn</p>
+        </div>
+        <button id="btnOpenAddEmployee" type="button" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <span>+ Thêm nhân viên</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div class="sm:col-span-2">
+          <input id="inputSearchEmployee" type="text" placeholder="Tìm tên sinh viên, SĐT..." class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <select id="selectFilterDept" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white">
+            <option value="ALL">Tất cả vị trí</option>
+            <option value="Phục vụ">Phục vụ</option>
+            <option value="Pha chế">Pha chế</option>
+            <option value="Thu ngân">Thu ngân</option>
+            <option value="Bán hàng">Bán hàng</option>
+            <option value="Khác">Khác</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <div id="employeeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+    <aside class="ad-slot-zone ad-zone-container hidden" data-ad-zone="employeesMid" aria-label="Quảng cáo"></aside>
+
+    <footer class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-2 text-xs text-slate-600">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-slate-800">Chấm Công Sinh Viên Pro</span>
+        <div class="flex flex-wrap gap-3">
+          <a href="./chinh-sach-bao-mat.html" class="text-blue-600 hover:underline font-semibold">Bảo mật</a>
+          <a href="./dieu-khoan-su-dung.html" class="text-blue-600 hover:underline font-semibold">Điều khoản</a>
+          <a href="./gioi-thieu.html" class="text-blue-600 hover:underline font-semibold">Liên hệ</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 shadow-lg bottom-nav-safe md:hidden">
+    <div class="max-w-lg mx-auto grid grid-cols-5 gap-0.5 px-1.5 pt-1.5">
+      <a href="./index.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+        <span class="text-[10px] mt-0.5">Chấm công</span>
+      </a>
+      <a href="./thoi-tiet.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+        <span class="text-[10px] mt-0.5">Thời tiết</span>
+      </a>
+      <a href="./nhan-vien.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-600 font-bold bg-blue-50/80 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        <span class="text-[10px] mt-0.5">Nhân viên</span>
+      </a>
+      <a href="./bang-cong.html" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+        <span class="text-[10px] mt-0.5">Bảng công</span>
+        <span id="navBadgeRequests" class="hidden absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold items-center justify-center">0</span>
+      </a>
+      <a href="./tinh-luong.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <span class="text-[10px] mt-0.5">Lương</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- MODAL EMPLOYEE -->
+  <div id="modalEmployee" role="dialog" aria-modal="true" aria-labelledby="modalEmployeeTitle" class="modal-overlay-scroll fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-start sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="modalEmployeeTitle" class="text-base font-extrabold text-slate-800">Thêm sinh viên làm thêm</h3>
+        <button id="btnCloseEmployeeModal" type="button" aria-label="Đóng" class="text-slate-400 hover:text-slate-600 text-sm font-bold px-2">✕</button>
+      </div>
+      <form id="formEmployee" class="space-y-3">
+        <input type="hidden" id="empEditId" />
+        <div>
+          <label for="empNameInput" class="text-xs font-semibold text-slate-600 block mb-1">Họ tên sinh viên / Tên công việc *</label>
+          <input id="empNameInput" type="text" required placeholder="VD: Nguyễn Văn A..." class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="empDeptInput" class="text-xs font-semibold text-slate-600 block mb-1">Vị trí làm thêm</label>
+            <select id="empDeptInput" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white">
+              <option value="Phục vụ">Phục vụ</option>
+              <option value="Pha chế">Pha chế</option>
+              <option value="Thu ngân">Thu ngân</option>
+              <option value="Bán hàng">Bán hàng</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div>
+            <label for="empRoleInput" class="text-xs font-semibold text-slate-600 block mb-1">Ca đăng ký &amp; Số tiếng</label>
+            <input id="empRoleInput" type="text" placeholder="VD: Ca sáng 6 tiếng" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="empPhoneInput" class="text-xs font-semibold text-slate-600 block mb-1">Số điện thoại</label>
+            <input id="empPhoneInput" type="text" placeholder="09xxxxxxxx" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label for="empRateInput" class="text-xs font-bold text-blue-700 block mb-1">Mức lương/giờ (0 – 100k)</label>
+            <input id="empRateInput" type="number" required min="0" max="100000" step="500" value="0" class="w-full px-3 py-2 text-xs sm:text-sm font-bold text-blue-800 rounded-xl border border-blue-300 tabular-nums" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="empBaseDaysInput" class="text-xs font-semibold text-slate-600 block mb-1">Số ca ban đầu</label>
+            <input id="empBaseDaysInput" type="number" min="0" max="100" step="0.5" value="0" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 tabular-nums" />
+          </div>
+          <div>
+            <label for="empAllowanceInput" class="text-xs font-semibold text-slate-600 block mb-1">Phụ cấp thêm (VNĐ)</label>
+            <input id="empAllowanceInput" type="number" min="0" step="1000" value="0" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 tabular-nums" />
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="btnCancelEmployeeModal" type="button" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold">Hủy</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Lưu thông tin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PAYSLIP -->
+  <div id="modalPayslip" role="dialog" aria-modal="true" class="modal-overlay-scroll fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-start sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-800">Phiếu Lương Sinh Viên</h3>
+        <button id="btnClosePayslipModal" type="button" aria-label="Đóng" class="text-slate-400 hover:text-slate-600 text-sm font-bold px-2">✕</button>
+      </div>
+      <div id="payslipContent" class="space-y-2.5 text-xs"></div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="btnCopyPayslip" type="button" class="px-3.5 py-2 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs font-bold">Sao chép phiếu lương</button>
+        <button id="btnOkPayslipModal" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRM DELETE -->
+  <div id="modalConfirmDelete" role="dialog" aria-modal="true" class="modal-overlay-scroll fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-3.5 sm:p-4">
+    <div id="confirmDeleteBox" class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border-2 border-amber-300 space-y-3.5 my-auto transition-all">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+        <span id="confirmDeleteStepBadge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold uppercase tracking-wide">Bước 1/2</span>
+        <div class="flex items-center gap-1">
+          <span id="confirmStepDot1" class="w-6 h-1.5 rounded-full bg-amber-500"></span>
+          <span id="confirmStepDot2" class="w-6 h-1.5 rounded-full bg-slate-200"></span>
+        </div>
+      </div>
+      <div class="flex items-start justify-between gap-2.5">
+        <div class="flex items-center gap-3">
+          <div id="confirmDeleteIconBox" class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0">⚠️</div>
+          <div>
+            <h3 id="confirmDeleteTitle" class="text-sm sm:text-base font-extrabold text-slate-900">Xác nhận xóa?</h3>
+            <p id="confirmDeleteSubtitle" class="text-[11px] font-semibold text-amber-700 mt-0.5"></p>
+          </div>
+        </div>
+        <button id="btnCloseConfirmDelete" type="button" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="confirmDeleteAlertBox" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5 text-xs">
+        <p id="confirmDeleteMessage" class="font-semibold text-slate-800"></p>
+        <p id="confirmDeleteStats" class="text-[11px] font-bold text-rose-700 pt-1 border-t border-amber-200/80"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btnCancelConfirmDelete" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-800 text-xs font-extrabold">Hủy</button>
+        <button id="btnExecuteConfirmDelete" type="button" class="py-2.5 px-3 rounded-xl bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center gap-1">
+          <span id="confirmDeleteBtnIcon">🗑️</span>
+          <span id="confirmDeleteBtnLabel">Xác nhận</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" role="status" aria-live="polite" class="fixed top-16 right-4 z-50 max-w-xs bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none translate-y-2">
+    <span id="toastIcon" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMessage">Đã cập nhật!</span>
+  </div>
+</body>
+</html>

@@ -6,7 +6,12 @@
       preEditorial: '',
       bottomPage: '',
       articleTop: '',
-      articleBottom: ''
+      articleBottom: '',
+      employeesMid: '',
+      timesheetMid: '',
+      payrollMid: '',
+      weatherMid: '',
+      videoMid: ''
     }
   };
 

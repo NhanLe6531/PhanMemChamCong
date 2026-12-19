@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <link rel="manifest" href="manifest.json" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="google-adsense-account" content="ca-pub-8127108819992526" />
+  <meta name="robots" content="index, follow" />
+  <meta name="description" content="Trình phát video đa nền tảng cho sinh viên: dán link YouTube, YouTube Shorts, TikTok, Facebook Video, Vimeo hoặc Dailymotion để xem trực tiếp và lưu danh sách cá nhân." />
+  <link rel="canonical" href="https://nhanle6531.github.io/PhanMemChamCong/video.html" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <meta property="og:title" content="Trình Phát Video Đa Nền Tảng (YouTube, TikTok, Facebook) - Chấm Công SV" />
+  <meta property="og:description" content="Xem video học tập, thư giãn giữa ca từ YouTube, TikTok, Facebook, Vimeo ngay trên web." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://nhanle6531.github.io/PhanMemChamCong/video.html" />
+  <meta property="og:image" content="https://nhanle6531.github.io/PhanMemChamCong/assets/og-cover.png" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://nhanle6531.github.io/PhanMemChamCong/assets/og-cover.png" />
+  <meta name="theme-color" content="#f8fafc" />
+  <title>Xem Video Đa Nền Tảng - Chấm Công Sinh Viên</title>
+  <script id="adsenseScriptTag" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8127108819992526" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Trình Phát Video Đa Nền Tảng - Chấm Công Sinh Viên",
+        "url": "https://nhanle6531.github.io/PhanMemChamCong/video.html",
+        "inLanguage": "vi"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Chấm công", "item": "https://nhanle6531.github.io/PhanMemChamCong/" },
+          { "@type": "ListItem", "position": 2, "name": "Xem Video", "item": "https://nhanle6531.github.io/PhanMemChamCong/video.html" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <script defer src="./assets/ads-data.js"></script>
+  <script defer src="./assets/ads-loader.js"></script>
+  <script defer src="./assets/video.js"></script>
+</head>
+<body data-page="video" class="min-h-screen pb-24 antialiased text-slate-900">
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-4xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <a href="./index.html" class="flex items-center gap-2.5 min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="17" rx="4" fill="#ffffff"/>
+            <path d="M8.5 14.5l2.3 2.3 4.7-4.8" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-base leading-tight text-slate-900 truncate">Chấm Công SV</h1>
+          <p class="text-[11px] text-slate-500 truncate hidden sm:block">Góc Video thư giãn &amp; học tập</p>
+        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-1" aria-label="Điều hướng chính">
+        <a href="./index.html" class="desktop-nav-link">Chấm công</a>
+        <a href="./thoi-tiet.html" class="desktop-nav-link">Thời tiết</a>
+        <a href="./nhan-vien.html" class="desktop-nav-link">Nhân viên</a>
+        <a href="./bang-cong.html" class="desktop-nav-link">Bảng công</a>
+        <a href="./tinh-luong.html" class="desktop-nav-link">Tính lương</a>
+        <a href="./video.html" class="desktop-nav-link active">Video</a>
+      </nav>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <a href="./index.html" class="md:hidden px-2.5 py-1 rounded-xl bg-blue-50 text-blue-700 text-[11px] font-bold">← Chấm công</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="videoMainContainer" class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+    <!-- Video URL Parser Bar -->
+    <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3">
+      <div>
+        <h2 class="text-base font-extrabold text-slate-900">Trình Phát Video Đa Nền Tảng</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Dán link <strong>YouTube</strong>, <strong>YouTube Shorts</strong>, <strong>TikTok</strong>, <strong>Facebook Video/Reel</strong>, <strong>Vimeo</strong> hoặc <strong>Dailymotion</strong> để phát trực tiếp.</p>
+      </div>
+      <form id="formVideoUrl" class="flex flex-col sm:flex-row gap-2">
+        <input id="inputVideoUrl" type="url" required placeholder="Dán link video vào đây (VD: https://www.youtube.com/watch?v=... hoặc https://www.tiktok.com/@.../video/...)" class="flex-1 px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shrink-0 transition">Phát video</button>
+      </form>
+      <p id="videoParseError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
+    </section>
+
+    <!-- Video Player Stage -->
+    <section class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-xs border border-slate-200/80 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="videoPlatformBadge" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-extrabold">YouTube</span>
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <button id="btnToggleAspect" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Khung ngang 16:9</button>
+          <button id="btnToggleTheater" type="button" class="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Chế độ Rạp</button>
+          <button id="btnSaveToWatchlist" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold">+ Lưu danh sách</button>
+          <a id="btnOpenExternalVideo" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Mở trang gốc ↗</a>
+        </div>
+      </div>
+
+      <div id="videoPlayerStage" class="video-frame-16x9">
+        <div id="videoPlaceholder" class="absolute inset-0 flex items-center justify-center text-slate-400 text-xs p-4 text-center">
+          Dán link video ở trên để phát...
+        </div>
+        <iframe id="videoEmbedIframe" class="hidden" title="Trình phát video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+    </section>
+
+    <aside class="ad-slot-zone ad-zone-container hidden" data-ad-zone="videoMid" aria-label="Quảng cáo"></aside>
+
+    <!-- Curated Student Picks -->
+    <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-extrabold text-slate-900">Gợi ý video cho sinh viên</h3>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-video-cat="Tất cả" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold">Tất cả</button>
+          <button type="button" data-video-cat="Lo-fi Học Bài" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-semibold">Lo-fi Học Bài</button>
+          <button type="button" data-video-cat="Kỹ Năng F&B" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-semibold">Kỹ Năng F&amp;B</button>
+          <button type="button" data-video-cat="Tiếng Anh" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-semibold">Tiếng Anh</button>
+        </div>
+      </div>
+      <div id="curatedVideoGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- Personal Watchlist -->
+    <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-2.5">
+      <h3 class="text-sm font-extrabold text-slate-900">Danh sách video đã lưu</h3>
+      <div id="videoWatchlist" class="space-y-2"></div>
+    </section>
+
+    <!-- Technical & Policy Note -->
+    <section class="bg-slate-100 rounded-2xl p-3.5 border border-slate-200 text-[11px] text-slate-600 leading-relaxed">
+      <strong>Lưu ý kỹ thuật:</strong> Các nền tảng lớn như YouTube, TikTok, Facebook chặn nhúng toàn bộ trang web dạng "trình duyệt thu nhỏ" (qua chính sách bảo mật <code>X-Frame-Options</code> / <code>CSP</code>). Vì vậy trang này sử dụng <strong>trình phát nhúng chính thức (Official Embed Player)</strong> của từng nền tảng — giúp phát ổn định, tôn trọng bản quyền và tuân thủ chính sách Google AdSense.
+    </section>
+
+    <footer class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-2 text-xs text-slate-600">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-slate-800">Chấm Công Sinh Viên Pro</span>
+        <div class="flex flex-wrap gap-3">
+          <a href="./chinh-sach-bao-mat.html" class="text-blue-600 hover:underline font-semibold">Bảo mật</a>
+          <a href="./dieu-khoan-su-dung.html" class="text-blue-600 hover:underline font-semibold">Điều khoản</a>
+          <a href="./gioi-thieu.html" class="text-blue-600 hover:underline font-semibold">Liên hệ</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 shadow-lg bottom-nav-safe md:hidden">
+    <div class="max-w-lg mx-auto grid grid-cols-5 gap-0.5 px-1.5 pt-1.5">
+      <a href="./index.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+        <span class="text-[10px] mt-0.5">Chấm công</span>
+      </a>
+      <a href="./thoi-tiet.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+        <span class="text-[10px] mt-0.5">Thời tiết</span>
+      </a>
+      <a href="./nhan-vien.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        <span class="text-[10px] mt-0.5">Nhân viên</span>
+      </a>
+      <a href="./bang-cong.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+        <span class="text-[10px] mt-0.5">Bảng công</span>
+      </a>
+      <a href="./tinh-luong.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <span class="text-[10px] mt-0.5">Lương</span>
+      </a>
+    </div>
+  </nav>
+
+  <div id="toastBox" role="status" aria-live="polite" class="fixed top-16 right-4 z-50 max-w-xs bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none translate-y-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMessage">Đã cập nhật!</span>
+  </div>
+</body>
+</html>

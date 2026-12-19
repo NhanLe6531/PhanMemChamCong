@@ -26,7 +26,12 @@
 
     var zoneLabels = {
       articleTop: 'Khung QC Bài viết #1 — Đầu bài viết',
-      articleBottom: 'Khung QC Bài viết #2 — Cuối bài viết'
+      articleBottom: 'Khung QC Bài viết #2 — Cuối bài viết',
+      weatherMid: 'Khung QC Trang Thời Tiết',
+      videoMid: 'Khung QC Trang Video',
+      employeesMid: 'Khung QC Trang Nhân Viên',
+      timesheetMid: 'Khung QC Trang Bảng Công',
+      payrollMid: 'Khung QC Trang Tính Lương'
     };
 
     var zones = document.querySelectorAll('.ad-slot-zone[data-ad-zone]');

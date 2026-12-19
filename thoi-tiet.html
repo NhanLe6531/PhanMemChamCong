@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <link rel="manifest" href="manifest.json" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="google-adsense-account" content="ca-pub-8127108819992526" />
+  <meta name="robots" content="index, follow" />
+  <meta name="description" content="Xem dự báo thời tiết theo ca làm việc (Ca Sáng, Ca Chiều, Ca Tối), gợi ý trang phục, nhắc nhở trước giờ vào ca và checklist đồ dùng đi làm cho sinh viên." />
+  <link rel="canonical" href="https://nhanle6531.github.io/PhanMemChamCong/thoi-tiet.html" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <meta property="og:title" content="Dự Báo Thời Tiết & Nhắc Nhở Trước Khi Đi Làm - Chấm Công SV" />
+  <meta property="og:description" content="Dự báo thời tiết theo ca làm việc, cảnh báo mưa/nắng nóng và nhắc nhở chuẩn bị trước giờ vào ca." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://nhanle6531.github.io/PhanMemChamCong/thoi-tiet.html" />
+  <meta property="og:image" content="https://nhanle6531.github.io/PhanMemChamCong/assets/og-cover.png" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://nhanle6531.github.io/PhanMemChamCong/assets/og-cover.png" />
+  <meta name="theme-color" content="#f8fafc" />
+  <title>Thời Tiết &amp; Nhắc Nhở Đi Làm - Chấm Công Sinh Viên</title>
+  <script id="adsenseScriptTag" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8127108819992526" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Dự Báo Thời Tiết & Nhắc Nhở Trước Khi Đi Làm",
+        "url": "https://nhanle6531.github.io/PhanMemChamCong/thoi-tiet.html",
+        "applicationCategory": "UtilitiesApplication",
+        "inLanguage": "vi"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Chấm công", "item": "https://nhanle6531.github.io/PhanMemChamCong/" },
+          { "@type": "ListItem", "position": 2, "name": "Thời tiết & Nhắc nhở", "item": "https://nhanle6531.github.io/PhanMemChamCong/thoi-tiet.html" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <script defer src="./assets/ads-data.js"></script>
+  <script defer src="./assets/ads-loader.js"></script>
+  <script defer src="./assets/weather.js"></script>
+</head>
+<body data-page="weather" class="min-h-screen pb-24 antialiased text-slate-900">
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-4xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <a href="./index.html" class="flex items-center gap-2.5 min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="17" rx="4" fill="#ffffff"/>
+            <path d="M8.5 14.5l2.3 2.3 4.7-4.8" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-base leading-tight text-slate-900 truncate">Chấm Công SV</h1>
+          <p class="text-[11px] text-slate-500 truncate hidden sm:block">Thời tiết &amp; nhắc nhở đi làm</p>
+        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-1" aria-label="Điều hướng chính">
+        <a href="./index.html" class="desktop-nav-link">Chấm công</a>
+        <a href="./thoi-tiet.html" class="desktop-nav-link active">Thời tiết</a>
+        <a href="./nhan-vien.html" class="desktop-nav-link">Nhân viên</a>
+        <a href="./bang-cong.html" class="desktop-nav-link">Bảng công</a>
+        <a href="./tinh-luong.html" class="desktop-nav-link">Tính lương</a>
+        <a href="./video.html" class="desktop-nav-link">Video</a>
+      </nav>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <a href="./video.html" class="md:hidden px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">▶ Video</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+    <!-- Location Controls -->
+    <section class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+        <label for="selectWeatherCity" class="text-xs font-bold text-slate-500 shrink-0">Khu vực:</label>
+        <select id="selectWeatherCity" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 focus:outline-none"></select>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnUseGpsWeather" type="button" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition">Vị trí hiện tại</button>
+        <button id="btnRefreshWeather" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Làm mới</button>
+      </div>
+    </section>
+
+    <!-- Current Weather Hero -->
+    <section class="weather-hero-card rounded-2xl p-4 sm:p-5 shadow-xs border border-sky-200/80 space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span id="weatherStatusBadge" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">Cập nhật trực tiếp</span>
+          <h2 id="weatherCityTitle" class="text-lg font-extrabold text-slate-900 mt-1">TP. Hồ Chí Minh</h2>
+          <p id="weatherCurrentDesc" class="text-xs text-slate-600 font-medium">Đang tải dữ liệu...</p>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span id="weatherCurrentIcon" class="text-4xl sm:text-5xl">⛅</span>
+          <span id="weatherCurrentTemp" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tabular-nums">--°C</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center bg-white/80 rounded-xl p-2.5 border border-sky-100 text-xs">
+        <div>
+          <p class="text-[10px] text-slate-400 font-semibold">Cảm giác như</p>
+          <p id="weatherFeelsLike" class="font-extrabold text-slate-800 mt-0.5 tabular-nums">--°C</p>
+        </div>
+        <div class="border-x border-slate-200/80">
+          <p class="text-[10px] text-slate-400 font-semibold">Độ ẩm</p>
+          <p id="weatherHumidity" class="font-extrabold text-blue-700 mt-0.5 tabular-nums">--%</p>
+        </div>
+        <div>
+          <p class="text-[10px] text-slate-400 font-semibold">Sức gió</p>
+          <p id="weatherWind" class="font-extrabold text-slate-800 mt-0.5 tabular-nums">-- km/h</p>
+        </div>
+      </div>
+
+      <!-- Shift-by-Shift Breakdown -->
+      <div>
+        <h3 class="text-xs font-extrabold text-slate-700 mb-2">Dự báo theo ca làm hôm nay</h3>
+        <div id="weatherShiftCards" class="grid grid-cols-3 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Smart Pre-Shift Advice -->
+    <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-2">
+      <h3 class="text-sm font-extrabold text-slate-900">Gợi ý chuẩn bị trước khi ra khỏi nhà</h3>
+      <ul id="weatherAdviceList" class="space-y-1.5"></ul>
+    </section>
+
+    <!-- Pre-Shift Reminder & Packing Checklist -->
+    <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3.5">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Nhắc nhở trước giờ vào ca</h3>
+          <p id="reminderCountdownText" class="text-xs font-semibold text-blue-600 mt-0.5">Đang tính thời gian...</p>
+        </div>
+        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+          <input id="toggleShiftReminder" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" />
+          <span>Bật nhắc</span>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div>
+          <label for="inputShiftStartTime" class="text-[11px] font-bold text-slate-500 block mb-1">Giờ bắt đầu ca</label>
+          <input id="inputShiftStartTime" type="time" value="17:00" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold text-slate-800 bg-slate-50" />
+        </div>
+        <div>
+          <label for="selectReminderLead" class="text-[11px] font-bold text-slate-500 block mb-1">Nhắc trước</label>
+          <select id="selectReminderLead" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 font-bold text-slate-800 bg-slate-50">
+            <option value="15">15 phút</option>
+            <option value="30" selected>30 phút</option>
+            <option value="45">45 phút</option>
+            <option value="60">60 phút</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pt-1 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-xs font-extrabold text-slate-800">Checklist đồ cần mang đi làm</h4>
+          <button id="btnResetChecklist" type="button" class="text-[11px] font-bold text-blue-600 hover:underline">Đặt lại</button>
+        </div>
+        <div id="preshiftChecklist" class="space-y-1.5"></div>
+        <div class="flex items-center gap-2 pt-1">
+          <input id="inputNewChecklistItem" type="text" placeholder="Thêm đồ cần mang (VD: Thẻ ngân hàng...)" class="flex-1 px-3 py-1.5 text-xs rounded-xl border border-slate-200" />
+          <button id="btnAddChecklistItem" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0">+ Thêm</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="ad-slot-zone ad-zone-container hidden" data-ad-zone="weatherMid" aria-label="Quảng cáo"></aside>
+
+    <!-- 7-Day Forecast -->
+    <section class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-2.5">
+      <h3 class="text-sm font-extrabold text-slate-900">Dự báo 7 ngày tới</h3>
+      <div id="weatherSevenDays" class="space-y-1.5"></div>
+    </section>
+
+    <footer class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-2 text-xs text-slate-600">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-slate-800">Chấm Công Sinh Viên Pro • Dữ liệu Open-Meteo</span>
+        <div class="flex flex-wrap gap-3">
+          <a href="./chinh-sach-bao-mat.html" class="text-blue-600 hover:underline font-semibold">Bảo mật</a>
+          <a href="./dieu-khoan-su-dung.html" class="text-blue-600 hover:underline font-semibold">Điều khoản</a>
+          <a href="./gioi-thieu.html" class="text-blue-600 hover:underline font-semibold">Liên hệ</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 shadow-lg bottom-nav-safe md:hidden">
+    <div class="max-w-lg mx-auto grid grid-cols-5 gap-0.5 px-1.5 pt-1.5">
+      <a href="./index.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+        <span class="text-[10px] mt-0.5">Chấm công</span>
+      </a>
+      <a href="./thoi-tiet.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-600 font-bold bg-blue-50/80 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+        <span class="text-[10px] mt-0.5">Thời tiết</span>
+      </a>
+      <a href="./nhan-vien.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        <span class="text-[10px] mt-0.5">Nhân viên</span>
+      </a>
+      <a href="./bang-cong.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+        <span class="text-[10px] mt-0.5">Bảng công</span>
+      </a>
+      <a href="./tinh-luong.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <span class="text-[10px] mt-0.5">Lương</span>
+      </a>
+    </div>
+  </nav>
+
+  <div id="toastBox" role="status" aria-live="polite" class="fixed top-16 right-4 z-50 max-w-xs bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none translate-y-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMessage">Đã cập nhật!</span>
+  </div>
+</body>
+</html>

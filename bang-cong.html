@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <link rel="manifest" href="manifest.json" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="google-adsense-account" content="ca-pub-8127108819992526" />
+  <meta name="robots" content="index, follow" />
+  <meta name="description" content="Theo dõi nhật ký chấm công vào/ra ca, đơn xin nghỉ phép, tăng ca OT, ghi chú công việc trong ca và xuất báo cáo CSV." />
+  <link rel="canonical" href="https://nhanle6531.github.io/PhanMemChamCong/bang-cong.html" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <meta property="og:title" content="Nhật Ký Bảng Công & Đơn Nghỉ Phép - Chấm Công Sinh Viên" />
+  <meta property="og:description" content="Xem lịch sử vào/ra ca, chấm bù giờ, duyệt đơn nghỉ phép/OT và checklist công việc trong ca." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://nhanle6531.github.io/PhanMemChamCong/bang-cong.html" />
+  <meta property="og:image" content="https://nhanle6531.github.io/PhanMemChamCong/assets/og-cover.png" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://nhanle6531.github.io/PhanMemChamCong/assets/og-cover.png" />
+  <meta name="theme-color" content="#f8fafc" />
+  <title>Bảng Công &amp; Đơn Xin Phép - Chấm Công Sinh Viên</title>
+  <script id="adsenseScriptTag" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8127108819992526" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Bảng Công & Đơn Xin Phép - Chấm Công Sinh Viên",
+        "url": "https://nhanle6531.github.io/PhanMemChamCong/bang-cong.html",
+        "inLanguage": "vi"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Chấm công", "item": "https://nhanle6531.github.io/PhanMemChamCong/" },
+          { "@type": "ListItem", "position": 2, "name": "Bảng công", "item": "https://nhanle6531.github.io/PhanMemChamCong/bang-cong.html" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <script defer src="./assets/ads-data.js"></script>
+  <script defer src="./assets/app.js"></script>
+</head>
+<body data-page="timesheet" class="min-h-screen pb-24 antialiased text-slate-900">
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-4xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <a href="./index.html" class="flex items-center gap-2.5 min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="17" rx="4" fill="#ffffff"/>
+            <path d="M8.5 14.5l2.3 2.3 4.7-4.8" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-base leading-tight text-slate-900 truncate">Chấm Công SV</h1>
+          <p class="text-[11px] text-slate-500 truncate hidden sm:block">Nhật ký ca &amp; đơn xin phép</p>
+        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-1" aria-label="Điều hướng chính">
+        <a href="./index.html" class="desktop-nav-link">Chấm công</a>
+        <a href="./thoi-tiet.html" class="desktop-nav-link">Thời tiết</a>
+        <a href="./nhan-vien.html" class="desktop-nav-link">Nhân viên</a>
+        <a href="./bang-cong.html" class="desktop-nav-link active">Bảng công</a>
+        <a href="./tinh-luong.html" class="desktop-nav-link">Tính lương</a>
+        <a href="./video.html" class="desktop-nav-link">Video</a>
+      </nav>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <a href="./video.html" class="md:hidden px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">▶ Video</a>
+        <button id="btnOpenAdMonetize" type="button" class="hidden"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+    <div class="bg-white rounded-2xl p-2.5 shadow-xs border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="btnSubTabLogs" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white transition">Nhật ký chấm công</button>
+        <button id="btnSubTabLeaves" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1">
+          Đơn xin phép / Tăng ca
+          <span id="badgeLeaveCount" class="px-1.5 py-0.5 text-[10px] rounded-full bg-amber-100 text-amber-700 font-bold">0</span>
+        </button>
+        <button id="btnSubTabTasks" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Ghi chú ca</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btnOpenManualLog" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">+ Chấm công bù</button>
+        <button id="btnExportLogsCsv" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold">Xuất CSV</button>
+      </div>
+    </div>
+
+    <div id="subViewLogs" class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm font-extrabold text-slate-800">Lịch sử vào/ra ca</h2>
+        <select id="filterLogStatus" class="text-xs border border-slate-200 rounded-xl px-2.5 py-1 bg-white">
+          <option value="ALL">Tất cả</option>
+          <option value="Đúng giờ">Đúng giờ</option>
+          <option value="Đi muộn">Đi muộn</option>
+          <option value="Đang làm việc">Đang làm việc</option>
+          <option value="Tăng ca">Tăng ca</option>
+        </select>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-[11px] font-semibold text-slate-400 uppercase">
+              <th class="py-2 px-2">Sinh viên</th>
+              <th class="py-2 px-2">Ngày</th>
+              <th class="py-2 px-2">Vào - Ra</th>
+              <th class="py-2 px-2">Giờ</th>
+              <th class="py-2 px-2">Trạng thái</th>
+              <th class="py-2 px-2 text-right">Xóa</th>
+            </tr>
+          </thead>
+          <tbody id="timesheetTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="subViewLeaves" class="space-y-3 hidden">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-800">Đơn xin nghỉ ca / Đổi ca</h2>
+          <p class="text-xs text-slate-500">Lưu lại các ngày sinh viên báo bận học hoặc xin nghỉ</p>
+        </div>
+        <button id="btnNewLeaveRequest" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">+ Tạo đơn mới</button>
+      </div>
+      <div id="leaveRequestsContainer" class="space-y-2"></div>
+    </div>
+
+    <div id="subViewTasks" class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-3 hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h2 class="text-sm font-extrabold text-slate-800">Công việc cần làm trong ca</h2>
+        <div class="flex items-center gap-2">
+          <input id="inputNewTaskTitle" type="text" placeholder="VD: Lau quầy, kiểm kho..." class="px-3 py-1.5 text-xs rounded-xl border border-slate-200" />
+          <button id="btnAddShiftTask" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">+ Giao việc</button>
+        </div>
+      </div>
+      <div id="shiftTasksList" class="space-y-2"></div>
+    </div>
+
+    <aside class="ad-slot-zone ad-zone-container hidden" data-ad-zone="timesheetMid" aria-label="Quảng cáo"></aside>
+
+    <footer class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80 space-y-2 text-xs text-slate-600">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-slate-800">Chấm Công Sinh Viên Pro</span>
+        <div class="flex flex-wrap gap-3">
+          <a href="./chinh-sach-bao-mat.html" class="text-blue-600 hover:underline font-semibold">Bảo mật</a>
+          <a href="./dieu-khoan-su-dung.html" class="text-blue-600 hover:underline font-semibold">Điều khoản</a>
+          <a href="./gioi-thieu.html" class="text-blue-600 hover:underline font-semibold">Liên hệ</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 shadow-lg bottom-nav-safe md:hidden">
+    <div class="max-w-lg mx-auto grid grid-cols-5 gap-0.5 px-1.5 pt-1.5">
+      <a href="./index.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+        <span class="text-[10px] mt-0.5">Chấm công</span>
+      </a>
+      <a href="./thoi-tiet.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
+        <span class="text-[10px] mt-0.5">Thời tiết</span>
+      </a>
+      <a href="./nhan-vien.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        <span class="text-[10px] mt-0.5">Nhân viên</span>
+      </a>
+      <a href="./bang-cong.html" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-600 font-bold bg-blue-50/80 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+        <span class="text-[10px] mt-0.5">Bảng công</span>
+        <span id="navBadgeRequests" class="hidden absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold items-center justify-center">0</span>
+      </a>
+      <a href="./tinh-luong.html" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <span class="text-[10px] mt-0.5">Lương</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- MODAL LEAVE -->
+  <div id="modalLeave" role="dialog" aria-modal="true" class="modal-overlay-scroll fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-start sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-800">Báo nghỉ ca / Đổi ca học</h3>
+        <button id="btnCloseLeaveModal" type="button" class="text-slate-400 hover:text-slate-600 text-sm font-bold px-2">✕</button>
+      </div>
+      <form id="formLeave" class="space-y-3">
+        <div>
+          <label for="leaveEmpSelect" class="text-xs font-semibold text-slate-600 block mb-1">Sinh viên</label>
+          <select id="leaveEmpSelect" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="leaveTypeSelect" class="text-xs font-semibold text-slate-600 block mb-1">Loại đơn</label>
+            <select id="leaveTypeSelect" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white">
+              <option value="Xin nghỉ ca (Bận lịch học/thi)">Xin nghỉ ca (Bận lịch học/thi)</option>
+              <option value="Xin đổi ca làm">Xin đổi ca làm</option>
+              <option value="Đăng ký Tăng ca (OT)">Đăng ký làm thêm ca</option>
+            </select>
+          </div>
+          <div>
+            <label for="leaveDateInput" class="text-xs font-semibold text-slate-600 block mb-1">Ngày áp dụng</label>
+            <input id="leaveDateInput" type="date" required class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200" />
+          </div>
+        </div>
+        <div>
+          <label for="leaveOtHoursInput" class="text-xs font-semibold text-slate-600 block mb-1">Số giờ làm thêm (nếu có)</label>
+          <input id="leaveOtHoursInput" type="number" min="0" max="12" step="0.5" value="0" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200" />
+        </div>
+        <div>
+          <label for="leaveReasonInput" class="text-xs font-semibold text-slate-600 block mb-1">Ghi chú / Lý do *</label>
+          <textarea id="leaveReasonInput" rows="2" required placeholder="VD: Bận thi cuối kỳ môn Toán..." class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="btnCancelLeaveModal" type="button" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold">Hủy</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Gửi duyệt</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL MANUAL LOG -->
+  <div id="modalManualLog" role="dialog" aria-modal="true" class="modal-overlay-scroll fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-start sm:items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-800">Chấm công bù theo giờ</h3>
+        <button id="btnCloseManualLogModal" type="button" class="text-slate-400 hover:text-slate-600 text-sm font-bold px-2">✕</button>
+      </div>
+      <form id="formManualLog" class="space-y-3">
+        <div>
+          <label for="manualEmpSelect" class="text-xs font-semibold text-slate-600 block mb-1">Sinh viên</label>
+          <select id="manualEmpSelect" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white"></select>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="manualDateInput" class="text-xs font-semibold text-slate-600 block mb-1">Ngày</label>
+            <input id="manualDateInput" type="date" required class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label for="manualInInput" class="text-xs font-semibold text-slate-600 block mb-1">Giờ vào</label>
+            <input id="manualInInput" type="time" required value="18:00" class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label for="manualOutInput" class="text-xs font-semibold text-slate-600 block mb-1">Giờ ra</label>
+            <input id="manualOutInput" type="time" required value="22:00" class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-200" />
+          </div>
+        </div>
+        <div>
+          <label for="manualStatusSelect" class="text-xs font-semibold text-slate-600 block mb-1">Trạng thái</label>
+          <select id="manualStatusSelect" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white">
+            <option value="Đúng giờ">Đúng giờ</option>
+            <option value="Đi muộn">Đi muộn</option>
+            <option value="Tăng ca">Tăng ca</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="btnCancelManualLogModal" type="button" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold">Hủy</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Lưu chấm công</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRM DELETE -->
+  <div id="modalConfirmDelete" role="dialog" aria-modal="true" class="modal-overlay-scroll fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center p-3.5 sm:p-4">
+    <div id="confirmDeleteBox" class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border-2 border-amber-300 space-y-3.5 my-auto transition-all">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+        <span id="confirmDeleteStepBadge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold uppercase tracking-wide">Bước 1/2</span>
+        <div class="flex items-center gap-1">
+          <span id="confirmStepDot1" class="w-6 h-1.5 rounded-full bg-amber-500"></span>
+          <span id="confirmStepDot2" class="w-6 h-1.5 rounded-full bg-slate-200"></span>
+        </div>
+      </div>
+      <div class="flex items-start justify-between gap-2.5">
+        <div class="flex items-center gap-3">
+          <div id="confirmDeleteIconBox" class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0">⚠️</div>
+          <div>
+            <h3 id="confirmDeleteTitle" class="text-sm sm:text-base font-extrabold text-slate-900">Xác nhận xóa?</h3>
+            <p id="confirmDeleteSubtitle" class="text-[11px] font-semibold text-amber-700 mt-0.5"></p>
+          </div>
+        </div>
+        <button id="btnCloseConfirmDelete" type="button" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="confirmDeleteAlertBox" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5 text-xs">
+        <p id="confirmDeleteMessage" class="font-semibold text-slate-800"></p>
+        <p id="confirmDeleteStats" class="text-[11px] font-bold text-rose-700 pt-1 border-t border-amber-200/80"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btnCancelConfirmDelete" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-800 text-xs font-extrabold">Hủy</button>
+        <button id="btnExecuteConfirmDelete" type="button" class="py-2.5 px-3 rounded-xl bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center gap-1">
+          <span id="confirmDeleteBtnIcon">🗑️</span>
+          <span id="confirmDeleteBtnLabel">Xác nhận</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" role="status" aria-live="polite" class="fixed top-16 right-4 z-50 max-w-xs bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none translate-y-2">
+    <span id="toastIcon" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMessage">Đã cập nhật!</span>
+  </div>
+</body>
+</html>

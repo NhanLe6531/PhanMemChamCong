@@ -1,11 +1,18 @@
-const CACHE_NAME = 'cham-cong-sv-v8';
+const CACHE_NAME = 'cham-cong-sv-v9';
 const ASSETS = [
   './',
   './index.html',
+  './nhan-vien.html',
+  './bang-cong.html',
+  './tinh-luong.html',
+  './thoi-tiet.html',
+  './video.html',
   './manifest.json',
   './assets/styles.css',
   './assets/content.css',
   './assets/app.js',
+  './assets/weather.js',
+  './assets/video.js',
   './assets/ads-data.js',
   './assets/ads-loader.js',
   './assets/icon.svg'
@@ -31,12 +38,19 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url || '';
 
-  // Never intercept Google AdSense, DoubleClick, ads.txt, robots.txt, or sitemap.xml
+  // Never intercept AdSense, SEO files, Open-Meteo weather API, or video embeds
   if (
     url.includes('googlesyndication.com') ||
     url.includes('doubleclick.net') ||
     url.includes('googleadservices.com') ||
     url.includes('adtrafficquality.google') ||
+    url.includes('api.open-meteo.com') ||
+    url.includes('youtube-nocookie.com') ||
+    url.includes('youtube.com') ||
+    url.includes('tiktok.com') ||
+    url.includes('facebook.com') ||
+    url.includes('vimeo.com') ||
+    url.includes('dailymotion.com') ||
     url.includes('ads.txt') ||
     url.includes('robots.txt') ||
     url.includes('sitemap.xml')
