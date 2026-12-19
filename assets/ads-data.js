@@ -11,7 +11,8 @@
       timesheetMid: '',
       payrollMid: '',
       weatherMid: '',
-      videoMid: ''
+      videoMid: '',
+      shortsMid: ''
     }
   };
 
