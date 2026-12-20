@@ -122,14 +122,25 @@ function renderDashboard() {
   const now = Date.now();
   const todayKey = getDayKey(0);
 
-  // 1. Online now (active within 65s)
+  // 1. Online now split (active viewing vs background tab + mobile vs desktop)
   const activeUsers = Object.keys(livePresenceMap || {})
     .map((id) => ({ id, ...(livePresenceMap[id] || {}) }))
-    .filter((u) => now - (Number(u.lastSeen) || 0) <= ONLINE_WINDOW_MS)
-    .sort((a, b) => (Number(b.lastSeen) || 0) - (Number(a.lastSeen) || 0));
+    .filter((u) => now - (Number(u.lastSeen) || 0) <= ONLINE_WINDOW_MS);
 
-  const onlineEl = el('kpiOnlineNow');
-  if (onlineEl) onlineEl.textContent = String(activeUsers.length);
+  let activeViewingCount = 0;
+  let backgroundTabCount = 0;
+  let onlineMobileCount = 0;
+  let onlineDesktopCount = 0;
+
+  activeUsers.forEach((u) => {
+    if (u.state === 'background') backgroundTabCount += 1;
+    else activeViewingCount += 1;
+    if (u.device === 'mobile') onlineMobileCount += 1;
+    else onlineDesktopCount += 1;
+  });
+
+  if (el('kpiActiveNow')) el('kpiActiveNow').textContent = String(activeViewingCount);
+  if (el('kpiBackgroundNow')) el('kpiBackgroundNow').textContent = String(backgroundTabCount);
 
   // 2. Today KPIs
   const todaySessionsObj = (sessionsByDayMap && sessionsByDayMap[todayKey]) || {};
@@ -149,41 +160,12 @@ function renderDashboard() {
 
   if (el('kpiTodaySessions')) el('kpiTodaySessions').textContent = String(todayCount);
   if (el('kpiAvgDuration')) el('kpiAvgDuration').textContent = formatDuration(avgSecToday);
-  if (el('kpiDeviceSplit')) el('kpiDeviceSplit').textContent = `${mobilePct}% / ${desktopPct}%`;
+  if (el('kpiMobileStats')) el('kpiMobileStats').textContent = `${mobilePct}%`;
+  if (el('kpiMobileSub')) el('kpiMobileSub').textContent = `${mobileCount} lượt hôm nay • ${onlineMobileCount} đang online`;
+  if (el('kpiDesktopStats')) el('kpiDesktopStats').textContent = `${desktopPct}%`;
+  if (el('kpiDesktopSub')) el('kpiDesktopSub').textContent = `${desktopCount} lượt hôm nay • ${onlineDesktopCount} đang online`;
 
-  // 3. Live Users List
-  const liveListEl = el('liveUsersList');
-  if (liveListEl) {
-    if (!activeUsers.length) {
-      liveListEl.innerHTML = '<p class="text-xs text-slate-500 py-6 text-center">Hiện chưa có ai đang mở app.</p>';
-    } else {
-      liveListEl.innerHTML = activeUsers
-        .map((u) => {
-          const devBadge = u.device === 'mobile'
-            ? '<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-semibold">📱 Di động</span>'
-            : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">💻 Máy tính</span>';
-          const stateBadge = u.state === 'background'
-            ? '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-semibold">🟡 Treo tab</span>'
-            : '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold">🟢 Đang xem</span>';
-          const shortId = escapeHtml((u.id || '').slice(0, 10));
-          return `
-            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 bg-slate-50/70">
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(u.page || '/')}</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">ID: ${shortId} • ${formatRelativeSeconds(u.lastSeen)}</p>
-              </div>
-              <div class="flex flex-col items-end gap-1 shrink-0">
-                <div class="flex items-center gap-1">${stateBadge}${devBadge}</div>
-                <span class="text-[11px] font-bold text-emerald-600 tabular-nums">${formatDuration(u.durationSec)}</span>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-  }
-
-  // 4. Top Pages
+  // 3. Top Pages
   const rangeSelect = el('selectRangeDays');
   const rangeDays = Number(rangeSelect ? rangeSelect.value : 7) || 7;
   const pageStats = {};

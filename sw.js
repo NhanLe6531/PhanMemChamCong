@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cham-cong-sv-v19';
+const CACHE_NAME = 'cham-cong-sv-v20';
 const ASSETS = [
   './',
   './index.html',
