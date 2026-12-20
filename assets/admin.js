@@ -1,6 +1,6 @@
 const LOCAL_ANALYTICS_KEY = 'chamcong_local_analytics_v1';
 const OVERRIDE_KEY = 'chamcong_analytics_override_v1';
-const ONLINE_WINDOW_MS = 65000;
+const ONLINE_WINDOW_MS = 150000;
 
 let isLocalMode = false;
 let fbAuth = null;
@@ -155,13 +155,16 @@ function renderDashboard() {
   const liveListEl = el('liveUsersList');
   if (liveListEl) {
     if (!activeUsers.length) {
-      liveListEl.innerHTML = '<p class="text-xs text-slate-500 py-6 text-center">Hiện chưa có ai đang mở app trong 65 giây qua.</p>';
+      liveListEl.innerHTML = '<p class="text-xs text-slate-500 py-6 text-center">Hiện chưa có ai đang mở app.</p>';
     } else {
       liveListEl.innerHTML = activeUsers
         .map((u) => {
           const devBadge = u.device === 'mobile'
             ? '<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-semibold">📱 Di động</span>'
             : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold">💻 Máy tính</span>';
+          const stateBadge = u.state === 'background'
+            ? '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-semibold">🟡 Treo tab</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold">🟢 Đang xem</span>';
           const shortId = escapeHtml((u.id || '').slice(0, 10));
           return `
             <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 bg-slate-50/70">
@@ -170,7 +173,7 @@ function renderDashboard() {
                 <p class="text-[11px] text-slate-500 mt-0.5">ID: ${shortId} • ${formatRelativeSeconds(u.lastSeen)}</p>
               </div>
               <div class="flex flex-col items-end gap-1 shrink-0">
-                ${devBadge}
+                <div class="flex items-center gap-1">${stateBadge}${devBadge}</div>
                 <span class="text-[11px] font-bold text-emerald-600 tabular-nums">${formatDuration(u.durationSec)}</span>
               </div>
             </div>

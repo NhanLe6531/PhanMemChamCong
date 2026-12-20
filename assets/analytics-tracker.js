@@ -58,7 +58,7 @@
     return daysObj;
   }
 
-  function updateLocalAnalytics(sessionId, page, device, startedAt, durationSec) {
+  function updateLocalAnalytics(sessionId, page, device, state, startedAt, durationSec) {
     try {
       var raw = localStorage.getItem(LOCAL_ANALYTICS_KEY);
       var store = raw ? JSON.parse(raw) : { presence: {}, days: {} };
@@ -69,14 +69,15 @@
       store.presence[sessionId] = {
         page: page,
         device: device,
+        state: state,
         startedAt: startedAt,
         lastSeen: now,
         durationSec: durationSec
       };
 
-      // Prune stale local presence older than 2 minutes
+      // Prune stale local presence older than 3 minutes
       Object.keys(store.presence).forEach(function (k) {
-        if (now - (store.presence[k].lastSeen || 0) > 120000) {
+        if (now - (store.presence[k].lastSeen || 0) > 180000) {
           delete store.presence[k];
         }
       });
@@ -163,7 +164,8 @@
 
     function syncHeartbeat(useKeepalive) {
       var now = Date.now();
-      updateLocalAnalytics(sessionId, page, device, startedAt, activeSeconds);
+      var state = document.visibilityState === 'visible' ? 'active' : 'background';
+      updateLocalAnalytics(sessionId, page, device, state, startedAt, activeSeconds);
 
       if (!dbUrl) return;
       var presenceUrl = dbUrl + '/presence/' + encodeURIComponent(sessionId) + '.json';
@@ -172,6 +174,7 @@
       sendFirebasePut(presenceUrl, {
         page: page,
         device: device,
+        state: state,
         startedAt: startedAt,
         lastSeen: now,
         durationSec: activeSeconds
@@ -188,11 +191,9 @@
     // Initial ping
     syncHeartbeat(false);
 
-    // Periodic heartbeat while visible
+    // Periodic heartbeat even when tab is open in background
     setInterval(function () {
-      if (document.visibilityState === 'visible') {
-        syncHeartbeat(false);
-      }
+      syncHeartbeat(false);
     }, HEARTBEAT_MS);
 
     document.addEventListener('visibilitychange', function () {
