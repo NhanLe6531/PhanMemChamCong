@@ -17,18 +17,18 @@
     video: 1, youtube: 1, shorts: 1, live: 1
   };
 
-  // 16 curated embeddable YouTube student videos
+  // 12 verified embeddable YouTube student videos (offline / no-API fallback)
   var CURATED_VIDEOS = [
     {
-      id: 'jfKfPfyJRdk',
+      id: 'lTRiuFIWV54',
       platform: 'youtube',
-      title: 'lofi hip hop radio 📚 - beats to relax/study to',
+      title: '1 A.M Study Session 📚 [lofi hip hop/chill beats]',
       channel: 'Lofi Girl',
       category: 'Lo-fi Học Bài',
-      duration: 'LIVE',
+      duration: '1:01:14',
       aspect: '16:9',
       trending: true,
-      url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk'
+      url: 'https://www.youtube.com/watch?v=lTRiuFIWV54'
     },
     {
       id: '4xDzrJKXOOY',
@@ -49,63 +49,19 @@
       category: 'Lo-fi Học Bài',
       duration: '1:02:15',
       aspect: '16:9',
-      trending: false,
-      url: 'https://www.youtube.com/watch?v=5qap5aO4i9A'
-    },
-    {
-      id: 'lTRiuFIWV54',
-      platform: 'youtube',
-      title: '1 A.M Study Session 📚 [lofi hip hop/chill beats]',
-      channel: 'Lofi Girl',
-      category: 'Lo-fi Học Bài',
-      duration: '1:01:14',
-      aspect: '16:9',
       trending: true,
-      url: 'https://www.youtube.com/watch?v=lTRiuFIWV54'
+      url: 'https://www.youtube.com/watch?v=5qap5aO4i9A'
     },
     {
       id: 'NuIAYHVeFYs',
       platform: 'youtube',
       title: 'Jazz & Bossa Nova quán cà phê thư giãn nhẹ nhàng',
       channel: 'Cafe Music BGM',
-      category: 'Lo-fi Học Bài',
+      category: 'Kỹ Năng F&B',
       duration: '3:00:00',
       aspect: '16:9',
       trending: false,
       url: 'https://www.youtube.com/watch?v=NuIAYHVeFYs'
-    },
-    {
-      id: 'x9hX8Q6P1pM',
-      platform: 'youtube',
-      title: 'Kỹ năng giao tiếp & phục vụ khách hàng chuyên nghiệp ngành F&B',
-      channel: 'Kỹ Năng F&B',
-      category: 'Kỹ Năng F&B',
-      duration: '12:40',
-      aspect: '16:9',
-      trending: true,
-      url: 'https://www.youtube.com/watch?v=x9hX8Q6P1pM'
-    },
-    {
-      id: 'vN02k4eB6qI',
-      platform: 'youtube',
-      title: 'Hướng dẫn pha chế cơ bản cho nhân viên part-time quán cà phê',
-      channel: 'Barista Việt Nam',
-      category: 'Kỹ Năng F&B',
-      duration: '15:20',
-      aspect: '16:9',
-      trending: false,
-      url: 'https://www.youtube.com/watch?v=vN02k4eB6qI'
-    },
-    {
-      id: 'dQw4w9WgXcQ',
-      platform: 'youtube',
-      title: '5 nguyên tắc xử lý tình huống khi quán đông khách giờ cao điểm',
-      channel: 'Quản Lý Ca F&B',
-      category: 'Kỹ Năng F&B',
-      duration: '09:45',
-      aspect: '16:9',
-      trending: false,
-      url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
     },
     {
       id: 'H14bBuluwB8',
@@ -141,17 +97,6 @@
       url: 'https://www.youtube.com/watch?v=iCvmsMzlF7o'
     },
     {
-      id: 'Tuw8hxrFBH8',
-      platform: 'youtube',
-      title: 'Atomic Habits Summary - 1% Better Every Day (Thói quen nguyên tử)',
-      channel: 'Productivity Lab',
-      category: 'Động Lực & Học Tập',
-      duration: '11:30',
-      aspect: '16:9',
-      trending: true,
-      url: 'https://www.youtube.com/watch?v=Tuw8hxrFBH8'
-    },
-    {
       id: 'IlU-zDU6aQ0',
       platform: 'youtube',
       title: 'Study Less Study Smart: Phương pháp học tập hiệu quả cho sinh viên',
@@ -159,7 +104,7 @@
       category: 'Động Lực & Học Tập',
       duration: '13:50',
       aspect: '16:9',
-      trending: false,
+      trending: true,
       url: 'https://www.youtube.com/watch?v=IlU-zDU6aQ0'
     },
     {
@@ -194,6 +139,17 @@
       aspect: '16:9',
       trending: false,
       url: 'https://www.youtube.com/watch?v=1ZYbU82GVz4'
+    },
+    {
+      id: '9bZkp7q19f0',
+      platform: 'youtube',
+      title: 'Nhịp điệu sôi động giải tỏa căng thẳng giờ nghỉ ca',
+      channel: 'Music Hits',
+      category: 'Kỹ Năng F&B',
+      duration: '04:12',
+      aspect: '16:9',
+      trending: true,
+      url: 'https://www.youtube.com/watch?v=9bZkp7q19f0'
     }
   ];
 
@@ -203,6 +159,9 @@
   var currentQuery = '';
   var discoveryItems = CURATED_VIDEOS.slice();
   var upNextItems = CURATED_VIDEOS.slice(1, 9);
+  var liveVideoPool = [];
+  var seenVideoIds = {};
+  var habitQueryCursor = 0;
   var isAspect916 = false;
   var isTheaterMode = false;
   var toastTimer = null;
@@ -617,15 +576,90 @@
     return { score: score, reason: reason };
   }
 
-  function buildPersonalizedApiQuery(profile) {
-    if (profile.searchTerms && profile.searchTerms.length) {
-      return profile.searchTerms[0];
+  var decodeTextarea = null;
+  function decodeHtmlEntities(str) {
+    if (!str) return '';
+    if (!decodeTextarea) decodeTextarea = document.createElement('textarea');
+    decodeTextarea.innerHTML = String(str);
+    return decodeTextarea.value;
+  }
+
+  function shuffleArray(arr) {
+    var copy = arr.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
     }
-    var topCat = getTopKeys(profile.categoryScores, 1)[0] || '';
-    var topCh = getTopKeys(profile.channelScores, 1)[0] || '';
-    var topKw = getTopKeys(profile.keywordScores, 2).join(' ');
-    var combined = [topCh, topCat, topKw].filter(Boolean).join(' ').trim();
-    return combined;
+    return copy;
+  }
+
+  function diversifyByChannel(items, maxPerChannel) {
+    var cap = maxPerChannel || 2;
+    var counts = {};
+    var kept = [];
+    items.forEach(function (it) {
+      var ch = (it.channel || 'unknown').toLowerCase();
+      counts[ch] = counts[ch] || 0;
+      if (counts[ch] < cap) {
+        counts[ch] += 1;
+        kept.push(it);
+      }
+    });
+    var result = [];
+    var pool = kept.slice();
+    while (pool.length) {
+      var prevCh = result.length ? (result[result.length - 1].channel || '').toLowerCase() : '';
+      var pickIdx = pool.findIndex(function (it) {
+        return (it.channel || '').toLowerCase() !== prevCh;
+      });
+      if (pickIdx === -1) pickIdx = 0;
+      result.push(pool.splice(pickIdx, 1)[0]);
+    }
+    return result;
+  }
+
+  function markSeen(items) {
+    if (Object.keys(seenVideoIds).length > 160) seenVideoIds = {};
+    (items || []).forEach(function (it) {
+      if (it && it.id) seenVideoIds[it.id] = true;
+    });
+  }
+
+  function filterUnseen(items) {
+    var fresh = items.filter(function (it) { return it && it.id && !seenVideoIds[it.id]; });
+    if (fresh.length >= 6) return fresh;
+    seenVideoIds = {};
+    return items;
+  }
+
+  function buildHabitQueriesList(profile) {
+    var candidates = [];
+    (profile.searchTerms || []).forEach(function (t) {
+      if (t) candidates.push(t);
+    });
+    getTopKeys(profile.channelScores, 2).forEach(function (ch) {
+      candidates.push(ch);
+    });
+    getTopKeys(profile.categoryScores, 2).forEach(function (cat) {
+      candidates.push(cat);
+    });
+    var topKws = getTopKeys(profile.keywordScores, 4);
+    if (topKws.length >= 2) candidates.push(topKws.slice(0, 2).join(' '));
+    var unique = [];
+    candidates.forEach(function (c) {
+      if (unique.indexOf(c) === -1) unique.push(c);
+    });
+    return unique;
+  }
+
+  function buildPersonalizedApiQuery(profile) {
+    var list = buildHabitQueriesList(profile);
+    if (!list.length) return '';
+    var q = list[habitQueryCursor % list.length];
+    habitQueryCursor += 1;
+    return q;
   }
 
   function dedupeVideos(list) {
@@ -642,6 +676,11 @@
     return out;
   }
 
+  function addToLivePool(items) {
+    if (!Array.isArray(items) || !items.length) return;
+    liveVideoPool = dedupeVideos([].concat(items, liveVideoPool)).slice(0, 80);
+  }
+
   function rankVideosForForYou(extraVideos) {
     var profile = getHabitProfile();
     var history = getWatchHistory();
@@ -652,16 +691,20 @@
     var watchlistSet = {};
     watchlist.forEach(function (w) { watchlistSet[w.url] = true; });
 
-    var pool = dedupeVideos(
-      [].concat(extraVideos || [], CURATED_VIDEOS, watchlist, history)
-    );
+    var base = (extraVideos && extraVideos.length)
+      ? [].concat(extraVideos, liveVideoPool, watchlist)
+      : [].concat(liveVideoPool, CURATED_VIDEOS, watchlist, history);
 
-    return pool
+    var pool = dedupeVideos(base);
+    var scored = pool
       .map(function (v) {
         var res = scoreVideoForUser(v, profile, historyMap, currentVideo, watchlistSet);
-        return Object.assign({}, v, { _recScore: res.score, _recReason: res.reason });
+        var jitter = Math.random() * 1.8;
+        return Object.assign({}, v, { _recScore: res.score + jitter, _recReason: res.reason });
       })
       .sort(function (a, b) { return b._recScore - a._recScore; });
+
+    return diversifyByChannel(scored, 2);
   }
 
   function getThumbnailUrl(video) {
@@ -886,8 +929,8 @@
         return {
           id: vid,
           platform: 'youtube',
-          title: snippet.title || 'Video YouTube',
-          channel: snippet.channelTitle || 'YouTube',
+          title: decodeHtmlEntities(snippet.title || 'Video YouTube'),
+          channel: decodeHtmlEntities(snippet.channelTitle || 'YouTube'),
           category: 'YouTube API',
           duration: '',
           aspect: '16:9',
@@ -1126,7 +1169,8 @@
     updateWatchlistButton();
   }
 
-  function buildUpNextFor(video) {
+  function buildUpNextFor(video, opts) {
+    var options = opts || {};
     var profile = getHabitProfile();
     var history = getWatchHistory();
     var watchlist = getWatchlist();
@@ -1135,19 +1179,73 @@
     var watchlistSet = {};
     watchlist.forEach(function (w) { watchlistSet[w.url] = true; });
 
-    var pool = dedupeVideos([].concat(discoveryItems, CURATED_VIDEOS, watchlist, history)).filter(function (item) {
-      return !(item.url === video.url && item.title === video.title);
+    var hasLive = liveVideoPool.length > 0 || discoveryItems.some(function (d) { return d.category === 'YouTube API'; });
+    var basePool = hasLive
+      ? [].concat(discoveryItems, liveVideoPool, watchlist, history)
+      : [].concat(discoveryItems, CURATED_VIDEOS, watchlist, history);
+
+    var currentUpUrls = {};
+    if (options.randomize) {
+      upNextItems.forEach(function (u) { if (u && u.url) currentUpUrls[u.url] = true; });
+    }
+
+    var pool = dedupeVideos(basePool).filter(function (item) {
+      if (video && item.url === video.url && item.title === video.title) return false;
+      return true;
     });
 
-    upNextItems = pool
+    if (options.randomize) {
+      var freshOnly = pool.filter(function (item) { return !currentUpUrls[item.url]; });
+      var source = freshOnly.length >= 6 ? freshOnly : pool;
+      upNextItems = diversifyByChannel(shuffleArray(source), 2).slice(0, 8);
+      renderUpNextList();
+      return;
+    }
+
+    var scored = pool
       .map(function (item) {
         var res = scoreVideoForUser(item, profile, historyMap, video, watchlistSet);
-        return Object.assign({}, item, { _upScore: res.score, _recReason: res.reason });
+        return Object.assign({}, item, { _upScore: res.score + Math.random() * 1.6, _recReason: res.reason });
       })
-      .sort(function (a, b) { return b._upScore - a._upScore; })
-      .slice(0, 8);
+      .sort(function (a, b) { return b._upScore - a._upScore; });
 
+    upNextItems = diversifyByChannel(scored, 2).slice(0, 8);
     renderUpNextList();
+  }
+
+  function refreshUpNextList() {
+    var apiKey = getConfiguredApiKey();
+    var currentUpUrls = {};
+    upNextItems.forEach(function (u) { if (u && u.url) currentUpUrls[u.url] = true; });
+
+    var pool = dedupeVideos([].concat(liveVideoPool, discoveryItems)).filter(function (item) {
+      if (currentVideo && item.url === currentVideo.url) return false;
+      return !currentUpUrls[item.url];
+    });
+
+    if (pool.length >= 6 || !apiKey) {
+      buildUpNextFor(currentVideo, { randomize: true });
+      showToast('Đã làm mới hàng chờ Tiếp theo');
+      return;
+    }
+
+    // Fetch fresh videos from YouTube API when local pool is low
+    var q = currentQuery || buildPersonalizedApiQuery(getHabitProfile());
+    var req = q
+      ? fetchYouTubeSearch(q, { forceRefresh: true, pageToken: searchPageToken })
+      : fetchYouTubeTrending({ forceRefresh: true, pageToken: trendingPageToken });
+
+    req
+      .then(function (result) {
+        var items = (result && result.items) || [];
+        addToLivePool(items);
+        buildUpNextFor(currentVideo, { randomize: true });
+        showToast('Đã nạp thêm video mới vào Tiếp theo!');
+      })
+      .catch(function () {
+        buildUpNextFor(currentVideo, { randomize: true });
+        showToast('Đã làm mới hàng chờ Tiếp theo');
+      });
   }
 
   function playVideo(video, options) {
@@ -1327,17 +1425,36 @@
       var profile = getHabitProfile();
       var apiKey = getConfiguredApiKey();
       var personalizedQuery = buildPersonalizedApiQuery(profile);
-      if (apiKey && personalizedQuery) {
-        fetchYouTubeSearch(personalizedQuery)
-          .then(function (result) {
-            var apiItems = (result && result.items) || [];
-            if (currentCategory === 'for-you' && !currentQuery && apiItems.length) {
-              discoveryItems = rankVideosForForYou(apiItems);
-              renderDiscoveryGrid(discoveryItems, '✨ Đề xuất dành riêng cho bạn');
-              if (currentVideo) buildUpNextFor(currentVideo);
-            }
-          })
-          .catch(function () {});
+      if (apiKey) {
+        var reqHabit = personalizedQuery
+          ? fetchYouTubeSearch(personalizedQuery).catch(function () { return null; })
+          : Promise.resolve(null);
+        var reqTrend = fetchYouTubeTrending().catch(function () { return null; });
+
+        Promise.all([reqHabit, reqTrend]).then(function (results) {
+          var habitItems = (results[0] && results[0].items) || [];
+          var trendItems = (results[1] && results[1].items) || [];
+          addToLivePool(habitItems.concat(trendItems));
+
+          // Interleave habit + discovery naturally (70/30) without static fallback pollution
+          var combined = [];
+          var hList = shuffleArray(habitItems);
+          var tList = shuffleArray(trendItems);
+          var hi = 0;
+          var ti = 0;
+          while (hi < hList.length || ti < tList.length) {
+            if (hi < hList.length) combined.push(hList[hi++]);
+            if (hi < hList.length) combined.push(hList[hi++]);
+            if (ti < tList.length) combined.push(tList[ti++]);
+          }
+          combined = diversifyByChannel(dedupeVideos(combined), 2);
+          if (currentCategory === 'for-you' && !currentQuery && combined.length) {
+            markSeen(combined);
+            discoveryItems = combined;
+            renderDiscoveryGrid(discoveryItems, '✨ Đề xuất dành riêng cho bạn');
+            if (currentVideo) buildUpNextFor(currentVideo);
+          }
+        });
       }
       return;
     }
@@ -1368,17 +1485,20 @@
           .then(function (result) {
             var items = (result && result.items) || [];
             trendingPageToken = (result && result.nextPageToken) || '';
-            discoveryItems = items.length ? items : CURATED_VIDEOS.filter(function (v) { return v.trending; });
+            addToLivePool(items);
+            var natural = items.length ? diversifyByChannel(shuffleArray(filterUnseen(items)), 2) : CURATED_VIDEOS.filter(function (v) { return v.trending; });
+            markSeen(natural);
+            discoveryItems = natural;
             renderDiscoveryGrid(discoveryItems, 'Thịnh hành YouTube Việt Nam');
             if (currentVideo) buildUpNextFor(currentVideo);
           })
           .catch(function (err) {
-            discoveryItems = CURATED_VIDEOS.filter(function (v) { return v.trending; });
+            discoveryItems = shuffleArray(CURATED_VIDEOS.filter(function (v) { return v.trending; }));
             renderDiscoveryGrid(discoveryItems, 'Thịnh hành đề xuất (dự phòng)');
             showToast('Không gọi được YouTube API (' + err.message + '), đang dùng danh sách đề xuất.');
           });
       } else {
-        discoveryItems = CURATED_VIDEOS.filter(function (v) { return v.trending; });
+        discoveryItems = shuffleArray(CURATED_VIDEOS.filter(function (v) { return v.trending; }));
         renderDiscoveryGrid(discoveryItems, 'Nổi bật cho sinh viên (gắn YouTube API để xem Thịnh hành VN)');
       }
       return;
@@ -1400,9 +1520,10 @@
           .then(function (result) {
             var items = (result && result.items) || [];
             searchPageToken = (result && result.nextPageToken) || '';
-            discoveryItems = items.length ? items : discoveryItems;
+            addToLivePool(items);
+            discoveryItems = items.length ? diversifyByChannel(shuffleArray(items), 2) : discoveryItems;
             renderDiscoveryGrid(discoveryItems, 'Kết quả YouTube cho "' + currentQuery + '"');
-            if (currentVideo) buildUpNextFor(currentVideo);
+            if (currentVideo) buildUpNextFor(currentVideo, { randomize: true });
             showToast('Đã làm mới danh sách tìm kiếm');
           })
           .catch(function (err) {
@@ -1423,22 +1544,51 @@
           .then(function (result) {
             var items = (result && result.items) || [];
             trendingPageToken = (result && result.nextPageToken) || '';
-            discoveryItems = items.length ? items : CURATED_VIDEOS.filter(function (v) { return v.trending; });
+            addToLivePool(items);
+            var natural = items.length ? diversifyByChannel(shuffleArray(filterUnseen(items)), 2) : shuffleArray(CURATED_VIDEOS.filter(function (v) { return v.trending; }));
+            markSeen(natural);
+            discoveryItems = natural;
             renderDiscoveryGrid(discoveryItems, 'Thịnh hành YouTube Việt Nam');
-            if (currentVideo) buildUpNextFor(currentVideo);
+            if (currentVideo) buildUpNextFor(currentVideo, { randomize: true });
             showToast('Đã làm mới danh sách Thịnh hành!');
           })
           .catch(function (err) {
-            discoveryItems = CURATED_VIDEOS.filter(function (v) { return v.trending; });
+            discoveryItems = shuffleArray(CURATED_VIDEOS.filter(function (v) { return v.trending; }));
             renderDiscoveryGrid(discoveryItems, 'Thịnh hành đề xuất (dự phòng)');
             showToast('Không thể làm mới (' + err.message + ')');
           });
       } else {
-        forYouShuffleSeed += 1;
-        discoveryItems = CURATED_VIDEOS.filter(function (v) { return v.trending; }).slice().reverse();
+        discoveryItems = shuffleArray(CURATED_VIDEOS.filter(function (v) { return v.trending; }));
         renderDiscoveryGrid(discoveryItems, 'Nổi bật cho sinh viên (gắn YouTube API để xem Thịnh hành VN)');
         showToast('Đã làm mới danh sách nổi bật');
       }
+      return;
+    }
+
+    if (currentCategory === 'for-you' && apiKey) {
+      var qHabit = buildPersonalizedApiQuery(getHabitProfile());
+      renderDiscoveryGrid([], 'Đang làm mới đề xuất dành cho bạn...');
+      Promise.all([
+        qHabit ? fetchYouTubeSearch(qHabit, { forceRefresh: true, pageToken: searchPageToken }).catch(function () { return null; }) : Promise.resolve(null),
+        fetchYouTubeTrending({ forceRefresh: true, pageToken: trendingPageToken }).catch(function () { return null; })
+      ]).then(function (results) {
+        var hItems = (results[0] && results[0].items) || [];
+        var tItems = (results[1] && results[1].items) || [];
+        if (results[0] && results[0].nextPageToken) searchPageToken = results[0].nextPageToken;
+        if (results[1] && results[1].nextPageToken) trendingPageToken = results[1].nextPageToken;
+        addToLivePool(hItems.concat(tItems));
+        var merged = diversifyByChannel(shuffleArray(filterUnseen(dedupeVideos(hItems.concat(tItems)))), 2);
+        if (merged.length) {
+          markSeen(merged);
+          discoveryItems = merged;
+          renderDiscoveryGrid(discoveryItems, '✨ Đề xuất dành riêng cho bạn');
+          if (currentVideo) buildUpNextFor(currentVideo, { randomize: true });
+          showToast('Đã làm mới đề xuất tự nhiên!');
+        } else {
+          discoveryItems = rankVideosForForYou();
+          renderDiscoveryGrid(discoveryItems, '✨ Đề xuất dành riêng cho bạn');
+        }
+      });
       return;
     }
 
@@ -1633,23 +1783,10 @@
       });
     });
 
-    // Habit Banner actions
-    var btnRefresh = el('btnRefreshForYou');
-    if (btnRefresh) {
-      btnRefresh.addEventListener('click', function () {
-        forYouShuffleSeed += 1;
-        applyCategoryFilter('for-you');
-        showToast('Đã làm mới đề xuất theo thói quen của bạn');
-      });
-    }
-
+    // Habit Banner & Refresh actions
     var btnRefreshUpNext = el('btnRefreshUpNext');
     if (btnRefreshUpNext) {
-      btnRefreshUpNext.addEventListener('click', function () {
-        forYouShuffleSeed += 1;
-        if (currentVideo) buildUpNextFor(currentVideo);
-        showToast('Đã làm mới hàng chờ Tiếp theo');
-      });
+      btnRefreshUpNext.addEventListener('click', refreshUpNextList);
     }
 
     var btnRefreshDiscovery = el('btnRefreshDiscovery');

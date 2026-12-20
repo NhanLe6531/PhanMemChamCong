@@ -66,7 +66,7 @@
   </script>
 
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./assets/styles.css?v=14" />
+  <link rel="stylesheet" href="./assets/styles.css?v=15" />
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col pb-20 md:pb-0">
   <!-- Header -->
@@ -182,17 +182,17 @@
               <button id="btnShortNext" type="button" title="Short tiếp theo (↓)" class="w-11 h-11 rounded-full bg-slate-900 text-white hover:bg-slate-800 shadow-sm flex items-center justify-center text-base font-bold transition" aria-label="Short tiếp theo">
                 ↓
               </button>
-              <button id="btnShortLike" type="button" class="w-12 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex flex-col items-center gap-0.5 text-[11px] font-semibold transition" aria-label="Thích Short">
+              <button id="btnShortLike" type="button" class="w-14 px-1.5 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex flex-col items-center gap-0.5 text-[11px] font-semibold transition" aria-label="Thích Short">
                 <span>♥</span>
                 <span id="shortsLikeLabel">Thích</span>
               </button>
-              <button id="btnShortSave" type="button" class="w-12 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm text-[11px] font-semibold transition" aria-label="Lưu Xem sau">
+              <button id="btnShortSave" type="button" class="w-14 px-1.5 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm text-[11px] font-semibold transition" aria-label="Lưu Xem sau">
                 ★ Lưu
               </button>
-              <button id="btnShortFullscreen" type="button" class="w-12 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm text-[11px] font-semibold transition" aria-label="Toàn màn hình">
+              <button id="btnShortFullscreen" type="button" class="w-14 px-1.5 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm text-[11px] font-semibold transition" aria-label="Toàn màn hình">
                 ⛶ Phóng
               </button>
-              <a id="btnShortExternal" href="https://www.youtube.com/shorts" target="_blank" rel="noopener noreferrer" class="w-12 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm text-[11px] font-semibold transition text-center">
+              <a id="btnShortExternal" href="https://www.youtube.com/shorts" target="_blank" rel="noopener noreferrer" class="w-14 px-1.5 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm text-[11px] font-semibold transition text-center">
                 ↗ Gốc
               </a>
             </div>
@@ -343,9 +343,9 @@
   <!-- Toast -->
   <div id="shortsToast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg"></div>
 
-  <script src="./assets/ads-data.js?v=14" defer></script>
-  <script src="./assets/ads-loader.js?v=14" defer></script>
-  <script src="./assets/videoshort.js?v=14" defer></script>
+  <script src="./assets/ads-data.js?v=15" defer></script>
+  <script src="./assets/ads-loader.js?v=15" defer></script>
+  <script src="./assets/videoshort.js?v=15" defer></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
