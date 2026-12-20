@@ -154,24 +154,27 @@
   };
 
   // State
-  var queue = CURATED_SHORTS.slice();
+  var queue = [];
   var currentIndex = 0;
   var currentCategory = 'for-you';
   var currentQuery = '';
   var toastTimer = null;
   var engagementTimer = null;
-  var userHasInteracted = false;
   var consecutiveErrorCount = 0;
   var currentNextPageToken = '';
   var isRefreshingQueue = false;
   var seenVideoIds = {};
   var lastTrendingSeeds = [];
   var habitQueryCursor = 0;
+  var wheelLockUntil = 0;
 
-  // YouTube IFrame API state
+  // YouTube IFrame API state (race-condition safe)
   var ytPlayer = null;
   var ytApiScriptRequested = false;
   var ytApiReady = false;
+  var ytPlayerCreated = false;
+  var ytPlayerReady = false;
+  var currentMountedVideoId = '';
   var pendingYtVideoId = null;
 
   function el(id) {
@@ -203,7 +206,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       toast.classList.add('hidden');
-    }, 2600);
+    }, 2500);
   }
 
   function getConfiguredApiKey() {
@@ -254,7 +257,6 @@
     return copy;
   }
 
-  // Interleave channels so no single channel dominates or appears back-to-back
   function diversifyByChannel(items, maxPerChannel) {
     var cap = maxPerChannel || 2;
     var counts = {};
@@ -268,7 +270,6 @@
       }
     });
 
-    // Interleave adjacent identical channels
     var result = [];
     var pool = kept.slice();
     while (pool.length) {
@@ -294,7 +295,6 @@
   function filterUnseen(items) {
     var fresh = items.filter(function (it) { return it && it.id && !seenVideoIds[it.id]; });
     if (fresh.length >= 6) return fresh;
-    // Reset seen pool if we exhausted most candidates
     seenVideoIds = {};
     return items;
   }
@@ -325,7 +325,6 @@
 
   function toggleShortLike(item) {
     if (!item) return;
-    userHasInteracted = true;
     var list = getLikedShorts();
     var idx = list.findIndex(function (x) {
       return x.url === item.url || (x.id && item.id && x.id === item.id && x.platform === item.platform);
@@ -379,7 +378,6 @@
 
   function toggleWatchlist(item) {
     if (!item) return;
-    userHasInteracted = true;
     var list = getWatchlist();
     var idx = list.findIndex(function (x) {
       return x.url === item.url || (x.id && item.id && x.id === item.id && x.platform === item.platform);
@@ -500,19 +498,19 @@
     if (!textEl) return;
 
     if (currentQuery) {
-      textEl.textContent = 'Đang phát kết quả tìm kiếm "' + currentQuery + '" • Bấm ↻ Làm mới để xem thêm.';
+      textEl.textContent = 'Tìm kiếm: "' + currentQuery + '" • Cuộn hoặc bấm ↻ để xem thêm.';
       return;
     }
     if (currentCategory === 'trending') {
-      textEl.textContent = '🔥 Shorts Thịnh hành đa chủ đề tại Việt Nam • Bấm ↻ Làm mới để đổi luồng video mới.';
+      textEl.textContent = '🔥 Thịnh hành đa chủ đề tại Việt Nam • Vuốt hoặc cuộn chuột để lướt.';
       return;
     }
     if (currentCategory === 'liked') {
-      textEl.textContent = '♥ Danh sách Shorts bạn đã thích • Lưu cục bộ trên thiết bị của bạn.';
+      textEl.textContent = '♥ Danh sách Shorts bạn đã thích.';
       return;
     }
     if (currentCategory !== 'for-you') {
-      textEl.textContent = 'Chủ đề "' + currentCategory + '" • Bấm ↻ Làm mới để khám phá thêm Shorts cùng chủ đề.';
+      textEl.textContent = 'Chủ đề "' + currentCategory + '" • Cuộn hoặc bấm ↻ để đổi video mới.';
       return;
     }
 
@@ -522,18 +520,18 @@
     var topSearch = (profile.searchTerms || [])[0];
 
     if (!topCat && !topCh && !topSearch) {
-      textEl.textContent = 'Đề xuất tự nhiên theo khung giờ hiện tại • Bấm ↻ Làm mới để đổi gợi ý mới.';
+      textEl.textContent = 'Đề xuất tự nhiên • Cuộn chuột hoặc vuốt thanh chữ dưới để lướt Shorts.';
       return;
     }
     var parts = [];
-    if (topCat) parts.push('gu ' + topCat);
-    if (topCh) parts.push('kênh ' + topCh);
-    if (topSearch) parts.push('từ khóa "' + topSearch + '"');
-    textEl.textContent = 'Đề xuất tự nhiên theo gu của bạn (kèm khám phá mới): ' + parts.join(' • ');
+    if (topCat) parts.push(topCat);
+    if (topCh) parts.push(topCh);
+    if (topSearch) parts.push('"' + topSearch + '"');
+    textEl.textContent = 'Theo gu của bạn: ' + parts.join(' • ');
   }
 
   function scoreShortItem(item, profile, likedSet) {
-    var score = Math.random() * 2.4; // gentle natural randomness
+    var score = Math.random() * 2.4;
     if (item.category && profile.categoryScores[item.category]) {
       score += Math.min(profile.categoryScores[item.category], 6) * 1.4;
     }
@@ -565,7 +563,6 @@
     return out;
   }
 
-  // Only used when API key is missing or API request fails
   function rankFallbackShorts() {
     var profile = getHabitProfile();
     var liked = getLikedShorts();
@@ -580,7 +577,6 @@
     return diversifyByChannel(scored, 2);
   }
 
-  // Rotate across all stored user habit signals instead of locking on 1 query
   function buildHabitQueriesList(profile) {
     var candidates = [];
     (profile.searchTerms || []).forEach(function (term) {
@@ -596,7 +592,6 @@
     if (topKws.length >= 2) {
       candidates.push(topKws.slice(0, 2).join(' ') + ' #shorts');
     }
-    // Deduplicate
     var unique = [];
     candidates.forEach(function (c) {
       if (unique.indexOf(c) === -1) unique.push(c);
@@ -670,23 +665,19 @@
     ]);
   }
 
-  function setQueueLoading(isLoading, message) {
+  function setStageLoading(isLoading) {
     isRefreshingQueue = Boolean(isLoading);
+    var overlay = el('shortsLoadingOverlay');
+    if (overlay) {
+      if (isRefreshingQueue) overlay.classList.remove('hidden');
+      else overlay.classList.add('hidden');
+    }
     var btn = el('btnRefreshShortsQueue');
     if (btn) {
       btn.disabled = isRefreshingQueue;
       btn.textContent = isRefreshingQueue ? 'Đang tải...' : '↻ Làm mới';
-      if (isRefreshingQueue) {
-        btn.classList.add('opacity-60', 'cursor-not-allowed');
-      } else {
-        btn.classList.remove('opacity-60', 'cursor-not-allowed');
-      }
-    }
-    if (isRefreshingQueue && message) {
-      var listEl = el('shortsQueueList');
-      if (listEl) {
-        listEl.innerHTML = '<p class="text-xs text-indigo-600 font-medium py-6 text-center animate-pulse">' + escapeHtml(message) + '</p>';
-      }
+      if (isRefreshingQueue) btn.classList.add('opacity-60', 'cursor-not-allowed');
+      else btn.classList.remove('opacity-60', 'cursor-not-allowed');
     }
   }
 
@@ -877,10 +868,14 @@
     return null;
   }
 
-  // --- YouTube IFrame Player API ---
-  function ensureYouTubeIframeApi(onReadyCallback) {
+  // --- YouTube IFrame Player API (Race-Condition Safe) ---
+  function ensureYouTubeIframeApi() {
     if (ytApiReady && window.YT && window.YT.Player) {
-      onReadyCallback();
+      if (pendingYtVideoId) {
+        var vid = pendingYtVideoId;
+        pendingYtVideoId = null;
+        mountOrLoadYtPlayer(vid);
+      }
       return;
     }
     window.onYouTubeIframeAPIReady = function () {
@@ -906,9 +901,9 @@
   }
 
   function stopYtPlayerIfRunning() {
-    if (ytPlayer) {
+    if (ytPlayerReady && ytPlayer && typeof ytPlayer.stopVideo === 'function') {
       try {
-        if (typeof ytPlayer.stopVideo === 'function') ytPlayer.stopVideo();
+        ytPlayer.stopVideo();
       } catch (_) {}
     }
     var ytMount = el('shortsYtMount');
@@ -916,6 +911,7 @@
   }
 
   function mountOrLoadYtPlayer(videoId) {
+    if (!videoId) return;
     var ytMount = el('shortsYtMount');
     var iframe = el('shortsEmbedIframe');
     var placeholder = el('shortsPlaceholder');
@@ -929,18 +925,30 @@
 
     if (!ytApiReady || !window.YT || !window.YT.Player) {
       pendingYtVideoId = videoId;
-      ensureYouTubeIframeApi(function () {
-        mountOrLoadYtPlayer(videoId);
-      });
+      ensureYouTubeIframeApi();
       return;
     }
 
-    if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+    // Guard against creating a second YT.Player while the first is still initializing
+    if (ytPlayerCreated && !ytPlayerReady) {
+      pendingYtVideoId = videoId;
+      return;
+    }
+
+    if (ytPlayerReady && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+      currentMountedVideoId = videoId;
+      pendingYtVideoId = null;
       ytPlayer.loadVideoById(videoId);
       return;
     }
 
+    ytPlayerCreated = true;
+    ytPlayerReady = false;
+    currentMountedVideoId = videoId;
+
     ytPlayer = new window.YT.Player('shortsYtMount', {
+      width: '100%',
+      height: '100%',
       videoId: videoId,
       host: 'https://www.youtube-nocookie.com',
       playerVars: {
@@ -950,6 +958,19 @@
         playsinline: 1
       },
       events: {
+        onReady: function (event) {
+          ytPlayerReady = true;
+          if (pendingYtVideoId && pendingYtVideoId !== currentMountedVideoId) {
+            var nextId = pendingYtVideoId;
+            pendingYtVideoId = null;
+            currentMountedVideoId = nextId;
+            if (event && event.target && typeof event.target.loadVideoById === 'function') {
+              event.target.loadVideoById(nextId);
+            }
+          } else {
+            pendingYtVideoId = null;
+          }
+        },
         onStateChange: function (event) {
           // 1 === YT.PlayerState.PLAYING
           if (event && event.data === 1) {
@@ -973,7 +994,7 @@
             showToast('Bỏ qua video bị chặn nhúng...');
             nextShort();
           } else {
-            showToast('Short này không cho phép phát nhúng. Nhấn "↗ Gốc" để xem trên YouTube.');
+            showToast('Short này không cho phép phát nhúng. Nhấn "↗" để mở trên YouTube.');
           }
         }
       }
@@ -981,6 +1002,17 @@
   }
 
   // --- UI Updates & Playback ---
+  function animateStageTransition(direction) {
+    var stage = el('shortsPlayerStage');
+    if (!stage || !direction) return;
+    stage.classList.remove('shorts-anim-next', 'shorts-anim-prev');
+    void stage.offsetWidth; // trigger reflow for replay
+    stage.classList.add(direction === 'prev' ? 'shorts-anim-prev' : 'shorts-anim-next');
+    setTimeout(function () {
+      stage.classList.remove('shorts-anim-next', 'shorts-anim-prev');
+    }, 240);
+  }
+
   function updateLikeButton() {
     var item = queue[currentIndex];
     var liked = isShortLiked(item);
@@ -1001,14 +1033,14 @@
 
     var btnMobile = el('btnShortLikeMobile');
     var labelMobile = el('shortsLikeLabelMobile');
-    if (labelMobile) labelMobile.textContent = labelText;
+    if (labelMobile) labelMobile.textContent = liked ? 'Đã thích' : 'Thích';
     if (btnMobile) {
       if (liked) {
-        btnMobile.classList.add('bg-rose-50', 'text-rose-600', 'border-rose-200');
-        btnMobile.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+        btnMobile.classList.add('bg-rose-500/85', 'border-rose-400', 'text-white');
+        btnMobile.classList.remove('bg-slate-900/70', 'border-white/15');
       } else {
-        btnMobile.classList.remove('bg-rose-50', 'text-rose-600', 'border-rose-200');
-        btnMobile.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+        btnMobile.classList.remove('bg-rose-500/85', 'border-rose-400');
+        btnMobile.classList.add('bg-slate-900/70', 'border-white/15', 'text-white');
       }
     }
   }
@@ -1016,19 +1048,43 @@
   function updateSaveButton() {
     var item = queue[currentIndex];
     var saved = isInWatchlist(item);
-    var text = saved ? '✓ Đã lưu' : '★ Lưu';
 
-    [el('btnShortSave'), el('btnShortSaveMobile')].forEach(function (btn) {
-      if (!btn) return;
-      btn.textContent = text;
+    var btnDesktop = el('btnShortSave');
+    if (btnDesktop) {
+      btnDesktop.textContent = saved ? '✓' : '★';
       if (saved) {
-        btn.classList.add('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
-        btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+        btnDesktop.classList.add('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
+        btnDesktop.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
       } else {
-        btn.classList.remove('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
-        btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+        btnDesktop.classList.remove('bg-indigo-50', 'text-indigo-700', 'border-indigo-200');
+        btnDesktop.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
       }
-    });
+    }
+
+    var btnMobile = el('btnShortSaveMobile');
+    if (btnMobile) {
+      btnMobile.textContent = saved ? '✓' : '★';
+      if (saved) {
+        btnMobile.classList.add('bg-indigo-500/90', 'border-indigo-400');
+        btnMobile.classList.remove('bg-slate-900/70', 'border-white/15');
+      } else {
+        btnMobile.classList.remove('bg-indigo-500/90', 'border-indigo-400');
+        btnMobile.classList.add('bg-slate-900/70', 'border-white/15');
+      }
+    }
+  }
+
+  function updateAutoNextPill() {
+    var checkbox = el('toggleShortsAutoNext');
+    var pill = el('btnToggleAutoNextPill');
+    if (!checkbox || !pill) return;
+    if (checkbox.checked) {
+      pill.textContent = 'Tự lướt: Bật';
+      pill.className = 'px-2.5 py-1 rounded-full bg-emerald-500/85 backdrop-blur-md text-white text-[11px] font-semibold border border-white/15 transition';
+    } else {
+      pill.textContent = 'Tự lướt: Tắt';
+      pill.className = 'px-2.5 py-1 rounded-full bg-slate-950/70 backdrop-blur-md text-slate-200 text-[11px] font-semibold border border-white/15 transition';
+    }
   }
 
   function renderQueueList() {
@@ -1071,6 +1127,10 @@
     if (index >= queue.length) index = 0;
     currentIndex = index;
 
+    if (options && options.direction) {
+      animateStageTransition(options.direction);
+    }
+
     var item = queue[currentIndex];
     var posBadge = el('shortsPositionBadge');
     var titleEl = el('shortsCurrentTitle');
@@ -1080,11 +1140,22 @@
     var extBtn = el('btnShortExternal');
     var extBtnMobile = el('btnShortExternalMobile');
 
+    var platformLabel = getPlatformLabel(item.platform);
     if (posBadge) posBadge.textContent = (currentIndex + 1) + ' / ' + queue.length;
     if (titleEl) titleEl.textContent = item.title || 'Video ngắn';
     if (channelEl) channelEl.textContent = item.channel || 'Kênh Shorts';
-    if (catEl) catEl.textContent = item.category || 'Shorts';
-    if (platEl) platEl.textContent = getPlatformLabel(item.platform);
+    if (platEl) platEl.textContent = platformLabel;
+
+    // Prevent duplicate category & platform pills (e.g. "YouTube Shorts" twice)
+    if (catEl) {
+      if (item.category && item.category !== platformLabel) {
+        catEl.textContent = item.category;
+        catEl.classList.remove('hidden');
+      } else {
+        catEl.classList.add('hidden');
+      }
+    }
+
     var extHref = item.url || 'https://www.youtube.com/shorts';
     if (extBtn) extBtn.href = extHref;
     if (extBtnMobile) extBtnMobile.href = extHref;
@@ -1127,13 +1198,11 @@
   }
 
   function prevShort() {
-    userHasInteracted = true;
-    playShortAt(currentIndex - 1);
+    playShortAt(currentIndex - 1, { direction: 'prev' });
   }
 
   function nextShort() {
-    userHasInteracted = true;
-    playShortAt(currentIndex + 1);
+    playShortAt(currentIndex + 1, { direction: 'next' });
   }
 
   function setActiveChip(cat) {
@@ -1159,12 +1228,12 @@
     var daysA = 14 + Math.floor(Math.random() * 25);
     var daysB = 20 + Math.floor(Math.random() * 25);
 
-    setQueueLoading(true, 'Đang tải Shorts Thịnh hành đa chủ đề...');
+    setStageLoading(true);
     Promise.all([
       fetchYouTubeShorts(seeds[0], orderA, { forceRefresh: forceRefresh, publishedAfter: getRecentPublishedAfterIso(daysA) }).catch(function () { return null; }),
       fetchYouTubeShorts(seeds[1], orderB, { forceRefresh: forceRefresh, publishedAfter: getRecentPublishedAfterIso(daysB) }).catch(function () { return null; })
     ]).then(function (results) {
-      setQueueLoading(false);
+      setStageLoading(false);
       var combined = [];
       results.forEach(function (r) {
         if (r && Array.isArray(r.items)) combined = combined.concat(r.items);
@@ -1197,7 +1266,6 @@
       requests.push(
         fetchYouTubeShorts(qHabit, forceRefresh ? 'date' : 'relevance', { forceRefresh: forceRefresh }).catch(function () { return null; })
       );
-      // 30% fresh discovery alongside user habit
       requests.push(
         fetchYouTubeShorts(discoverySeed, 'relevance', { forceRefresh: forceRefresh, publishedAfter: getRecentPublishedAfterIso(30) }).catch(function () { return null; })
       );
@@ -1211,18 +1279,14 @@
       );
     }
 
-    if (forceRefresh) {
-      setQueueLoading(true, 'Đang làm mới Shorts dành cho bạn...');
-    }
-
+    setStageLoading(true);
     Promise.all(requests).then(function (results) {
-      setQueueLoading(false);
+      setStageLoading(false);
       if (currentCategory !== 'for-you' || currentQuery) return;
 
       var habitItems = (results[0] && results[0].items) ? results[0].items : [];
       var discoveryItems = (results[1] && results[1].items) ? results[1].items : [];
 
-      // Interleave 70% habit + 30% fresh discovery, NEVER mixing static fallback when live results exist
       var merged = [];
       var hIdx = 0;
       var dIdx = 0;
@@ -1236,26 +1300,18 @@
 
       merged = dedupeShorts(merged);
       if (!merged.length) {
-        if (forceRefresh) showToast('Không có kết quả mới, đang dùng danh sách hiện tại.');
+        queue = rankFallbackShorts();
+        playShortAt(0, options || { skipHabit: true });
+        if (forceRefresh) showToast('Không có kết quả mới, đang dùng danh sách dự phòng.');
         return;
       }
 
       var unseen = filterUnseen(merged);
       var natural = diversifyByChannel(unseen, 2);
       markSeen(natural);
-
-      if (!userHasInteracted || forceRefresh) {
-        queue = natural;
-        playShortAt(0, options || { skipHabit: true });
-        if (forceRefresh) showToast('Đã làm mới đề xuất tự nhiên!');
-      } else {
-        var currentItem = queue[currentIndex];
-        queue = dedupeShorts((currentItem ? [currentItem] : []).concat(natural));
-        currentIndex = 0;
-        renderQueueList();
-        var posBadge = el('shortsPositionBadge');
-        if (posBadge) posBadge.textContent = '1 / ' + queue.length;
-      }
+      queue = natural;
+      playShortAt(0, options || { skipHabit: true });
+      if (forceRefresh) showToast('Đã làm mới đề xuất tự nhiên!');
     });
   }
 
@@ -1270,8 +1326,6 @@
 
     if (cat === 'for-you') {
       if (apiKey) {
-        queue = rankFallbackShorts();
-        playShortAt(0, options);
         fetchNaturalForYouShorts(false, options);
       } else {
         queue = rankFallbackShorts();
@@ -1301,14 +1355,13 @@
       return;
     }
 
-    // Topic category
     if (apiKey && TOPIC_API_QUERIES[cat]) {
       var variants = TOPIC_API_QUERIES[cat];
       var qTopic = variants[Math.floor(Math.random() * variants.length)];
-      setQueueLoading(true, 'Đang tải Shorts "' + cat + '"...');
+      setStageLoading(true);
       fetchYouTubeShorts(qTopic, 'relevance')
         .then(function (result) {
-          setQueueLoading(false);
+          setStageLoading(false);
           var items = (result && result.items) || [];
           currentNextPageToken = (result && result.nextPageToken) || '';
           if (items.length) {
@@ -1321,7 +1374,7 @@
           playShortAt(0, options);
         })
         .catch(function () {
-          setQueueLoading(false);
+          setStageLoading(false);
           queue = shuffleArray(CURATED_SHORTS.filter(function (v) { return v.category === cat; }));
           if (!queue.length) queue = CURATED_SHORTS.slice();
           playShortAt(0, options);
@@ -1336,7 +1389,6 @@
 
   function refreshCurrentQueue() {
     if (isRefreshingQueue) return;
-    userHasInteracted = true;
     var apiKey = getConfiguredApiKey();
 
     if (currentCategory === 'liked') {
@@ -1369,13 +1421,13 @@
         showToast('Đã làm mới kết quả');
         return;
       }
-      setQueueLoading(true, 'Đang tải thêm kết quả cho "' + currentQuery + '"...');
+      setStageLoading(true);
       fetchYouTubeShorts(currentQuery, 'relevance', {
         forceRefresh: true,
         pageToken: currentNextPageToken
       })
         .then(function (result) {
-          setQueueLoading(false);
+          setStageLoading(false);
           var items = (result && result.items) || [];
           currentNextPageToken = (result && result.nextPageToken) || '';
           if (items.length) {
@@ -1383,13 +1435,13 @@
             markSeen(natural);
             queue = natural;
             playShortAt(0);
-            showToast('Đã cập nhật hàng chờ tìm kiếm!');
+            showToast('Đã cập nhật kết quả tìm kiếm!');
           } else {
             runLocalShortsSearch(currentQuery);
           }
         })
         .catch(function (err) {
-          setQueueLoading(false);
+          setStageLoading(false);
           queue = shuffleArray(queue.length ? queue : CURATED_SHORTS);
           playShortAt(0);
           showToast('Không thể làm mới (' + err.message + ')');
@@ -1408,17 +1460,16 @@
       return;
     }
 
-    // Topic category refresh
     if (apiKey && TOPIC_API_QUERIES[currentCategory]) {
       var variants = TOPIC_API_QUERIES[currentCategory];
       var qTopic = variants[Math.floor(Math.random() * variants.length)];
-      setQueueLoading(true, 'Đang làm mới "' + currentCategory + '"...');
+      setStageLoading(true);
       fetchYouTubeShorts(qTopic, 'relevance', {
         forceRefresh: true,
         pageToken: currentNextPageToken
       })
         .then(function (result) {
-          setQueueLoading(false);
+          setStageLoading(false);
           var items = (result && result.items) || [];
           currentNextPageToken = (result && result.nextPageToken) || '';
           if (items.length) {
@@ -1433,7 +1484,7 @@
           }
         })
         .catch(function () {
-          setQueueLoading(false);
+          setStageLoading(false);
           var matched = CURATED_SHORTS.filter(function (v) { return v.category === currentCategory; });
           queue = shuffleArray(matched.length ? matched : CURATED_SHORTS);
           playShortAt(0);
@@ -1449,7 +1500,6 @@
 
   function handleSearchSubmit(rawVal) {
     var val = (rawVal || '').trim();
-    userHasInteracted = true;
     if (!val) {
       applyCategoryFilter('for-you');
       return;
@@ -1474,10 +1524,10 @@
 
     var apiKey = getConfiguredApiKey();
     if (apiKey) {
-      setQueueLoading(true, 'Đang tìm "' + val + '"...');
+      setStageLoading(true);
       fetchYouTubeShorts(val, 'relevance')
         .then(function (result) {
-          setQueueLoading(false);
+          setStageLoading(false);
           var items = (result && result.items) || [];
           currentNextPageToken = (result && result.nextPageToken) || '';
           if (items.length) {
@@ -1490,7 +1540,7 @@
           }
         })
         .catch(function (err) {
-          setQueueLoading(false);
+          setStageLoading(false);
           runLocalShortsSearch(val);
           showToast('Lỗi YouTube API: ' + err.message);
         });
@@ -1540,6 +1590,22 @@
     }
   }
 
+  function openQueueDrawer() {
+    var drawer = el('shortsQueueDrawer');
+    if (drawer) {
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+    }
+  }
+
+  function closeQueueDrawer() {
+    var drawer = el('shortsQueueDrawer');
+    if (drawer) {
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
+    }
+  }
+
   function updateApiStatusBadge() {
     var badge = el('shortsApiStatusBadge');
     if (!badge) return;
@@ -1574,7 +1640,44 @@
     }
   }
 
+  function attachSwipeHandle(node) {
+    if (!node) return;
+    var startY = 0;
+    var startX = 0;
+    node.addEventListener('touchstart', function (e) {
+      if (!e.touches || !e.touches.length) return;
+      startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+    }, { passive: true });
+    node.addEventListener('touchend', function (e) {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      var dy = e.changedTouches[0].clientY - startY;
+      var dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dy) > 42 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+        if (dy < 0) nextShort();
+        else prevShort();
+      }
+    }, { passive: true });
+  }
+
   function bindEvents() {
+    var btnToggleSearch = el('btnToggleShortsSearch');
+    var searchPanel = el('shortsSearchPanel');
+    if (btnToggleSearch && searchPanel) {
+      btnToggleSearch.addEventListener('click', function () {
+        var isHidden = searchPanel.classList.contains('hidden');
+        if (isHidden) {
+          searchPanel.classList.remove('hidden');
+          searchPanel.classList.add('flex');
+          var inp = el('inputShortsSearch');
+          if (inp) inp.focus();
+        } else {
+          searchPanel.classList.add('hidden');
+          searchPanel.classList.remove('flex');
+        }
+      });
+    }
+
     var formSearch = el('formShortsSearch');
     var inputSearch = el('inputShortsSearch');
     var clearBtn = el('btnClearShortsSearch');
@@ -1596,7 +1699,6 @@
 
     document.querySelectorAll('[data-short-cat]').forEach(function (chip) {
       chip.addEventListener('click', function () {
-        userHasInteracted = true;
         var cat = chip.getAttribute('data-short-cat') || 'for-you';
         applyCategoryFilter(cat);
       });
@@ -1621,6 +1723,16 @@
     var btnFs = el('btnShortFullscreen');
     if (btnFs) btnFs.addEventListener('click', toggleFullscreen);
 
+    var btnAutoPill = el('btnToggleAutoNextPill');
+    var chkAuto = el('toggleShortsAutoNext');
+    if (btnAutoPill && chkAuto) {
+      btnAutoPill.addEventListener('click', function () {
+        chkAuto.checked = !chkAuto.checked;
+        updateAutoNextPill();
+        showToast(chkAuto.checked ? 'Đã bật tự động lướt' : 'Đã tắt tự động lướt');
+      });
+    }
+
     var btnRefresh = el('btnRefreshShortsQueue');
     if (btnRefresh) {
       btnRefresh.addEventListener('click', refreshCurrentQueue);
@@ -1631,18 +1743,58 @@
       btnShuffle.addEventListener('click', refreshCurrentQueue);
     }
 
+    // Queue drawer
+    [el('btnOpenQueueDrawer'), el('btnOpenQueueDrawerMobile')].forEach(function (btn) {
+      if (btn) btn.addEventListener('click', openQueueDrawer);
+    });
+    var btnCloseDrawer = el('btnCloseQueueDrawer');
+    if (btnCloseDrawer) btnCloseDrawer.addEventListener('click', closeQueueDrawer);
+
+    var drawer = el('shortsQueueDrawer');
+    if (drawer) {
+      drawer.addEventListener('click', function (e) {
+        if (e.target === drawer) closeQueueDrawer();
+      });
+    }
+
     var queueEl = el('shortsQueueList');
     if (queueEl) {
       queueEl.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-short-index]');
         if (!btn) return;
-        userHasInteracted = true;
         var idx = Number(btn.getAttribute('data-short-index'));
         playShortAt(idx);
+        closeQueueDrawer();
       });
     }
 
-    // Keyboard Up/Down/J/K navigation (desktop)
+    // Desktop mouse-wheel swipe on Shorts viewport
+    var viewport = el('shortsViewport');
+    if (viewport) {
+      viewport.addEventListener('wheel', function (e) {
+        var drawerEl = el('shortsQueueDrawer');
+        var modalEl = el('modalShortsApiConfig');
+        if ((drawerEl && !drawerEl.classList.contains('hidden')) || (modalEl && !modalEl.classList.contains('hidden'))) {
+          return;
+        }
+        if (Math.abs(e.deltaY) < 40) return;
+        var now = Date.now();
+        if (now < wheelLockUntil) {
+          e.preventDefault();
+          return;
+        }
+        e.preventDefault();
+        wheelLockUntil = now + 520;
+        if (e.deltaY > 0) nextShort();
+        else prevShort();
+      }, { passive: false });
+    }
+
+    // Intentional mobile swipe only on caption overlay & left edge handle (never blocks page scroll)
+    attachSwipeHandle(el('shortsCaptionOverlay'));
+    attachSwipeHandle(el('shortsEdgeSwipeLeft'));
+
+    // Keyboard Up/Down/J/K navigation
     document.addEventListener('keydown', function (e) {
       var tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -1652,6 +1804,9 @@
       } else if (e.key === 'ArrowUp' || e.code === 'KeyK') {
         e.preventDefault();
         prevShort();
+      } else if (e.key === 'Escape') {
+        closeQueueDrawer();
+        closeApiModal();
       }
     });
 
@@ -1706,6 +1861,7 @@
 
   function init() {
     updateApiStatusBadge();
+    updateAutoNextPill();
     updateHabitText();
     bindEvents();
     applyCategoryFilter('for-you', { skipHabit: true });

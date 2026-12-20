@@ -66,17 +66,16 @@
   </script>
 
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="./assets/styles.css?v=15" />
+  <link rel="stylesheet" href="./assets/styles.css?v=16" />
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col pb-20 md:pb-0">
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <a href="./index.html" class="flex items-center gap-2.5 shrink-0">
-        <span class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm shadow-sm">CC</span>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col pb-16 md:pb-0">
+  <!-- Compact Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-13 sm:h-14 flex items-center justify-between gap-3 py-2">
+      <a href="./index.html" class="flex items-center gap-2 shrink-0">
+        <span class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-sm">CC</span>
         <div>
-          <p class="font-bold text-slate-900 leading-tight text-sm sm:text-base">Chấm Công Sinh Viên</p>
-          <p class="text-[11px] text-slate-500 hidden sm:block">Shorts giải trí &amp; mẹo nhanh</p>
+          <p class="font-bold text-slate-900 leading-tight text-sm">Shorts Sinh Viên</p>
         </div>
       </a>
 
@@ -87,196 +86,225 @@
         <a href="./tinh-luong.html" class="desktop-nav-link">Tính lương</a>
         <a href="./thoi-tiet.html" class="desktop-nav-link">Thời tiết</a>
         <a href="./video.html" class="desktop-nav-link">Video</a>
-        <a href="./videoshort.html" class="desktop-nav-link active px-3 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white shadow-sm" aria-current="page">Shorts</a>
+        <a href="./videoshort.html" class="desktop-nav-link active px-3 py-1.5 rounded-xl text-sm font-semibold bg-slate-900 text-white shadow-sm" aria-current="page">Shorts</a>
       </nav>
 
-      <a href="./video.html" class="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition shrink-0">
-        ▶ Video dài
-      </a>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnToggleShortsSearch" type="button" class="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm transition" aria-label="Tìm kiếm Shorts">
+          🔍
+        </button>
+        <a href="./video.html" class="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          ▶ Video
+        </a>
+      </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-5">
-    <!-- Search + API Bar -->
-    <section class="space-y-3" aria-label="Tìm kiếm Shorts">
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-        <form id="formShortsSearch" class="flex-1 flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-3.5 py-2 shadow-sm focus-within:ring-2 focus-within:ring-indigo-500/30 focus-within:border-indigo-400 transition">
-          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-          </svg>
-          <input
-            id="inputShortsSearch"
-            type="text"
-            placeholder="Tìm Shorts (VD: pha chế, tiếng Anh) hoặc dán link Shorts, TikTok, Reels..."
-            class="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
-            autocomplete="off"
-          />
-          <button
-            id="btnClearShortsSearch"
-            type="button"
-            class="hidden px-2 py-1 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition shrink-0"
-            aria-label="Xóa tìm kiếm"
-          >
-            Xóa
-          </button>
-          <button
-            type="submit"
-            class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium hover:bg-slate-800 transition shrink-0"
-          >
-            Tìm / Phát
-          </button>
-        </form>
-
+  <main class="flex-1 max-w-6xl w-full mx-auto px-2 sm:px-6 py-2 sm:py-4 space-y-2.5">
+    <!-- Collapsible Search + API Bar (hidden on mobile by default so Shorts stage fits above the fold) -->
+    <section id="shortsSearchPanel" class="hidden md:flex flex-col sm:flex-row items-stretch sm:items-center gap-2" aria-label="Tìm kiếm Shorts">
+      <form id="formShortsSearch" class="flex-1 flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-3.5 py-1.5 shadow-sm focus-within:ring-2 focus-within:ring-indigo-500/30 focus-within:border-indigo-400 transition">
+        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+        </svg>
+        <input
+          id="inputShortsSearch"
+          type="text"
+          placeholder="Tìm Shorts (VD: pha chế, tiếng Anh) hoặc dán link Shorts, TikTok, Reels..."
+          class="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+          autocomplete="off"
+        />
         <button
-          id="btnOpenShortsApiModal"
+          id="btnClearShortsSearch"
           type="button"
-          class="inline-flex items-center justify-center shrink-0"
-          aria-label="Cấu hình YouTube API Key"
+          class="hidden px-2 py-1 rounded-lg text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition shrink-0"
+          aria-label="Xóa tìm kiếm"
         >
-          <span id="shortsApiStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition whitespace-nowrap">
-            API YouTube
-          </span>
+          Xóa
         </button>
-      </div>
+        <button
+          type="submit"
+          class="px-3 py-1 rounded-xl bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition shrink-0"
+        >
+          Tìm / Phát
+        </button>
+      </form>
 
-      <!-- Topic Chips -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Chủ đề Shorts">
-        <button type="button" data-short-cat="for-you" class="px-3.5 py-1.5 rounded-full text-xs font-medium border bg-slate-900 text-white border-slate-900 whitespace-nowrap transition">✨ Dành cho bạn</button>
-        <button type="button" data-short-cat="trending" class="px-3.5 py-1.5 rounded-full text-xs font-medium border bg-white text-slate-700 border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">🔥 Thịnh hành</button>
-        <button type="button" data-short-cat="Mẹo F&B" class="px-3.5 py-1.5 rounded-full text-xs font-medium border bg-white text-slate-700 border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">Mẹo F&amp;B</button>
-        <button type="button" data-short-cat="Mẹo Học Tập" class="px-3.5 py-1.5 rounded-full text-xs font-medium border bg-white text-slate-700 border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">Mẹo Học Tập</button>
-        <button type="button" data-short-cat="Tiếng Anh 1 Phút" class="px-3.5 py-1.5 rounded-full text-xs font-medium border bg-white text-slate-700 border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">Tiếng Anh 1 Phút</button>
-        <button type="button" data-short-cat="Nhạc Chill Ngắn" class="px-3.5 py-1.5 rounded-full text-xs font-medium border bg-white text-slate-700 border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">Nhạc Chill Ngắn</button>
-        <button type="button" data-short-cat="Giải Trí Ngắn" class="px-3.5 py-1.5 rounded-full text-xs font-medium border bg-white text-slate-700 border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">Giải Trí Ngắn</button>
-        <button type="button" data-short-cat="liked" class="px-3.5 py-1.5 rounded-full text-xs font-medium border bg-white text-slate-700 border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">♥ Đã thích</button>
+      <button
+        id="btnOpenShortsApiModal"
+        type="button"
+        class="inline-flex items-center justify-center shrink-0"
+        aria-label="Cấu hình YouTube API Key"
+      >
+        <span id="shortsApiStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition whitespace-nowrap">
+          API YouTube
+        </span>
+      </button>
+    </section>
+
+    <!-- Slim Topic Chip Strip -->
+    <section aria-label="Chủ đề Shorts">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="tablist">
+        <button type="button" data-short-cat="for-you" class="px-3 py-1 rounded-full text-xs font-medium border bg-slate-900 text-white border-slate-900 whitespace-nowrap transition">✨ Dành cho bạn</button>
+        <button type="button" data-short-cat="trending" class="px-3 py-1 rounded-full text-xs font-medium border bg-white text-slate-700 border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">🔥 Thịnh hành</button>
+        <button type="button" data-short-cat="Mẹo F&B" class="px-3 py-1 rounded-full text-xs font-medium border bg-white text-slate-700 border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">Mẹo F&amp;B</button>
+        <button type="button" data-short-cat="Mẹo Học Tập" class="px-3 py-1 rounded-full text-xs font-medium border bg-white text-slate-700 border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">Mẹo Học Tập</button>
+        <button type="button" data-short-cat="Tiếng Anh 1 Phút" class="px-3 py-1 rounded-full text-xs font-medium border bg-white text-slate-700 border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">Tiếng Anh 1 Phút</button>
+        <button type="button" data-short-cat="Nhạc Chill Ngắn" class="px-3 py-1 rounded-full text-xs font-medium border bg-white text-slate-700 border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">Nhạc Chill Ngắn</button>
+        <button type="button" data-short-cat="Giải Trí Ngắn" class="px-3 py-1 rounded-full text-xs font-medium border bg-white text-slate-700 border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">Giải Trí Ngắn</button>
+        <button type="button" data-short-cat="liked" class="px-3 py-1 rounded-full text-xs font-medium border bg-white text-slate-700 border-slate-200 hover:bg-slate-100 whitespace-nowrap transition">♥ Đã thích</button>
       </div>
     </section>
 
-    <!-- Main Shorts Watch Area -->
-    <section id="shortsLayoutGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" aria-label="Trình phát Video Shorts">
-      <!-- Unified Shorts Card -->
-      <div class="lg:col-span-7">
-        <div class="max-w-[380px] md:max-w-none mx-auto bg-white border border-slate-200 rounded-3xl p-3 sm:p-4 shadow-xs space-y-3">
-          <div class="flex items-center justify-center md:gap-4">
-            <!-- 9:16 Stage -->
-            <div id="shortsPlayerStage" class="shorts-stage-frame shadow-md border border-slate-200">
-              <div id="shortsYtMount" class="w-full h-full"></div>
-              <iframe
-                id="shortsEmbedIframe"
-                class="hidden w-full h-full border-0"
-                title="Trình phát Video Shorts"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowfullscreen
-              ></iframe>
-              <div id="shortsPlaceholder" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slate-900 text-slate-200">
-                <p class="text-sm font-semibold">Link rút gọn không hỗ trợ phát nhúng trực tiếp</p>
-                <p class="text-xs text-slate-400 mt-1">Vui lòng nhấn "Mở gốc" để xem trên ứng dụng gốc.</p>
-              </div>
-            </div>
+    <!-- Main Centered YouTube Shorts Viewport (Queue Panel Hidden by Default) -->
+    <section id="shortsViewport" class="flex items-center justify-center md:gap-5 py-1" aria-label="Trình phát Video Shorts">
+      <!-- 9:16 Stage with Floating Overlays -->
+      <div id="shortsPlayerStage" class="shorts-stage-frame shadow-xl border border-slate-200/80">
+        <div id="shortsYtMount" class="w-full h-full"></div>
+        <iframe
+          id="shortsEmbedIframe"
+          class="hidden w-full h-full border-0"
+          title="Trình phát Video Shorts"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
 
-            <!-- Desktop Circular Action Rail -->
-            <div class="hidden md:flex flex-col items-center gap-3 shrink-0">
-              <button id="btnShortPrev" type="button" title="Short trước (↑)" class="w-11 h-11 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm flex items-center justify-center text-base font-bold transition" aria-label="Short trước">
-                ↑
-              </button>
-              <button id="btnShortNext" type="button" title="Short tiếp theo (↓)" class="w-11 h-11 rounded-full bg-slate-900 text-white hover:bg-slate-800 shadow-sm flex items-center justify-center text-base font-bold transition" aria-label="Short tiếp theo">
-                ↓
-              </button>
-              <button id="btnShortLike" type="button" class="w-14 px-1.5 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm flex flex-col items-center gap-0.5 text-[11px] font-semibold transition" aria-label="Thích Short">
-                <span>♥</span>
-                <span id="shortsLikeLabel">Thích</span>
-              </button>
-              <button id="btnShortSave" type="button" class="w-14 px-1.5 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm text-[11px] font-semibold transition" aria-label="Lưu Xem sau">
-                ★ Lưu
-              </button>
-              <button id="btnShortFullscreen" type="button" class="w-14 px-1.5 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm text-[11px] font-semibold transition" aria-label="Toàn màn hình">
-                ⛶ Phóng
-              </button>
-              <a id="btnShortExternal" href="https://www.youtube.com/shorts" target="_blank" rel="noopener noreferrer" class="w-14 px-1.5 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm text-[11px] font-semibold transition text-center">
-                ↗ Gốc
-              </a>
-            </div>
-          </div>
-
-          <!-- Metadata inside Unified Card -->
-          <div class="pt-1 space-y-1.5">
-            <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span id="shortsPositionBadge" class="px-2 py-0.5 rounded-full bg-slate-900 text-white font-semibold">1 / 12</span>
-                <span id="shortsCategoryBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">Lo-fi Học Bài</span>
-                <span id="shortsPlatformBadge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">YouTube Shorts</span>
-              </div>
-              <span id="shortsChannelName" class="font-semibold text-slate-700 truncate">Lofi Girl</span>
-            </div>
-            <h1 id="shortsCurrentTitle" class="text-sm sm:text-base font-bold text-slate-900 leading-snug">Đang tải Shorts...</h1>
-          </div>
-
-          <!-- Mobile Horizontal 5-Button Action Bar -->
-          <div class="md:hidden grid grid-cols-5 gap-1.5 pt-1">
-            <button id="btnShortPrevMobile" type="button" class="py-2 px-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-semibold text-center transition">
-              ▲ Trước
-            </button>
-            <button id="btnShortNextMobile" type="button" class="py-2 px-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold text-center transition">
-              ▼ Tiếp
-            </button>
-            <button id="btnShortLikeMobile" type="button" class="py-2 px-1 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold text-center transition">
-              ♥ <span id="shortsLikeLabelMobile">Thích</span>
-            </button>
-            <button id="btnShortSaveMobile" type="button" class="py-2 px-1 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold text-center transition">
-              ★ Lưu
-            </button>
-            <a id="btnShortExternalMobile" href="https://www.youtube.com/shorts" target="_blank" rel="noopener noreferrer" class="py-2 px-1 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold text-center transition">
-              ↗ Gốc
-            </a>
-          </div>
+        <!-- Loading Shimmer Overlay (prevents fallback flash/freeze) -->
+        <div id="shortsLoadingOverlay" class="hidden absolute inset-0 z-30 flex flex-col items-center justify-center bg-slate-950/90 text-white p-6 text-center">
+          <div class="w-9 h-9 rounded-full border-2 border-white/25 border-t-white animate-spin mb-3"></div>
+          <p class="text-xs font-medium text-slate-200">Đang tải Shorts mới...</p>
         </div>
-      </div>
 
-      <!-- Companion Queue Column -->
-      <aside class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
-          <h2 class="text-sm font-bold text-slate-900">Hàng chờ Shorts</h2>
-          <div class="flex items-center gap-2">
-            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
-              <span>Tự lướt</span>
-              <input id="toggleShortsAutoNext" type="checkbox" checked class="w-4 h-4 rounded accent-slate-900 cursor-pointer" />
-            </label>
-            <button id="btnRefreshShortsQueue" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+        <!-- Blocked Link Placeholder -->
+        <div id="shortsPlaceholder" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-slate-900 text-slate-200">
+          <p class="text-sm font-semibold">Link rút gọn không hỗ trợ phát nhúng trực tiếp</p>
+          <p class="text-xs text-slate-400 mt-1">Vui lòng nhấn nút ↗ để mở trên ứng dụng gốc.</p>
+        </div>
+
+        <!-- Top Overlay Bar -->
+        <div class="pointer-events-none absolute top-0 inset-x-0 z-20 p-2.5 flex items-center justify-between gap-2 bg-gradient-to-b from-slate-950/70 via-slate-950/25 to-transparent">
+          <div class="pointer-events-auto flex items-center gap-1.5 min-w-0">
+            <span id="shortsPositionBadge" class="px-2 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-md text-white text-[11px] font-semibold border border-white/15">1 / 12</span>
+            <span id="shortsCategoryBadge" class="hidden px-2 py-0.5 rounded-full bg-indigo-500/80 backdrop-blur-md text-white text-[11px] font-medium truncate">Shorts</span>
+          </div>
+          <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
+            <button id="btnRefreshShortsQueue" type="button" title="Làm mới luồng Shorts" class="px-2.5 py-1 rounded-full bg-slate-950/70 hover:bg-slate-900 backdrop-blur-md text-white text-[11px] font-semibold border border-white/15 transition">
               ↻ Làm mới
             </button>
-            <button id="btnShortsShuffle" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
-              Đổi gợi ý
+            <button id="btnToggleAutoNextPill" type="button" class="px-2.5 py-1 rounded-full bg-emerald-500/85 backdrop-blur-md text-white text-[11px] font-semibold border border-white/15 transition">
+              Tự lướt: Bật
             </button>
+            <input id="toggleShortsAutoNext" type="checkbox" checked class="sr-only" aria-label="Tự động chuyển Short khi hết video" />
           </div>
         </div>
 
-        <p id="shortsHabitText" class="text-[11px] text-indigo-700 bg-indigo-50/70 border border-indigo-100 rounded-xl px-3 py-2 leading-relaxed">
-          Đề xuất theo khung giờ hiện tại • Nhấn Trước / Tiếp hoặc chọn video trong hàng chờ để chuyển Short.
-        </p>
+        <!-- Left Edge Touch-Swipe Handle (mobile only, won't block page scroll outside stage) -->
+        <div id="shortsEdgeSwipeLeft" class="md:hidden absolute inset-y-16 left-0 w-7 z-10 touch-none" aria-hidden="true"></div>
 
-        <div id="shortsQueueList" class="space-y-2 max-h-[480px] overflow-y-auto pr-0.5">
-          <!-- Populated by videoshort.js -->
+        <!-- Bottom Dark Gradient Caption Overlay (also supports intentional vertical swipe on mobile) -->
+        <div id="shortsCaptionOverlay" class="pointer-events-auto absolute bottom-0 inset-x-0 z-10 px-3.5 pt-12 pb-3.5 pr-14 md:pr-4 bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-transparent text-white space-y-1 touch-none md:touch-auto">
+          <div class="flex items-center gap-2 text-[11px] text-slate-200">
+            <span id="shortsChannelName" class="font-bold text-white truncate">Shorts Sinh Viên</span>
+            <span id="shortsPlatformBadge" class="px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-medium shrink-0">YouTube Shorts</span>
+          </div>
+          <h1 id="shortsCurrentTitle" class="text-xs sm:text-sm font-semibold text-white line-clamp-2 leading-snug">Đang tải Shorts...</h1>
+          <p id="shortsHabitText" class="text-[10px] text-slate-300 truncate">Cuộn chuột hoặc vuốt thanh chữ dưới để lướt Shorts.</p>
         </div>
-      </aside>
+
+        <!-- Mobile Floating Glass Action Rail (inside right-bottom of stage) -->
+        <div class="md:hidden absolute right-2 bottom-4 z-20 flex flex-col items-center gap-2">
+          <button id="btnShortPrevMobile" type="button" class="w-10 h-10 rounded-full bg-slate-900/70 backdrop-blur-md text-white border border-white/15 flex items-center justify-center text-sm font-bold shadow-md active:scale-95 transition" aria-label="Short trước">
+            ↑
+          </button>
+          <button id="btnShortNextMobile" type="button" class="w-10 h-10 rounded-full bg-white text-slate-900 border border-white flex items-center justify-center text-sm font-bold shadow-md active:scale-95 transition" aria-label="Short tiếp theo">
+            ↓
+          </button>
+          <button id="btnShortLikeMobile" type="button" class="w-10 h-10 rounded-full bg-slate-900/70 backdrop-blur-md text-white border border-white/15 flex flex-col items-center justify-center leading-none shadow-md active:scale-95 transition" aria-label="Thích Short">
+            <span class="text-sm">♥</span>
+            <span id="shortsLikeLabelMobile" class="text-[8px] mt-0.5">Thích</span>
+          </button>
+          <button id="btnShortSaveMobile" type="button" class="w-10 h-10 rounded-full bg-slate-900/70 backdrop-blur-md text-white border border-white/15 flex items-center justify-center text-xs font-bold shadow-md active:scale-95 transition" aria-label="Lưu Xem sau">
+            ★
+          </button>
+          <a id="btnShortExternalMobile" href="https://www.youtube.com/shorts" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-full bg-slate-900/70 backdrop-blur-md text-white border border-white/15 flex items-center justify-center text-xs font-bold shadow-md active:scale-95 transition" aria-label="Mở gốc">
+            ↗
+          </a>
+          <button id="btnOpenQueueDrawerMobile" type="button" class="w-10 h-10 rounded-full bg-slate-900/70 backdrop-blur-md text-white border border-white/15 flex items-center justify-center text-xs font-bold shadow-md active:scale-95 transition" aria-label="Mở danh sách chờ">
+            ☰
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Floating Action Rail (beside right edge of stage, YouTube Shorts style) -->
+      <div class="hidden md:flex flex-col items-center gap-3 shrink-0">
+        <div class="flex flex-col items-center gap-1">
+          <button id="btnShortPrev" type="button" title="Short trước (↑)" class="w-12 h-12 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm flex items-center justify-center text-lg font-bold transition" aria-label="Short trước">
+            ↑
+          </button>
+          <span class="text-[11px] font-medium text-slate-500">Trước</span>
+        </div>
+
+        <div class="flex flex-col items-center gap-1">
+          <button id="btnShortNext" type="button" title="Short tiếp theo (↓)" class="w-12 h-12 rounded-full bg-slate-900 text-white hover:bg-slate-800 shadow-sm flex items-center justify-center text-lg font-bold transition" aria-label="Short tiếp theo">
+            ↓
+          </button>
+          <span class="text-[11px] font-medium text-slate-700">Tiếp</span>
+        </div>
+
+        <div class="flex flex-col items-center gap-1">
+          <button id="btnShortLike" type="button" class="w-12 h-12 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm flex items-center justify-center text-lg transition" aria-label="Thích Short">
+            ♥
+          </button>
+          <span id="shortsLikeLabel" class="text-[11px] font-medium text-slate-500">Thích</span>
+        </div>
+
+        <div class="flex flex-col items-center gap-1">
+          <button id="btnShortSave" type="button" class="w-12 h-12 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm flex items-center justify-center text-base font-bold transition" aria-label="Lưu Xem sau">
+            ★
+          </button>
+          <span class="text-[11px] font-medium text-slate-500">Lưu</span>
+        </div>
+
+        <div class="flex flex-col items-center gap-1">
+          <button id="btnShortFullscreen" type="button" class="w-12 h-12 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm flex items-center justify-center text-base font-bold transition" aria-label="Toàn màn hình">
+            ⛶
+          </button>
+          <span class="text-[11px] font-medium text-slate-500">Phóng</span>
+        </div>
+
+        <div class="flex flex-col items-center gap-1">
+          <a id="btnShortExternal" href="https://www.youtube.com/shorts" target="_blank" rel="noopener noreferrer" class="w-12 h-12 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm flex items-center justify-center text-base font-bold transition" aria-label="Mở trên YouTube">
+            ↗
+          </a>
+          <span class="text-[11px] font-medium text-slate-500">Gốc</span>
+        </div>
+
+        <div class="flex flex-col items-center gap-1">
+          <button id="btnOpenQueueDrawer" type="button" class="w-12 h-12 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-sm flex items-center justify-center text-base font-bold transition" aria-label="Danh sách phát">
+            ☰
+          </button>
+          <span class="text-[11px] font-medium text-slate-500">Danh sách</span>
+        </div>
+      </div>
     </section>
 
-    <!-- AdSense Zone (Strictly below Shorts watch & queue area) -->
-    <section class="py-2" aria-label="Quảng cáo tài trợ">
+    <!-- AdSense Zone (Strictly below Shorts viewport) -->
+    <section class="pt-4 pb-2" aria-label="Quảng cáo tài trợ">
       <div data-ad-zone="shortsMid" class="ad-zone-container rounded-2xl bg-white border border-slate-200 p-3 text-center"></div>
     </section>
 
     <!-- Technical Note -->
-    <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-slate-600 space-y-1.5">
-      <h2 class="font-semibold text-slate-900">Mẹo sử dụng trang Video Shorts</h2>
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-600 space-y-1">
+      <h2 class="font-semibold text-slate-900">Mẹo lướt Video Shorts</h2>
       <p>
-        Trên điện thoại, bạn cuộn trang tự nhiên mà không sợ chạm nhầm chuyển video; hãy bấm <strong>▲ Trước</strong> / <strong>▼ Tiếp</strong> hoặc chọn trực tiếp trong <strong>Hàng chờ Shorts</strong>. Trên máy tính, bạn có thể nhấn phím mũi tên <strong>↑ / ↓</strong> hoặc <strong>J / K</strong>. Dữ liệu thói quen và danh sách đã thích được lưu cục bộ trên trình duyệt.
+        Trên máy tính, cuộn con lăn chuột trên khung video hoặc nhấn phím <strong>↑ / ↓</strong> để lướt. Trên điện thoại, vuốt lên/xuống ở thanh tiêu đề phía dưới khung video hoặc bấm nút <strong>↑ / ↓</strong> nổi bên phải. Nếu muốn xem toàn bộ danh sách chờ, nhấn nút <strong>☰</strong>.
       </p>
     </section>
   </main>
 
   <!-- Light Footer -->
-  <footer class="border-t border-slate-200 bg-white mt-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+  <footer class="border-t border-slate-200 bg-white mt-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
       <p>© 2026 Chấm Công Sinh Viên. Tiện ích hỗ trợ ca làm part-time &amp; học tập.</p>
       <div class="flex flex-wrap items-center gap-4">
         <a href="./huong-dan-tinh-luong-part-time.html" class="hover:text-slate-900">Hướng dẫn</a>
@@ -305,6 +333,25 @@
       <span>Lương</span>
     </a>
   </nav>
+
+  <!-- Hidden Slide-Over Queue Drawer (only shown when user taps ☰) -->
+  <div id="shortsQueueDrawer" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm justify-end" role="dialog" aria-modal="true" aria-labelledby="shortsQueueDrawerTitle">
+    <div class="bg-white w-full max-w-sm h-full p-4 flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <h2 id="shortsQueueDrawerTitle" class="text-sm font-bold text-slate-900">Danh sách Shorts hiện tại</h2>
+        <div class="flex items-center gap-2">
+          <button id="btnShortsShuffle" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold hover:bg-indigo-100 transition">
+            ↻ Làm mới
+          </button>
+          <button id="btnCloseQueueDrawer" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Đóng danh sách">✕</button>
+        </div>
+      </div>
+
+      <div id="shortsQueueList" class="flex-1 overflow-y-auto space-y-2 pr-0.5">
+        <!-- Populated by videoshort.js -->
+      </div>
+    </div>
+  </div>
 
   <!-- YouTube API Key Modal -->
   <div id="modalShortsApiConfig" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalShortsApiTitle">
@@ -343,9 +390,9 @@
   <!-- Toast -->
   <div id="shortsToast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg"></div>
 
-  <script src="./assets/ads-data.js?v=15" defer></script>
-  <script src="./assets/ads-loader.js?v=15" defer></script>
-  <script src="./assets/videoshort.js?v=15" defer></script>
+  <script src="./assets/ads-data.js?v=16" defer></script>
+  <script src="./assets/ads-loader.js?v=16" defer></script>
+  <script src="./assets/videoshort.js?v=16" defer></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
