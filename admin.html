@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Quản Trị Thống Kê — Chấm Công Sinh Viên Pro</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <meta name="theme-color" content="#0f172a" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <a href="./index.html" class="flex items-center gap-2.5 shrink-0">
+        <span class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-sm">CC</span>
+        <div>
+          <p class="font-bold text-slate-900 leading-tight text-sm sm:text-base">Quản Trị Thống Kê</p>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Theo dõi người online &amp; thời gian tương tác</p>
+        </div>
+      </a>
+      <a href="./index.html" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+        ← Về Ứng Dụng
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Login Screen -->
+    <section id="adminLoginScreen" class="max-w-md mx-auto bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-5">
+      <div class="space-y-1 text-center">
+        <span class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-900 text-white text-lg font-bold mb-1">🔐</span>
+        <h1 class="text-lg font-extrabold text-slate-900">Đăng nhập Quản trị viên</h1>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Đăng nhập bằng tài khoản Firebase Admin để xem thống kê người dùng thực tế theo thời gian thực.
+        </p>
+      </div>
+
+      <div id="adminLoginError" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-3.5 py-2.5 text-xs font-medium"></div>
+
+      <form id="formAdminLogin" class="space-y-3.5">
+        <div>
+          <label for="inputAdminEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email quản trị</label>
+          <input
+            id="inputAdminEmail"
+            type="email"
+            required
+            placeholder="admin@example.com"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+            autocomplete="email"
+          />
+        </div>
+        <div>
+          <label for="inputAdminPassword" class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu</label>
+          <input
+            id="inputAdminPassword"
+            type="password"
+            required
+            placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+            autocomplete="current-password"
+          />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition shadow-sm">
+          Đăng nhập hệ thống
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-100 space-y-2">
+        <button id="btnEnterLocalMode" type="button" class="w-full py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+          Xem trước chế độ cục bộ (trình duyệt này)
+        </button>
+        <button id="btnOpenConfigFromLogin" type="button" class="w-full py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 text-xs font-semibold transition">
+          ⚙ Cấu hình Firebase &amp; Google Analytics 4
+        </button>
+      </div>
+    </section>
+
+    <!-- Dashboard Screen -->
+    <section id="adminDashboardScreen" class="hidden space-y-5">
+      <!-- Top Control Bar -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="adminModeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+            🟡 Chế độ cục bộ
+          </span>
+          <span id="adminUserEmail" class="text-xs font-medium text-slate-600">Chưa đăng nhập Firebase</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnAdminRefresh" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            ↻ Làm mới
+          </button>
+          <button id="btnOpenConfigModal" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+            ⚙ Cấu hình
+          </button>
+          <button id="btnAdminLogout" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+            Đăng xuất
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-1 shadow-xs">
+          <p class="text-xs font-semibold text-slate-500">🟢 Đang online (65s qua)</p>
+          <p id="kpiOnlineNow" class="text-2xl font-extrabold text-emerald-600 tabular-nums">0</p>
+          <p class="text-[11px] text-slate-400">Cập nhật tự động theo nhịp 25 giây</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-1 shadow-xs">
+          <p class="text-xs font-semibold text-slate-500">👥 Lượt truy cập hôm nay</p>
+          <p id="kpiTodaySessions" class="text-2xl font-extrabold text-slate-900 tabular-nums">0</p>
+          <p class="text-[11px] text-slate-400">Tổng phiên ẩn danh trong ngày</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-1 shadow-xs">
+          <p class="text-xs font-semibold text-slate-500">⏱️ Thời gian lướt TB hôm nay</p>
+          <p id="kpiAvgDuration" class="text-2xl font-extrabold text-blue-600 tabular-nums">0 giây</p>
+          <p class="text-[11px] text-slate-400">Chỉ tính thời gian đang mở màn hình</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-1 shadow-xs">
+          <p class="text-xs font-semibold text-slate-500">📱 Di động / Máy tính</p>
+          <p id="kpiDeviceSplit" class="text-2xl font-extrabold text-indigo-600 tabular-nums">0% / 0%</p>
+          <p class="text-[11px] text-slate-400">Tỷ lệ thiết bị truy cập hôm nay</p>
+        </div>
+      </div>
+
+      <!-- Live Users & Top Pages -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Live Online Users -->
+        <section class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-xs">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <h2 class="text-sm font-extrabold text-slate-900">Người dùng đang hoạt động</h2>
+            <span class="text-[11px] text-emerald-600 font-semibold">Live</span>
+          </div>
+          <div id="liveUsersList" class="space-y-2 max-h-80 overflow-y-auto pr-0.5">
+            <p class="text-xs text-slate-500 py-4 text-center">Chưa có người dùng nào đang online.</p>
+          </div>
+        </section>
+
+        <!-- Top Pages Engagement -->
+        <section class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-xs">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <h2 class="text-sm font-extrabold text-slate-900">Trang được xem nhiều &amp; Thời gian lướt</h2>
+            <select id="selectRangeDays" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
+              <option value="1">Hôm nay</option>
+              <option value="7" selected>7 ngày qua</option>
+            </select>
+          </div>
+          <div id="topPagesList" class="space-y-2.5">
+            <p class="text-xs text-slate-500 py-4 text-center">Chưa có dữ liệu trang.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- 7-Day Trend Panel -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-xs">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+          <h2 class="text-sm font-extrabold text-slate-900">Xu hướng 7 ngày gần nhất</h2>
+          <span class="text-[11px] text-slate-500">Số phiên &amp; thời gian lướt trung bình mỗi ngày</span>
+        </div>
+        <div id="dailyTrendChart" class="grid grid-cols-7 gap-2 items-end pt-3 min-h-[170px]"></div>
+      </section>
+
+      <!-- Collapsible Firebase Rules Reference -->
+      <details class="bg-white border border-slate-200 rounded-2xl p-4 text-xs text-slate-600">
+        <summary class="font-bold text-slate-900 cursor-pointer select-none">
+          Hướng dẫn bảo mật Firebase Realtime Database Rules (khuyên dùng)
+        </summary>
+        <div class="mt-3 space-y-2">
+          <p>
+            Để người dùng ẩn danh chỉ được ghi trạng thái hoạt động của chính họ, còn chỉ tài khoản Admin đã đăng nhập mới được đọc toàn bộ thống kê, hãy dán bộ Rules sau vào mục <strong>Realtime Database → Rules</strong> trên Firebase Console:
+          </p>
+          <pre class="bg-slate-900 text-slate-100 rounded-xl p-3 overflow-x-auto text-[11px] leading-relaxed">{
+  "rules": {
+    "presence": {
+      ".read": "auth != null",
+      "$sessionId": {
+        ".write": true
+      }
+    },
+    "sessions": {
+      ".read": "auth != null",
+      "$day": {
+        "$sessionId": {
+          ".write": true
+        }
+      }
+    }
+  }
+}</pre>
+          <button id="btnCopyFbRules" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+            Sao chép Rules
+          </button>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <!-- Config Modal -->
+  <div id="modalAnalyticsConfig" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modalAnalyticsConfigTitle">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="modalAnalyticsConfigTitle" class="text-base font-bold text-slate-900">Cấu hình Firebase &amp; Google Analytics 4</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Lưu cục bộ để test nhanh, hoặc dán thẳng vào <code>assets/analytics-config.js</code> để áp dụng cho mọi thiết bị.</p>
+        </div>
+        <button id="btnCloseConfigModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Đóng">✕</button>
+      </div>
+
+      <form id="formAnalyticsConfig" class="space-y-3 text-xs">
+        <div>
+          <label for="cfgGa4Id" class="block font-semibold text-slate-700 mb-1">Google Analytics 4 Measurement ID</label>
+          <input id="cfgGa4Id" type="text" placeholder="G-XXXXXXXXXX" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="cfgFbApiKey" class="block font-semibold text-slate-700 mb-1">Firebase apiKey</label>
+            <input id="cfgFbApiKey" type="text" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label for="cfgFbAuthDomain" class="block font-semibold text-slate-700 mb-1">Firebase authDomain</label>
+            <input id="cfgFbAuthDomain" type="text" placeholder="project.firebaseapp.com" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+        </div>
+        <div>
+          <label for="cfgFbDbUrl" class="block font-semibold text-slate-700 mb-1">Firebase databaseURL</label>
+          <input id="cfgFbDbUrl" type="url" placeholder="https://project-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="cfgFbProjectId" class="block font-semibold text-slate-700 mb-1">Firebase projectId</label>
+            <input id="cfgFbProjectId" type="text" placeholder="project-id" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <div>
+            <label for="cfgFbAppId" class="block font-semibold text-slate-700 mb-1">Firebase appId</label>
+            <input id="cfgFbAppId" type="text" placeholder="1:123456:web:abcdef" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="btnClearConfigOverride" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition">Xóa cấu hình thử</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition">Lưu cấu hình</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="adminToast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg"></div>
+
+  <script src="./assets/analytics-config.js" defer></script>
+  <script type="module" src="./assets/admin.js"></script>
+</body>
+</html>

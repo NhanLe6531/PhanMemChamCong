@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cham-cong-sv-v17';
+const CACHE_NAME = 'cham-cong-sv-v18';
 const ASSETS = [
   './',
   './index.html',
@@ -18,6 +18,8 @@ const ASSETS = [
   './assets/videoshort.js',
   './assets/ads-data.js',
   './assets/ads-loader.js',
+  './assets/analytics-config.js',
+  './assets/analytics-tracker.js',
   './assets/icon.svg'
 ];
 
@@ -55,6 +57,11 @@ self.addEventListener('fetch', (event) => {
     url.includes('doubleclick.net') ||
     url.includes('googleadservices.com') ||
     url.includes('adtrafficquality.google') ||
+    url.includes('firebaseio.com') ||
+    url.includes('firebasedatabase.app') ||
+    url.includes('gstatic.com') ||
+    url.includes('googletagmanager.com') ||
+    url.includes('google-analytics.com') ||
     url.includes('api.open-meteo.com') ||
     url.includes('youtube-nocookie.com') ||
     url.includes('youtube.com') ||
