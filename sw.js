@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cham-cong-sv-v20';
+const CACHE_NAME = 'cham-cong-sv-v21';
 const ASSETS = [
   './',
   './index.html',
@@ -7,8 +7,6 @@ const ASSETS = [
   './tinh-luong.html',
   './thoi-tiet.html',
   './cam-nang.html',
-  './video.html',
-  './videoshort.html',
   './manifest.json',
   './assets/styles.css',
   './assets/content.css',
